@@ -11,5 +11,4 @@
 - 額外獨立 Chromium 檢查 22 個工具在 1101／1280px 的 44 組版面，頁面無水平溢出、內容在側欄之外。目視檢查 1440px 桌面與 320／390px 手機截圖。1101–1280px 隱藏圖片工具裝飾圖，修復側欄縮減內容寬度後的標題遮擋。
 - 最終 `mise exec -- pnpm verify` exit 0：963 單元／整合、153 E2E，格式、lint、型別、建置與 production audit 均通過，0/15 task cache。
 
-
 遠端 CI 41846142520 在 macOS 捕捉到 CSS breakpoint 已變更、matchMedia change callback 尚未執行時，測試誤讀 desktop details.open 的競態。新增確定性延遲事件測試，確認快速按下漢堡按鈕仍能開啟抽屜，晚到事件不會收合；此測試也揭露了同步前遮罩擋住按鈕的情況。修正版僅在 modal 狀態成立時顯示手機面板／遮罩，按鈕先同步 breakpoint，相同模式事件不重設使用者操作；保留 CSS 隱藏前的選單焦點以還原。相關 6 個 E2E 與最後完整驗收均通過，沒有停用測試或增加重試。

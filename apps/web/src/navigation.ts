@@ -9,6 +9,17 @@ export function setupNavigation() {
   const skip = document.querySelector<HTMLElement>('.skip-link')!;
   const mobile = matchMedia('(max-width: 1100px)');
   let modal = false;
+  let layoutMobile: boolean | undefined;
+  let focusInNavigation = false;
+  // CSS can hide a focused link before the media change callback runs.
+  document.addEventListener('focusin', (event) => {
+    if (event.target instanceof Element && event.target !== document.body) {
+      focusInNavigation = menu.contains(event.target);
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Node && !menu.contains(event.target)) focusInNavigation = false;
+  });
   const focusables = () =>
     [...panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter(
       (el) => el.getClientRects().length > 0,
@@ -38,7 +49,8 @@ export function setupNavigation() {
   }
   toggle.addEventListener('click', (event) => {
     event.preventDefault();
-    if (menu.open) dismiss();
+    resize();
+    if (modal) dismiss();
     else {
       menu.open = true;
       sync();
@@ -73,7 +85,9 @@ export function setupNavigation() {
     }
   });
   function resize() {
-    const focusInMenu = menu.contains(document.activeElement);
+    if (layoutMobile === mobile.matches) return;
+    layoutMobile = mobile.matches;
+    const focusInMenu = focusInNavigation || menu.contains(document.activeElement);
     menu.open = !mobile.matches;
     sync();
     if (focusInMenu) {

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 export async function openToolMenu(page: Page) {
   const toggle = page.locator('#menu-toggle');
   if (await toggle.isVisible()) {
-    const open = await page.locator('#tool-menu').evaluate((el) => (el as HTMLDetailsElement).open);
+    const open = (await page.locator('#tool-menu-panel').getAttribute('aria-modal')) === 'true';
     if (!open) await toggle.click();
   }
 }

@@ -158,3 +158,40 @@ test('SSG navigation remains usable on mobile without JavaScript', async ({ brow
   await expect(page.locator('h1')).toContainText('Dockerfile');
   await context.close();
 });
+
+test('a tap before the media change event opens the drawer and its late event cannot close it', async ({
+  page,
+}) => {
+  await page.addInitScript(`
+    const originalMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query) => {
+      const media = originalMatchMedia(query);
+      if (query === '(max-width: 1100px)') {
+        const add = media.addEventListener.bind(media);
+        media.addEventListener = (type, listener, options) => {
+          if (type === 'change') window.flushNavigationResize = () => listener.call(media, new Event('change'));
+          else add(type, listener, options);
+        };
+      }
+      return media;
+    };
+  `);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  await expect(page.locator('#route-loading')).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.locator('#menu-toggle')).toBeVisible();
+  // Desktop details.open is deliberately still true until the delayed callback.
+  expect(await page.locator('#tool-menu').evaluate((el) => (el as HTMLDetailsElement).open)).toBe(
+    true,
+  );
+  await openToolMenu(page);
+  await expect(page.getByRole('dialog', { name: '探索工具' })).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as { flushNavigationResize: () => void }).flushNavigationResize(),
+  );
+  await expect(page.getByRole('dialog', { name: '探索工具' })).toBeVisible();
+  await navigateTool(page, 'Cron 預覽');
+  await expect(page).toHaveURL(/tools\/cron\/$/);
+  await expect(page.getByRole('navigation')).toBeHidden();
+});

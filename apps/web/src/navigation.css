@@ -158,6 +158,9 @@
     overscroll-behavior: contain;
     box-shadow: 12px 0 40px #20362b20;
   }
+  .navigation-ready:not(.nav-open) #tool-menu-panel {
+    display: none;
+  }
   .navigation-ready #tool-menu-panel {
     top: 0;
     height: 100dvh;
@@ -185,7 +188,7 @@
     color: var(--green);
     font-size: 26px;
   }
-  .navigation-ready #tool-menu[open] .nav-backdrop {
+  .navigation-ready.nav-open #tool-menu[open] .nav-backdrop {
     display: block;
     position: fixed;
     inset: 0;

@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 async function compare(page: Page, before: string, after: string) {
@@ -241,10 +242,7 @@ test('explicit projected JSON excludes SDL/reasons/signatures/defaults but keeps
   const third = page.waitForEvent('download');
   await page.locator('#export').click();
   await third;
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Selector 比較', exact: true })
-    .click();
+  await navigateTool(page, 'Selector 比較');
   await expect(page).toHaveURL(/tools\/selectors\/$/);
   await expect(page.locator('#html-source')).toBeAttached();
   expect(
@@ -330,10 +328,7 @@ test('Run-only lazy core loading, late import reset/edit/dispose and route reloa
   await expect(page.locator('#output')).toBeHidden();
   await expect(page.locator('#change-detail')).toBeEmpty();
   await demo(page);
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Selector 比較', exact: true })
-    .click();
+  await navigateTool(page, 'Selector 比較');
   await expect(page).toHaveURL(/tools\/selectors\/$/);
   await page.goBack();
   await expect(page.locator('#before')).toHaveValue('');
@@ -394,10 +389,7 @@ test('unmapped scalar-reachability changes never invent source links and pending
   await page.locator('#demo').click();
   await page.locator('#run').click();
   await expect(page.locator('#status')).toContainText('正在載入');
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Selector 比較', exact: true })
-    .click();
+  await navigateTool(page, 'Selector 比較');
   await expect(page.locator('#html-source')).toBeAttached();
   release();
   await page.goBack();

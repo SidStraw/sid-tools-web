@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -105,10 +106,7 @@ test('real Knip report supports reasoned acceptance, baseline reload, changed so
     await page.evaluate(() => {
       document.documentElement.dataset.unusedSession = 'same';
     });
-    await page
-      .getByRole('navigation')
-      .getByRole('link', { name: 'Cron 預覽', exact: true })
-      .click();
+    await navigateTool(page, 'Cron 預覽');
     await expect(page).toHaveURL(/tools\/cron\/$/);
     await page.goBack();
     await expect(page).toHaveURL(/tools\/unused-review\/$/);

@@ -1,4 +1,7 @@
 import './style.css';
+import './navigation.css';
+import { setupNavigation } from './navigation';
+const closeNavigation = setupNavigation();
 import { routes, SITE_ORIGIN, type Route } from './routes';
 type ToolModule = { html: string; mount: (root: HTMLElement) => () => void };
 const loaders: Record<Route['id'], () => Promise<ToolModule>> = {
@@ -141,6 +144,7 @@ document.addEventListener('click', (event) => {
   const route = findRoute(new URL(anchor.href));
   if (!route) return;
   event.preventDefault();
+  closeNavigation();
   if (route.id === current.id && dispose) {
     transition++;
     loading!.hidden = true;
@@ -151,10 +155,12 @@ document.addEventListener('click', (event) => {
   void navigate(route, true);
 });
 window.addEventListener('popstate', () => {
+  closeNavigation();
   const route = findRoute(new URL(location.href));
   if (route && (route.id !== current.id || !dispose)) void navigate(route, false);
 });
 window.addEventListener('pagehide', () => {
+  closeNavigation();
   transition++;
   dispose?.();
   dispose = undefined;

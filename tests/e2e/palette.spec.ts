@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -360,7 +361,7 @@ test('edit/replacement/clear and SPA disposal revoke Blob URLs and discard image
   await page.evaluate(() => {
     document.documentElement.dataset.paletteSession = 'same';
   });
-  await page.getByRole('navigation').getByRole('link', { name: '圖片配色', exact: true }).click();
+  await navigateTool(page, '圖片配色');
   await urlTracker(page);
   await page.locator('#demo').click();
   await page.locator('#backing').selectOption('#ffffff');
@@ -388,10 +389,7 @@ test('edit/replacement/clear and SPA disposal revoke Blob URLs and discard image
   await run(page);
   await page.locator('#token-foreground').check();
   await cssDownload(page);
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'EXPLAIN 檢視', exact: true })
-    .click();
+  await navigateTool(page, 'EXPLAIN 檢視');
   await expect(page).toHaveURL(/tools\/explain\/$/);
   await expect.poll(() => activeUrls(page)).toBe(0);
   await page.goBack();

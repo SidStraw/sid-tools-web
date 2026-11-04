@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -52,7 +53,7 @@ test('real CLI report loads privately, finds workspace paths, handles invalid in
   await page.evaluate(() => {
     document.documentElement.dataset.graphSession = 'same';
   });
-  await page.getByRole('navigation').getByRole('link', { name: 'Cron 預覽', exact: true }).click();
+  await navigateTool(page, 'Cron 預覽');
   await expect(page).toHaveURL(/tools\/cron\/$/);
   await expect(page.locator('#route-loading')).toBeHidden();
   await page.goBack();

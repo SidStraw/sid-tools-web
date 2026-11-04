@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 const doc = (schema: unknown, extra: Record<string, unknown> = {}, path = '/test') =>
@@ -394,10 +395,7 @@ test('fixture download contains values, summary projection omits literals/rawdat
   await expect(page.locator('#output')).toBeHidden();
   await generate(page);
   await download(page, 'summary');
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'OpenAPI 差異', exact: true })
-    .click();
+  await navigateTool(page, 'OpenAPI 差異');
   await expect(page.locator('#before')).toBeAttached();
   expect(
     await page.evaluate(() => {
@@ -502,10 +500,7 @@ test('worker expectedkind/revision/shape guards, newrequest/source/options/confi
   await page.locator('#clear').click();
   expect((await workers(page))[6]?.terminated).toBe(true);
   await page.locator('#inspect').click();
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'OpenAPI 差異', exact: true })
-    .click();
+  await navigateTool(page, 'OpenAPI 差異');
   await expect(page.locator('#before')).toBeAttached();
   expect((await workers(page))[7]?.terminated).toBe(true);
   await page.evaluate(() =>

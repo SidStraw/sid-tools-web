@@ -65,16 +65,7 @@ input,
 select {
   min-width: 0;
 }
-.site-header {
-  height: 92px;
-  max-width: 1280px;
-  margin: auto;
-  padding: 0 48px;
-  display: flex;
-  align-items: center;
-  gap: 64px;
-  border-bottom: 1px solid var(--line);
-}
+
 .wordmark {
   display: flex;
   align-items: center;
@@ -100,19 +91,7 @@ select {
 .brand-mark span {
   color: #bdd389;
 }
-.site-header nav {
-  display: flex;
-  gap: 30px;
-  font-size: 13px;
-}
-.site-header nav a {
-  padding: 10px 0;
-  color: #6b786e;
-}
-.site-header .nav-active {
-  color: var(--green);
-  font-weight: 600;
-}
+
 .local-badge {
   margin-left: auto;
   display: flex;
@@ -887,11 +866,6 @@ dialog > p {
   }
 }
 @media (max-width: 900px) {
-  .site-header {
-    padding: 0 28px;
-    gap: 30px;
-    height: 76px;
-  }
   main,
   footer {
     margin-left: 28px;
@@ -934,11 +908,6 @@ dialog > p {
   }
 }
 @media (max-width: 680px) {
-  .site-header {
-    padding: 0 20px;
-    height: 70px;
-    gap: 20px;
-  }
   .wordmark {
     font-size: 22px;
   }
@@ -949,11 +918,7 @@ dialog > p {
     font-size: 26px;
     border-radius: 9px;
   }
-  .site-header nav {
-    gap: 18px;
-    font-size: 11px;
-    margin-left: auto;
-  }
+
   .local-badge {
     display: none;
   }
@@ -4591,25 +4556,6 @@ dialog > p {
     padding: 14px;
   }
 }
-/* Static tool pages share the same responsive navigation. */
-.site-header {
-  height: auto;
-  min-height: 92px;
-  gap: 28px;
-  flex-wrap: wrap;
-  padding-top: 18px;
-  padding-bottom: 18px;
-}
-.tool-nav {
-  display: flex !important;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.tool-nav a {
-  white-space: nowrap;
-  font-size: 14px;
-  padding: 10px 0;
-}
 .utility-main {
   max-width: 1184px;
   padding: 0 32px;
@@ -4957,22 +4903,6 @@ dialog > p {
   padding: 12px 0;
 }
 @media (max-width: 800px) {
-  .site-header {
-    gap: 12px;
-    padding: 16px 24px;
-  }
-  .site-header .local-badge {
-    margin-left: auto;
-  }
-  .site-header .tool-nav {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .tool-nav a {
-    font-size: 13px;
-  }
   .utility-main {
     padding: 0 16px;
   }

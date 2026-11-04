@@ -1,7 +1,16 @@
+export const toolCategories = {
+  design: '圖片與樣式',
+  data: 'API 與資料',
+  code: '程式碼與套件',
+  web: '網站效能與 SEO',
+  operations: '部署與排程',
+} as const;
+export type ToolCategory = keyof typeof toolCategories;
 export const SITE_ORIGIN = 'https://tools.sid.tw';
 export const routes = [
   {
     id: 'images',
+    category: 'design',
     path: '',
     label: '圖片壓縮',
     title: '批次圖片壓縮・指定大小與尺寸',
@@ -9,6 +18,7 @@ export const routes = [
   },
   {
     id: 'lighthouse',
+    category: 'web',
     path: 'tools/lighthouse/',
     label: 'Lighthouse 比較',
     title: 'Lighthouse 報告比較',
@@ -16,6 +26,7 @@ export const routes = [
   },
   {
     id: 'json-diff',
+    category: 'data',
     path: 'tools/json-diff/',
     label: 'JSON 差異',
     title: 'JSON 差異比較',
@@ -23,6 +34,7 @@ export const routes = [
   },
   {
     id: 'cron',
+    category: 'operations',
     path: 'tools/cron/',
     label: 'Cron 預覽',
     title: 'Cron 排程與時區預覽',
@@ -30,6 +42,7 @@ export const routes = [
   },
   {
     id: 'semver',
+    category: 'code',
     path: 'tools/semver/',
     label: 'SemVer 範圍',
     title: 'SemVer 版本範圍比較',
@@ -38,6 +51,7 @@ export const routes = [
   },
   {
     id: 'env-check',
+    category: 'operations',
     path: 'tools/env-check/',
     label: '.env 預檢',
     title: '.env 範本與環境設定預檢',
@@ -46,6 +60,7 @@ export const routes = [
   },
   {
     id: 'git-diff',
+    category: 'code',
     path: 'tools/git-diff/',
     label: 'Git diff 檢視',
     title: 'Git diff 檢視與選取摘錄',
@@ -54,6 +69,7 @@ export const routes = [
   },
   {
     id: 'sitemap',
+    category: 'web',
     path: 'tools/sitemap/',
     label: 'Sitemap 預檢',
     title: 'Sitemap XML 預檢與路徑瀏覽',
@@ -62,6 +78,7 @@ export const routes = [
   },
   {
     id: 'explain',
+    category: 'data',
     path: 'tools/explain/',
     label: 'EXPLAIN 檢視',
     title: 'PostgreSQL EXPLAIN JSON 計畫檢視',
@@ -70,6 +87,7 @@ export const routes = [
   },
   {
     id: 'palette',
+    category: 'design',
     path: 'tools/palette/',
     label: '圖片配色',
     title: '圖片取色、WCAG 對比與 CSS token',
@@ -78,6 +96,7 @@ export const routes = [
   },
   {
     id: 'selectors',
+    category: 'design',
     path: 'tools/selectors/',
     label: 'Selector 比較',
     title: 'CSS selector 特異性與隔離結構命中',
@@ -86,6 +105,7 @@ export const routes = [
   },
   {
     id: 'sdl',
+    category: 'data',
     path: 'tools/sdl/',
     label: 'GraphQL 差異',
     title: 'GraphQL SDL 差異與型別導覽',
@@ -94,6 +114,7 @@ export const routes = [
   },
   {
     id: 'openapi',
+    category: 'data',
     path: 'tools/openapi/',
     label: 'OpenAPI 差異',
     title: 'OpenAPI 3.0 合約差異與來源導覽',
@@ -102,6 +123,7 @@ export const routes = [
   },
   {
     id: 'openapi-fixture',
+    category: 'data',
     path: 'tools/openapi-fixture/',
     label: '回應 Fixture',
     title: 'OpenAPI 回應 Fixture 產生與驗證',
@@ -110,6 +132,7 @@ export const routes = [
   },
   {
     id: 'sql-ddl',
+    category: 'data',
     path: 'tools/sql-ddl/',
     label: 'SQL 關聯圖',
     title: 'SQL DDL 關聯圖與資料表文件',
@@ -118,6 +141,7 @@ export const routes = [
   },
   {
     id: 'compose',
+    category: 'operations',
     path: 'tools/compose/',
     label: 'Compose 預檢',
     title: 'Docker Compose 靜態預檢與服務相依圖',
@@ -126,6 +150,7 @@ export const routes = [
   },
   {
     id: 'dependency-graph',
+    category: 'code',
     path: 'tools/dependency-graph/',
     label: '套件相依圖',
     title: 'Monorepo 套件相依圖與重複版本',
@@ -134,6 +159,7 @@ export const routes = [
   },
   {
     id: 'bundle-diff',
+    category: 'code',
     path: 'tools/bundle-diff/',
     label: 'Bundle 比較',
     title: 'Bundle 體積變化與來源追查',
@@ -142,6 +168,7 @@ export const routes = [
   },
   {
     id: 'unused-review',
+    category: 'code',
     path: 'tools/unused-review/',
     label: 'Unused 審查',
     title: '未使用程式碼與相依套件審查',
@@ -150,6 +177,7 @@ export const routes = [
   },
   {
     id: 'component-docs',
+    category: 'code',
     path: 'tools/component-docs/',
     label: 'Props 文件',
     title: 'Props 文件同步檢查',
@@ -158,6 +186,7 @@ export const routes = [
   },
   {
     id: 'mock-api',
+    category: 'data',
     path: 'tools/mock-api/',
     label: 'Mock API',
     title: 'OpenAPI Mock API 情境服務',
@@ -165,11 +194,19 @@ export const routes = [
   },
   {
     id: 'dockerfile-review',
+    category: 'operations',
     path: 'tools/dockerfile-review/',
     label: 'Dockerfile 審查',
     title: 'Dockerfile 靜態檢查與變更審查',
     description:
       '離線查看 Hadolint 規則、Dockerfile 來源與前後差異，保留誤判理由，不執行映像建置或漏洞掃描。',
   },
-] as const;
+] as const satisfies readonly {
+  id: string;
+  category: ToolCategory;
+  path: string;
+  label: string;
+  title: string;
+  description: string;
+}[];
 export type Route = (typeof routes)[number];

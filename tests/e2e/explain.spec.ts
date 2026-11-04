@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { ExplainReport } from '@sid-tools/core/explain';
@@ -299,10 +300,7 @@ test('input edits/reruns, clear, SPA history and reload reset node selections, s
   await page.evaluate(() => {
     document.documentElement.dataset.explainSession = 'same';
   });
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'EXPLAIN 檢視', exact: true })
-    .click();
+  await navigateTool(page, 'EXPLAIN 檢視');
   await page.locator('#demo').click();
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
@@ -345,10 +343,7 @@ test('input edits/reruns, clear, SPA history and reload reset node selections, s
   await expect(page.locator('#output')).toBeHidden();
   await page.locator('#demo').click();
   await page.locator('#run').click();
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Sitemap 預檢', exact: true })
-    .click();
+  await navigateTool(page, 'Sitemap 預檢');
   await expect(page).toHaveURL(/tools\/sitemap\/$/);
   await page.goBack();
   await expect(page.locator('#plan')).toHaveValue('');

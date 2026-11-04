@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { SemverComparison } from '@sid-tools/core/semver';
@@ -115,15 +116,12 @@ test('SemVer route disposes inputs across SPA navigation and history, and remain
   await page.evaluate(() => {
     document.documentElement.dataset.semverSession = 'same';
   });
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'SemVer 範圍', exact: true })
-    .click();
+  await navigateTool(page, 'SemVer 範圍');
   await page.locator('#demo').click();
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('navigation').getByRole('link', { name: 'Cron 預覽', exact: true }).click();
+  await navigateTool(page, 'Cron 預覽');
   await expect(page).toHaveURL(/tools\/cron\/$/);
   await page.goBack();
   await expect(page.locator('#versions')).toHaveValue('');

@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 async function demo(page: Page, id = 'demo') {
@@ -327,7 +328,7 @@ test('revision/workeridentity/id/kind/shape ignore stale; newrun/edit/cancel/cle
   expect((await workers(page))[4]?.terminated).toBe(true);
   await expect(page.locator('#source')).toHaveValue('');
   await page.locator('#run').click();
-  await page.getByRole('navigation').getByRole('link', { name: 'SQL 關聯圖', exact: true }).click();
+  await navigateTool(page, 'SQL 關聯圖');
   await expect(page.locator('.ddl-main')).toBeVisible();
   expect((await workers(page))[5]?.terminated).toBe(true);
   await page.goBack();
@@ -451,7 +452,7 @@ test('Blob timer/edit/dispose cleanup, delayed helper cannot restore old downloa
   ).toBe(true);
   await demo(page);
   await download(page);
-  await page.getByRole('navigation').getByRole('link', { name: 'SQL 關聯圖', exact: true }).click();
+  await navigateTool(page, 'SQL 關聯圖');
   await expect(page.locator('.ddl-main')).toBeVisible();
   expect(
     await page.evaluate(() => {

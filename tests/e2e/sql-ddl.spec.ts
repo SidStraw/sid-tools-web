@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 async function demo(page: Page, id = 'demo') {
@@ -470,10 +471,7 @@ test('worker late/expectedkind/revision/shape guards, newrun/edit/cancel/clear/d
     .getByRole('navigation')
     .getByRole('link', { name: 'SQL 關聯圖', exact: true })
     .getAttribute('aria-current');
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: '回應 Fixture', exact: true })
-    .click();
+  await navigateTool(page, '回應 Fixture');
   await expect(page.locator('#inspect')).toBeAttached();
   expect((await workers(page))[5]?.terminated).toBe(true);
   await page.evaluate(() =>
@@ -580,10 +578,7 @@ test('Blob URLs released by timer/edit/dispose and late summaryhelper cannot rev
   await demo(page);
   expect(downloads).toEqual([]);
   await download(page, 'svg');
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: '回應 Fixture', exact: true })
-    .click();
+  await navigateTool(page, '回應 Fixture');
   await expect(page.locator('#inspect')).toBeAttached();
   expect(
     await page.evaluate(() => {

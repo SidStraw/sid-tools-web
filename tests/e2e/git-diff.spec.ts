@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { GitDiffExport } from '@sid-tools/core/git-diff';
@@ -209,10 +210,7 @@ test('editing and rerunning resets source IDs/selections/preview; clear and SPA 
   await page.evaluate(() => {
     document.documentElement.dataset.gitSession = 'same';
   });
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Git diff 檢視', exact: true })
-    .click();
+  await navigateTool(page, 'Git diff 檢視');
   await page.locator('#demo').click();
   await page.locator('#run').click();
   await page.locator('.diff-file').first().locator('input[data-file-id]').check();
@@ -233,7 +231,7 @@ test('editing and rerunning resets source IDs/selections/preview; clear and SPA 
   await expect(page.locator('#output')).toBeHidden();
   await page.locator('#demo').click();
   await page.locator('#run').click();
-  await page.getByRole('navigation').getByRole('link', { name: '.env 預檢', exact: true }).click();
+  await navigateTool(page, '.env 預檢');
   await expect(page).toHaveURL(/tools\/env-check\/$/);
   await page.goBack();
   await expect(page.locator('#patch')).toHaveValue('');

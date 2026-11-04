@@ -1,0 +1,216 @@
+/* Shared shell: keep the tool area independent from the number of links. */
+:root {
+  --sidebar-width: 248px;
+}
+.site-header {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: var(--sidebar-width);
+  height: 100dvh;
+  padding: 28px 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 28px;
+  background: #f1f3ea;
+  border-right: 1px solid var(--line);
+}
+.site-header .wordmark {
+  flex-shrink: 0;
+  padding-inline: 12px;
+}
+#site-content {
+  margin-left: var(--sidebar-width);
+  padding-inline: 28px;
+  min-width: 0;
+}
+#tool-menu {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#tool-menu-panel {
+  padding-bottom: 20px;
+}
+#menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #cdd7c8;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--green);
+  cursor: pointer;
+  list-style: none;
+}
+#menu-toggle::-webkit-details-marker {
+  display: none;
+}
+.navigation-ready #menu-toggle {
+  display: none;
+}
+.nav-panel-heading {
+  display: none;
+}
+.nav-backdrop {
+  display: none;
+}
+.tool-nav {
+  display: grid;
+  gap: 22px;
+}
+.nav-group h2 {
+  margin: 0 12px 8px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  color: #707d69;
+}
+.nav-group ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+.tool-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #526455;
+}
+.tool-nav a:hover {
+  background: #e7ecdf;
+  color: var(--green);
+}
+.tool-nav a.nav-active {
+  background: #dfe9d4;
+  color: #204c3e;
+  font-weight: 650;
+  box-shadow: inset 3px 0 #557b45;
+}
+.tool-nav a:focus-visible {
+  outline-offset: -3px;
+}
+.site-header .local-badge {
+  display: flex;
+  margin: 24px 12px 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+}
+.skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: calc(var(--sidebar-width) + 16px);
+  z-index: 60;
+  padding: 12px;
+  background: white;
+}
+@media (max-width: 1100px) {
+  html {
+    scroll-padding-top: 84px;
+  }
+  .site-header {
+    inset: 0 0 auto;
+    width: auto;
+    height: 68px;
+    padding: 0 20px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .wordmark {
+    padding: 0;
+    font-size: 22px;
+  }
+  #site-content {
+    margin-left: 0;
+    padding: 68px 0 0;
+  }
+  #tool-menu {
+    flex: none;
+    overflow: visible;
+  }
+  #menu-toggle,
+  .navigation-ready #menu-toggle {
+    display: flex;
+  }
+  #tool-menu-panel {
+    position: fixed;
+    inset: 68px auto 0 0;
+    width: min(320px, calc(100% - 40px));
+    padding: 16px;
+    background: #f1f3ea;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 12px 0 40px #20362b20;
+  }
+  .navigation-ready #tool-menu-panel {
+    top: 0;
+    height: 100dvh;
+    z-index: 2;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .nav-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    margin: -16px -16px 24px;
+    padding: 16px 16px 12px 28px;
+    background: #f1f3ea;
+    font-weight: 650;
+  }
+  #menu-close {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #cdd7c8;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--green);
+    font-size: 26px;
+  }
+  .navigation-ready #tool-menu[open] .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: #18352c66;
+  }
+  .tool-nav a {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .nav-open {
+    overflow: hidden;
+  }
+  .skip-link:focus {
+    left: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tool-nav a {
+    transition: background-color 120ms ease;
+  }
+}
+/* The sidebar reduces the space available to the image tool's decorative hero. */
+@media (min-width: 1101px) and (max-width: 1280px) {
+  .intro-decoration {
+    display: none;
+  }
+}

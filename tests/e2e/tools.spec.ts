@@ -1,3 +1,4 @@
+import { navigateTool, openToolMenu } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -31,12 +32,10 @@ test('all tools are reachable from the menu and nested URLs survive reload on mo
     ['Mock API', 'mock-api'],
     ['Dockerfile 審查', 'dockerfile-review'],
   ] as const) {
-    await page
-      .getByRole('navigation', { name: '工具選單' })
-      .getByRole('link', { name: label, exact: true })
-      .click();
+    await navigateTool(page, label);
     await expect(page).toHaveURL(new RegExp(`/tools/${path}/$`));
     await page.reload();
+    await openToolMenu(page);
     await expect(page.getByRole('link', { name: label, exact: true })).toHaveAttribute(
       'aria-current',
       'page',
@@ -45,7 +44,7 @@ test('all tools are reachable from the menu and nested URLs survive reload on mo
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
   }
-  await page.getByRole('navigation').getByRole('link', { name: '圖片壓縮', exact: true }).click();
+  await navigateTool(page, '圖片壓縮');
   await expect(page.locator('#file-input')).toBeAttached();
 });
 test('real Lighthouse files compare, export conditions and deltas, and inputs clear without uploads', async ({
@@ -205,6 +204,7 @@ test('new tool demos run on mobile without horizontal page overflow or network s
     expect(requests).toEqual([]);
     page.off('request', track);
     await page.reload();
+    await openToolMenu(page);
     await expect(page.locator('#output')).toBeHidden();
     if (path === 'selectors') await expect(page.locator('#html-source')).toHaveValue('');
     else if (path === 'openapi-fixture') await expect(page.locator('#source')).toHaveValue('');
@@ -250,6 +250,7 @@ test('SSG serves full route content without JavaScript', async ({ browser }) => 
     const response = await page.goto(`http://127.0.0.1:4173/${path}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toContainText(title);
+    await page.locator('#menu-toggle').click();
     await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(22);
   }
   await context.close();

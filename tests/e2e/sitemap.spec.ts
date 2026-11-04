@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { SitemapXmlInspection } from '../../apps/web/src/pages/sitemap-xml';
@@ -362,10 +363,7 @@ test('clear/edit/recheck and SPA history invalidate reports/filters/URLs; delaye
   await page.evaluate(() => {
     document.documentElement.dataset.sitemapSession = 'same';
   });
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Sitemap 預檢', exact: true })
-    .click();
+  await navigateTool(page, 'Sitemap 預檢');
   await expect(page.locator('#route-loading')).toBeHidden();
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
@@ -424,10 +422,7 @@ test('clear/edit/recheck and SPA history invalidate reports/filters/URLs; delaye
   ).toBe(0);
   await page.locator('#run').click();
   await expect(page.locator('.sitemap-entry')).toHaveCount(4);
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Git diff 檢視', exact: true })
-    .click();
+  await navigateTool(page, 'Git diff 檢視');
   await expect(page).toHaveURL(/tools\/git-diff\/$/);
   await page.goBack();
   await expect(page.locator('#xml')).toHaveValue('');

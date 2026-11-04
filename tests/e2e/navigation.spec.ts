@@ -1,0 +1,160 @@
+import { test, expect } from '@playwright/test';
+import { navigateTool, openToolMenu } from '../helpers/navigation';
+
+test('desktop sidebar groups every tool once and scrolls independently of the tool', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('#route-loading')).toBeHidden();
+  const nav = page.getByRole('navigation', { name: '工具選單' });
+  await expect(nav.getByRole('heading')).toHaveText([
+    '圖片與樣式',
+    'API 與資料',
+    '程式碼與套件',
+    '網站效能與 SEO',
+    '部署與排程',
+  ]);
+  const hrefs = await nav
+    .getByRole('link')
+    .evaluateAll((links) => links.map((el) => el.getAttribute('href')));
+  expect(hrefs).toHaveLength(22);
+  expect(new Set(hrefs).size).toBe(22);
+  await expect(page.locator('#menu-toggle')).toBeHidden();
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('圖片壓縮');
+  const header = await page.locator('.site-header').boundingBox();
+  const main = await page.locator('main').boundingBox();
+  expect(main!.x).toBeGreaterThanOrEqual(header!.width);
+  await page.screenshot({ path: info.outputPath('desktop.png'), fullPage: false });
+  for (const width of [1101, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator('.intro-decoration')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+  await page.screenshot({ path: info.outputPath('desktop-narrow.png') });
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.evaluate(() => window.scrollTo(0, 500));
+  expect((await page.locator('.site-header').boundingBox())!.y).toBe(0);
+  const scroll = await page.evaluate(() => scrollY);
+  await nav.getByRole('link', { name: 'Dockerfile 審查', exact: true }).scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  expect(await page.locator('#tool-menu').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await navigateTool(page, 'Dockerfile 審查');
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('Dockerfile 審查');
+});
+
+test('mobile drawer manages focus, dismissal, scrolling and SPA switching without losing input', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('tools/json-diff/');
+  await expect(page.locator('#route-loading')).toBeHidden();
+  await page.locator('#before').fill('{"keep":1}');
+  const toggle = page.locator('#menu-toggle'),
+    close = page.locator('#menu-close');
+  await expect(toggle).toBeVisible();
+  await expect(page.getByRole('navigation')).toBeHidden();
+  expect((await page.locator('h1').boundingBox())!.y).toBeLessThan(200);
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: '探索工具' })).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.locator('#site-content').evaluate((el) => (el as HTMLElement).inert)).toBe(
+    true,
+  );
+  await expect(page.locator('.tool-nav [aria-current="page"]')).toBeFocused();
+  await page.screenshot({ path: info.outputPath('mobile-open.png') });
+  await close.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('link', { name: 'Dockerfile 審查', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('#before')).toHaveValue('{"keep":1}');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await openToolMenu(page);
+  await page.locator('.nav-backdrop').click({ position: { x: 380, y: 100 } });
+  await expect(toggle).toBeFocused();
+  await expect(page.getByRole('navigation')).toBeHidden();
+  await openToolMenu(page);
+  await close.click();
+  await expect(toggle).toBeFocused();
+  await page.evaluate(() => {
+    document.documentElement.dataset.navSession = 'same';
+  });
+  await navigateTool(page, 'Cron 預覽');
+  await expect(page).toHaveURL(/tools\/cron\/$/);
+  await expect(page.locator('#route-loading')).toBeHidden();
+  await expect(page.locator('h1')).toBeFocused();
+  await expect(page.getByRole('navigation')).toBeHidden();
+  expect(await page.locator('#site-content').evaluate((el) => (el as HTMLElement).inert)).toBe(
+    false,
+  );
+  expect(await page.evaluate(() => document.documentElement.dataset.navSession)).toBe('same');
+  await openToolMenu(page);
+  await page.goBack();
+  await expect(page).toHaveURL(/tools\/json-diff\/$/);
+  await expect(page.getByRole('navigation')).toBeHidden();
+  for (const width of [320, 768, 1100]) {
+    await page.setViewportSize({ width, height: 700 });
+    await openToolMenu(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await close.click();
+  }
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.screenshot({ path: info.outputPath('mobile-closed.png') });
+});
+
+test('breakpoint changes and failed navigation release the drawer and keep the page usable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('./');
+  await expect(page.locator('#route-loading')).toBeHidden();
+  await openToolMenu(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole('navigation')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(await page.locator('#site-content').evaluate((el) => (el as HTMLElement).inert)).toBe(
+    false,
+  );
+  expect(await page.evaluate(() => document.documentElement.classList.contains('nav-open'))).toBe(
+    false,
+  );
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect(page.getByRole('navigation')).toBeHidden();
+  await expect(page.locator('#menu-toggle')).toBeFocused();
+  await page.route('**/assets/json-diff-*.js', (route) => route.abort(), { times: 1 });
+  await navigateTool(page, 'JSON 差異');
+  await expect(page.locator('#route-message')).toContainText('載入失敗');
+  await expect(page.getByRole('navigation')).toBeHidden();
+  expect(await page.locator('#site-content').evaluate((el) => (el as HTMLElement).inert)).toBe(
+    false,
+  );
+  await page.locator('#route-retry').click();
+  await expect(page).toHaveURL(/tools\/json-diff\/$/);
+  await expect(page.locator('#route-loading')).toBeHidden();
+});
+
+test('SSG navigation remains usable on mobile without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 700 },
+  });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4173/');
+  await expect(page.locator('#menu-toggle')).toBeVisible();
+  await page.locator('#menu-toggle').click();
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(22);
+  await expect(page.getByRole('navigation').getByRole('heading')).toHaveCount(5);
+  await page.getByRole('link', { name: 'Dockerfile 審查', exact: true }).click();
+  await expect(page).toHaveURL(/tools\/dockerfile-review\/$/);
+  await expect(page.locator('h1')).toContainText('Dockerfile');
+  await context.close();
+});

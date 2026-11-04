@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { EnvComparison } from '@sid-tools/core/env-check';
@@ -236,7 +237,7 @@ test('env page remains one responsive SPA, disposes inputs and reveal state, and
   await page.evaluate(() => {
     document.documentElement.dataset.envSession = 'same';
   });
-  await page.getByRole('navigation').getByRole('link', { name: '.env 預檢', exact: true }).click();
+  await navigateTool(page, '.env 預檢');
   await expect(page).toHaveURL(/tools\/env-check\/$/);
   await expect(page.locator('#route-loading')).toBeHidden();
   let release = () => {};
@@ -259,10 +260,7 @@ test('env page remains one responsive SPA, disposes inputs and reveal state, and
   await expect(page.locator('#output')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#reveal').click();
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'SemVer 範圍', exact: true })
-    .click();
+  await navigateTool(page, 'SemVer 範圍');
   await expect(page).toHaveURL(/tools\/semver\/$/);
   await page.goBack();
   await expect(page.locator('#candidate')).toHaveValue('');

@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { buildBundlePair } from '../helpers/bundle-build';
 
@@ -69,10 +70,7 @@ test('real build pair compares privately with source drilldown, incompatibility,
     await page.evaluate(() => {
       document.documentElement.dataset.bundleSession = 'same';
     });
-    await page
-      .getByRole('navigation')
-      .getByRole('link', { name: 'Cron 預覽', exact: true })
-      .click();
+    await navigateTool(page, 'Cron 預覽');
     await expect(page).toHaveURL(/tools\/cron\/$/);
     await page.goBack();
     await expect(page).toHaveURL(/tools\/bundle-diff\/$/);

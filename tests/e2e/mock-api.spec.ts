@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -41,7 +42,7 @@ test('local SPA changes real HTTP scenarios and restores saved settings after re
     await page.evaluate(() => {
       (window as unknown as { mockSpa: number }).mockSpa = 1;
     });
-    await page.getByRole('navigation').getByRole('link', { name: '圖片壓縮', exact: true }).click();
+    await navigateTool(page, '圖片壓縮');
     await expect(page.locator('#file-input')).toBeAttached();
     await page.goBack();
     await expect(page.locator('#mock-connect')).toBeVisible();

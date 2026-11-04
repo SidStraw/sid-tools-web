@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 async function inspect(page: Page, html: string, selectors: string) {
   await page.locator('#html-source').fill(html);
@@ -544,10 +545,7 @@ test('edit/clear/dispose/reload drop results/source and late imports cannot resu
   await page.evaluate(() => {
     document.documentElement.dataset.selectorSession = 'same';
   });
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Selector 比較', exact: true })
-    .click();
+  await navigateTool(page, 'Selector 比較');
   await expect(page.locator('#route-loading')).toBeHidden();
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
@@ -571,7 +569,7 @@ test('edit/clear/dispose/reload drop results/source and late imports cannot resu
   await expect(page.locator('#structure-list')).toBeEmpty();
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
-  await page.getByRole('navigation').getByRole('link', { name: '圖片配色', exact: true }).click();
+  await navigateTool(page, '圖片配色');
   await expect(page).toHaveURL(/tools\/palette\/$/);
   await page.goBack();
   await expect(page.locator('#html-source')).toHaveValue('');

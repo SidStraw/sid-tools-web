@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -78,7 +79,7 @@ test('real Storybook report supports source navigation, drift review, explicit p
   await page.evaluate(() => {
     (window as unknown as { propsSpaMarker: number }).propsSpaMarker = 123;
   });
-  await page.getByRole('navigation').getByRole('link', { name: '圖片壓縮', exact: true }).click();
+  await navigateTool(page, '圖片壓縮');
   await expect(page.locator('#file-input')).toBeAttached();
   expect(
     await page.evaluate(() => (window as unknown as { propsSpaMarker: number }).propsSpaMarker),

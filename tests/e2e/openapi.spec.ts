@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 const doc = (paths: unknown = {}, schemas?: unknown) =>
@@ -471,10 +472,7 @@ test('explicit projected download excludes literals/source/values, structural ID
   const second = page.waitForEvent('download');
   await page.locator('#export').click();
   await second;
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'GraphQL 差異', exact: true })
-    .click();
+  await navigateTool(page, 'GraphQL 差異');
   await expect(page.locator('#demo-variance')).toBeAttached();
   expect(
     await page.evaluate(() => {
@@ -572,10 +570,7 @@ test('worker per-run module options, newrun/edit/clear/cancel/dispose terminate 
   await expect(page.locator('#before')).toHaveValue('');
   await page.locator('#demo').click();
   await page.locator('#run').click();
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'GraphQL 差異', exact: true })
-    .click();
+  await navigateTool(page, 'GraphQL 差異');
   await expect(page.locator('#demo-variance')).toBeAttached();
   expect((await workers(page))[5]?.terminated).toBe(true);
   await page.evaluate(() =>

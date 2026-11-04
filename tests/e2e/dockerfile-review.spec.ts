@@ -1,3 +1,4 @@
+import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseDockerReport, createDockerReport } from '@sid-tools/core/dockerfile-review';
@@ -77,11 +78,8 @@ test('Dockerfile report preserves reasons, invalidates changed sources and stays
   await page.evaluate(() => {
     document.documentElement.dataset.dockerSession = 'same';
   });
-  await page.getByRole('navigation').getByRole('link', { name: 'Cron 預覽', exact: true }).click();
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Dockerfile 審查', exact: true })
-    .click();
+  await navigateTool(page, 'Cron 預覽');
+  await navigateTool(page, 'Dockerfile 審查');
   await expect(page.locator('#route-loading')).toBeHidden();
   await expect(page.locator('#output')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.dataset.dockerSession)).toBe('same');

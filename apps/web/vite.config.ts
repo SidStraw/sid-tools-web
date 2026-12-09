@@ -32,6 +32,7 @@ export default defineConfig({
           'tools/component-docs/index.html',
           'tools/mock-api/index.html',
           'tools/dockerfile-review/index.html',
+          'tools/ecom/index.html',
         ].map((path) => [path, fileURLToPath(new URL(path, import.meta.url))]),
       ),
     },

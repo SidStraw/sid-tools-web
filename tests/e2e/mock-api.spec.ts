@@ -73,7 +73,7 @@ test('static SSG explains setup without contacting a local service automatically
   const calls: string[] = [];
   page.on('request', (r) => calls.push(r.url()));
   await page.goto('tools/mock-api/');
-  await expect(page.getByRole('heading', { name: 'OpenAPI Mock API 情境服務' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mock API 情境服務' })).toBeVisible();
   await expect(page.locator('#mock-controls')).toBeHidden();
   expect(calls.some((u) => u.includes('/__sidtools/') || u.includes(':4010'))).toBe(false);
 });

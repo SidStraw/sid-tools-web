@@ -2,9 +2,9 @@
 
 **[開啟工具：tools.sid.tw](https://tools.sid.tw/)**
 
-二十二個工具共用同一個 **SSG + SPA**，選單切換不重載整頁。網頁資料在瀏覽器處理，部分工具使用專案內 CLI 產生報告或啟動本機服務，免登入。
+二十二個開發工具與一個電商營運工具目錄，共用同一個 **SSG + SPA**，選單切換不重載整頁。開發工具免登入，資料在瀏覽器處理；部分工具使用專案內 CLI 產生報告或啟動本機服務。
 
-桌面使用固定左側分類選單，分成圖片與樣式、API 與資料、程式碼與套件、網站效能與 SEO、部署與排程；1100px 以下改為漢堡選單抽屜。抽屜可用關閉按鈕、遮罩或 Escape 收起，選取工具後自動收合。導覽保留 SSG 連結，停用 JavaScript 仍可用原生展開選單切換頁面。
+桌面使用固定左側分類選單，分成圖片與樣式、API 與資料、程式碼與套件、網站效能與 SEO、部署與排程、電商營運；1100px 以下改為漢堡選單抽屜。抽屜可用關閉按鈕、遮罩或 Escape 收起，選取工具後自動收合。導覽保留 SSG 連結，停用 JavaScript 仍可用原生展開選單切換頁面。
 
 | 工具                                                             | 功能                                                   |
 | ---------------------------------------------------------------- | ------------------------------------------------------ |
@@ -30,6 +30,9 @@
 | [Props 文件](https://tools.sid.tw/tools/component-docs/)         | Props 宣告與文件同步                                   |
 | [Mock API](https://tools.sid.tw/tools/mock-api/)                 | 本機固定回應、錯誤與延遲情境                           |
 | [Dockerfile 審查](https://tools.sid.tw/tools/dockerfile-review/) | Hadolint 原始規則、來源、比較與註記                    |
+| [電商工具目錄](https://tools.sid.tw/tools/ecom/)                 | 外部站 233 個電商營運工具，9 類篩選與搜尋              |
+
+電商工具目錄收錄 [電商營運工具箱](https://ecom.atmarketing.tw/) 首頁的工具名稱、說明與分類（`apps/web/src/ecom-data.ts`，擷取於 2026-12-09），連結在原站新分頁開啟，使用需在原站登入。原站增減工具時需重新擷取。
 
 採用 [SidStraw/mono-starter](https://github.com/SidStraw/mono-starter) commit `c6d6f32854f6a8fd9f5d6cd4076475e4e9170af0` 初始化，沿用 TypeScript、Vite+、pnpm workspace、嚴格檢查、跨平台 CI、Renovate 與選用 Pi 診斷。保留本專案既有 Backlog 與研究，沒有複製範本任務。
 

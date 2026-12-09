@@ -1,14 +1,13 @@
 <main class="utility-main cmp-main">
   <section class="tool-intro">
-    <p class="eyebrow">先看宣告如何相連，再談啟動。<span>COMPOSE FIELD NOTES / 16</span></p>
-    <h1>把服務關係，與未知分開看。</h1>
+    <p class="eyebrow">部署與排程</p>
+    <h1>Compose 預檢</h1>
     <p class="intro-copy">
-      單份 Compose YAML 的有限結構與引用預檢。分清服務相依、network 連接與 volume
-      掛載，回到真正的來源位置；遇到 profiles、插值或外部資源，就把尚未確認的部分留下。
+      服務起不來前，先檢查宣告。查看單份 Compose YAML 的服務相依、network 與 volume
+      引用，無法確認的部分會標出。
     </p>
     <div class="intro-tags">
-      <span>不連 Docker daemon</span><span>不讀環境／檔案</span
-      ><span>單檔靜態子集，不是部署許可</span>
+      <span>不連 Docker</span><span>只讀單一檔案</span><span>資料不上傳</span>
     </div>
   </section>
   <section class="utility-panel">

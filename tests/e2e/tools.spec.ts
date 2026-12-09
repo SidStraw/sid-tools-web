@@ -31,6 +31,7 @@ test('all tools are reachable from the menu and nested URLs survive reload on mo
     ['Props 文件', 'component-docs'],
     ['Mock API', 'mock-api'],
     ['Dockerfile 審查', 'dockerfile-review'],
+    ['電商工具目錄', 'ecom'],
   ] as const) {
     await navigateTool(page, label);
     await expect(page).toHaveURL(new RegExp(`/tools/${path}/$`));
@@ -225,33 +226,34 @@ test('SSG serves full route content without JavaScript', async ({ browser }) => 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   for (const [path, title] of [
-    ['', '讓圖片'],
-    ['tools/lighthouse/', '先看條件'],
-    ['tools/json-diff/', '讓變動'],
-    ['tools/cron/', '下一次'],
-    ['tools/semver/', '範圍一改'],
-    ['tools/env-check/', '少一個鍵'],
-    ['tools/git-diff/', '留下要討論'],
-    ['tools/sitemap/', '從 XML 到路徑'],
-    ['tools/explain/', '沿著計畫樹'],
-    ['tools/palette/', '取一點顏色'],
-    ['tools/selectors/', '把 selector 拆開'],
-    ['tools/sdl/', '讓 schema 的改動'],
-    ['tools/openapi/', '合約變動'],
-    ['tools/openapi-fixture/', '先知道來源'],
-    ['tools/sql-ddl/', '從建表宣告'],
-    ['tools/compose/', '把服務關係'],
-    ['tools/dependency-graph/', 'Monorepo 相依圖'],
+    ['', '批次圖片壓縮'],
+    ['tools/lighthouse/', 'Lighthouse 報告比較'],
+    ['tools/json-diff/', 'JSON 差異比較'],
+    ['tools/cron/', 'Cron 排程預覽'],
+    ['tools/semver/', 'SemVer 範圍比較'],
+    ['tools/env-check/', '.env 預檢'],
+    ['tools/git-diff/', 'Git diff 檢視'],
+    ['tools/sitemap/', 'Sitemap 預檢'],
+    ['tools/explain/', 'EXPLAIN 計畫檢視'],
+    ['tools/palette/', '圖片配色'],
+    ['tools/selectors/', 'CSS Selector 比較'],
+    ['tools/sdl/', 'GraphQL Schema 差異'],
+    ['tools/openapi/', 'OpenAPI 合約差異'],
+    ['tools/openapi-fixture/', 'OpenAPI 回應 Fixture'],
+    ['tools/sql-ddl/', 'SQL 關聯圖'],
+    ['tools/compose/', 'Compose 預檢'],
+    ['tools/dependency-graph/', '套件相依圖'],
     ['tools/bundle-diff/', 'Bundle 體積比較'],
     ['tools/unused-review/', '未使用程式碼審查'],
     ['tools/component-docs/', 'Props 文件同步檢查'],
-    ['tools/mock-api/', 'OpenAPI Mock API 情境服務'],
+    ['tools/mock-api/', 'Mock API 情境服務'],
+    ['tools/ecom/', '電商營運工具目錄'],
   ] as const) {
     const response = await page.goto(`http://127.0.0.1:4173/${path}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toContainText(title);
     await page.locator('#menu-toggle').click();
-    await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(22);
+    await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(23);
   }
   await context.close();
 });
@@ -343,7 +345,7 @@ test('a slower earlier route cannot overwrite the most recent selection', async 
   await page.locator('#run').click();
   await expect(page.locator('tbody tr')).toHaveCount(10);
   await expect(page).toHaveURL(/tools\/cron\/$/);
-  await expect(page.locator('h1')).toContainText('下一次');
+  await expect(page.locator('h1')).toContainText('Cron 排程預覽');
 });
 
 test('Cloudflare root routing canonicalizes tools, exposes the sitemap, and returns real 404s', async ({
@@ -372,6 +374,7 @@ test('Cloudflare root routing canonicalizes tools, exposes the sitemap, and retu
     'tools/unused-review/',
     'tools/component-docs/',
     'tools/mock-api/',
+    'tools/ecom/',
   ]) {
     const response = await request.get('/' + path);
     expect(response.status()).toBe(200);
@@ -386,7 +389,7 @@ test('Cloudflare root routing canonicalizes tools, exposes the sitemap, and retu
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  expect(xml.match(/<loc>/g)).toHaveLength(22);
+  expect(xml.match(/<loc>/g)).toHaveLength(23);
   expect(xml).not.toContain('github.io');
   expect(await (await request.get('/robots.txt')).text()).toContain(
     'Sitemap: https://tools.sid.tw/sitemap.xml',

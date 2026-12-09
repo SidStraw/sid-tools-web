@@ -1,14 +1,11 @@
 <main class="utility-main explain-main">
   <section class="tool-intro">
-    <p class="eyebrow">看估計與實測，先把單位分清楚。<span>EXPLAIN / 09</span></p>
-    <h1>沿著計畫樹，找到 rows 的落差。</h1>
+    <p class="eyebrow">API 與資料</p>
+    <h1>EXPLAIN 計畫檢視</h1>
     <p class="intro-copy">
-      檢視既有 PostgreSQL EXPLAIN JSON，逐一對照節點、loops 與來源。這是觀察工具，不是自動 SQL
-      最佳化。
+      查詢為什麼慢？沿著 PostgreSQL EXPLAIN 計畫樹，找出估計與實際 rows 落差大的節點。
     </p>
-    <div class="intro-tags">
-      <span>資料不上傳</span><span>不連資料庫</span><span>不執行 SQL</span>
-    </div>
+    <div class="intro-tags"><span>不連資料庫</span><span>不執行 SQL</span></div>
   </section>
   <section id="workspace" class="utility-panel" aria-label="EXPLAIN JSON 輸入">
     <div class="panel-heading">

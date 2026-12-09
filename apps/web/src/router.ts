@@ -27,6 +27,7 @@ const loaders: Record<Route['id'], () => Promise<ToolModule>> = {
   'component-docs': () => import('./pages/component-docs'),
   'bundle-diff': () => import('./pages/bundle-diff'),
   'dependency-graph': () => import('./pages/dependency-graph'),
+  ecom: () => import('./pages/ecom'),
 };
 const base = new URL(
   document.querySelector<HTMLMetaElement>('meta[name=app-base]')?.content ?? './',

@@ -206,7 +206,7 @@ test('batch count and byte limits, cancellation, and clearing during work', asyn
 
 test('mobile layout remains usable and has no horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole('heading', { name: /讓圖片，\s*剛剛好。/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '批次圖片壓縮' })).toBeVisible();
   await page.locator('#file-input').setInputFiles(fixture('icon.png'));
   await start(page);
   await expect(page.getByRole('button', { name: '下載全部 ZIP' })).toBeEnabled();

@@ -6,15 +6,17 @@ import { tools as utility } from './utility';
 import { tools as analytics } from './analytics';
 import { tools as taiwan } from './taiwan';
 import { tools as rules } from './rules';
+import { tools as ai } from './ai';
 
-const modules: Record<BizModule, readonly ToolSpec[]> = {
+const formModules = {
   finance,
   utility,
   analytics,
   taiwan,
   rules,
-};
-const specs = Object.values(modules).flat();
+} satisfies Record<Exclude<BizModule, 'ai'>, readonly ToolSpec[]>;
+const modules: Record<BizModule, readonly { id: string }[]> = { ...formModules, ai };
+const specs = Object.values(formModules).flat();
 
 describe('biz catalog', () => {
   test('ids are unique URL slugs', () => {
@@ -40,6 +42,14 @@ describe('biz catalog', () => {
       expect(entry.summary).not.toMatch(/輕鬆|一鍵|強大|專業級|全方位/);
     }
   });
+  test.each(ai.map((s) => [s.id, s] as const))(
+    '%s builds a prompt from its defaults',
+    (_, spec) => {
+      const prompt = spec.prompt(defaultValues(spec.fields));
+      expect(prompt.system).toContain('正體中文');
+      expect(prompt.user.length).toBeGreaterThan(0);
+    },
+  );
   test.each(specs.map((s) => [s.id, s] as const))('%s computes with its defaults', (_, spec) => {
     const keys = spec.fields.map((f) => f.key);
     expect(new Set(keys).size).toBe(keys.length);

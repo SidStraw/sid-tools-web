@@ -8,6 +8,7 @@ import { entries as utility } from './catalog/utility';
 import { entries as analytics } from './catalog/analytics';
 import { entries as taiwan } from './catalog/taiwan';
 import { entries as rules } from './catalog/rules';
+import { entries as ai } from './catalog/ai';
 import type { CatalogEntry } from './catalog/types';
 
 export * from './catalog/types';
@@ -18,4 +19,5 @@ export const bizCatalog: readonly CatalogEntry[] = [
   ...analytics,
   ...taiwan,
   ...rules,
+  ...ai,
 ];

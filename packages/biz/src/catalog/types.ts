@@ -1,5 +1,6 @@
 export const bizGroups = {
   finance: '財務計算',
+  copywriting: '文案內容',
   analytics: '數據分析',
   crm: '會員經營',
   product: '商品管理',
@@ -13,7 +14,8 @@ export const bizGroups = {
 export type BizGroup = keyof typeof bizGroups;
 
 /** Compute module that holds a tool's spec; one module per delivery batch. */
-export const bizModules = ['finance', 'utility', 'analytics', 'taiwan', 'rules'] as const;
+/** `ai` tools generate text with the user's own API key (no shared ToolSpec). */
+export const bizModules = ['finance', 'utility', 'analytics', 'taiwan', 'rules', 'ai'] as const;
 export type BizModule = (typeof bizModules)[number];
 
 export interface CatalogEntry {

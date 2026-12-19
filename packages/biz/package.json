@@ -35,6 +35,10 @@
     "./rules": {
       "types": "./dist/rules.d.mts",
       "import": "./dist/rules.mjs"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.mts",
+      "import": "./dist/ai.mjs"
     }
   },
   "scripts": {

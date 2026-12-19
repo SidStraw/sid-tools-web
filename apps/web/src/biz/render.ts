@@ -1,4 +1,5 @@
 import { bizCatalog, bizGroups, type BizGroup, type CatalogEntry } from '@sid-tools/biz/catalog';
+import type { AiToolSpec } from '@sid-tools/biz/ai';
 import {
   defaultValues,
   InputError,
@@ -100,6 +101,22 @@ export function renderTool(entry: CatalogEntry, spec: ToolSpec, href: Href) {
       ? `<details class="biz-limits"><summary>計算方式與限制</summary>${limits}${sources}</details>`
       : '';
   return `<main class="biz-main" data-biz-tool="${entry.id}"><nav class="biz-crumbs" aria-label="路徑"><a data-tool-link href="${href('biz/')}">商業工具</a><span aria-hidden="true">/</span><a data-tool-link href="${href(`biz/${entry.group}/`)}">${bizGroups[entry.group]}</a></nav><header class="biz-head"><h1>${escape(entry.title)}</h1><p>${escape(entry.summary)}</p></header><div class="biz-layout"><section id="workspace" class="biz-panel" aria-label="輸入"><form class="biz-form" id="biz-form" novalidate>${spec.fields.map(field).join('')}</form><div class="biz-actions"><button type="button" id="biz-reset" class="text-button">恢復預設值</button></div></section><section class="biz-panel biz-output" aria-labelledby="biz-result-title"><div class="biz-output-head"><h2 id="biz-result-title">結果</h2><button type="button" id="biz-copy" class="text-button">複製結果</button><span id="biz-status" class="biz-status" role="status" aria-live="polite"></span></div><p id="biz-error" class="biz-error" role="alert"${initial.error ? '' : ' hidden'}>${escape(initial.error ?? '')}</p><div id="biz-result">${initial.result ? renderResult(initial.result) : ''}</div></section></div>${details}</main>`;
+}
+
+const providerOptions = [
+  ['openai', 'OpenAI'],
+  ['compatible', 'OpenAI 相容 API'],
+  ['anthropic', 'Anthropic Claude'],
+  ['gemini', 'Google Gemini'],
+] as const;
+
+/** Page for a tool that generates text with the user's own API key. */
+export function renderAiTool(entry: CatalogEntry, spec: AiToolSpec, href: Href) {
+  const limits = spec.limits?.length
+    ? `<details class="biz-limits"><summary>使用前注意</summary><ul>${spec.limits.map((l) => `<li>${escape(l)}</li>`).join('')}</ul></details>`
+    : '';
+  const settings = `<details class="biz-panel ai-settings" id="ai-settings"><summary>AI 設定<span id="ai-summary" class="ai-summary">尚未設定金鑰</span></summary><p class="ai-note">金鑰只存在你的瀏覽器，直接送到你選的服務，不經過本站。費用由你的帳號支付。</p><form class="biz-form" id="ai-settings-form" novalidate><div class="biz-field"><label for="ai-provider">服務</label><div class="biz-control"><select id="ai-provider" name="provider">${providerOptions.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div></div><div class="biz-field"><label for="ai-key">API 金鑰</label><div class="biz-control"><input type="password" id="ai-key" name="apiKey" autocomplete="off" spellcheck="false"></div></div><div class="biz-field biz-field-wide" id="ai-base-field" hidden><label for="ai-base">API 網址</label><div class="biz-control"><input type="url" id="ai-base" name="baseUrl" placeholder="http://localhost:11434/v1" autocomplete="off" spellcheck="false"></div><small>填到 /v1 為止，例如 Ollama、LM Studio 或其他相容服務。</small></div><div class="biz-field biz-field-wide"><label for="ai-model">模型</label><div class="biz-control"><input id="ai-model" name="model" list="ai-models" autocomplete="off" spellcheck="false"><button type="button" id="ai-load-models" class="text-button">載入模型清單</button></div><datalist id="ai-models"></datalist></div><fieldset class="biz-field biz-field-wide ai-persist"><legend>金鑰保存</legend><label><input type="radio" name="persist" value="session" checked> 只在這個分頁，關閉就清除</label><label><input type="radio" name="persist" value="local"> 在這個瀏覽器，下次不用再填</label></fieldset></form><div class="biz-actions"><button type="button" id="ai-clear" class="text-button">清除金鑰</button><span id="ai-settings-status" class="biz-status" role="status" aria-live="polite"></span></div></details>`;
+  return `<main class="biz-main" data-biz-tool="${entry.id}" data-ai-tool><nav class="biz-crumbs" aria-label="路徑"><a data-tool-link href="${href('biz/')}">商業工具</a><span aria-hidden="true">/</span><a data-tool-link href="${href(`biz/${entry.group}/`)}">${bizGroups[entry.group]}</a></nav><header class="biz-head"><h1>${escape(entry.title)}</h1><p>${escape(entry.summary)}</p></header>${settings}<div class="biz-layout"><section id="workspace" class="biz-panel" aria-label="輸入"><form class="biz-form" id="biz-form" novalidate>${spec.fields.map(field).join('')}</form><details class="ai-preview"><summary>送出的內容</summary><pre id="ai-prompt"></pre></details><div class="biz-actions ai-actions"><button type="button" id="ai-run" class="button primary">產生內容</button><button type="button" id="ai-stop" class="button secondary" hidden>停止</button></div></section><section class="biz-panel biz-output" aria-labelledby="biz-result-title"><div class="biz-output-head"><h2 id="biz-result-title">結果</h2><button type="button" id="biz-copy" class="text-button" disabled>複製結果</button><span id="biz-status" class="biz-status" role="status" aria-live="polite"></span></div><p id="biz-error" class="biz-error" role="alert" hidden></p><div id="ai-output" class="ai-output" aria-live="polite" aria-busy="false"><p class="biz-empty">按「產生內容」後，結果會顯示在這裡。</p></div></section></div>${limits}</main>`;
 }
 
 function card(entry: CatalogEntry, href: Href) {

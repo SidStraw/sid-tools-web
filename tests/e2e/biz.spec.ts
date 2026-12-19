@@ -61,6 +61,10 @@ test('every business tool page renders its default result without JavaScript', a
     const response = await page.goto(`${origin}/biz/${tool.id}/`);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(tool.title);
+    if (tool.module === 'ai') {
+      await expect(page.getByRole('button', { name: '產生內容' })).toBeVisible();
+      continue;
+    }
     await expect(page.locator('.biz-metric-main')).toBeVisible();
     await expect(page.locator('#biz-error')).toBeHidden();
   }

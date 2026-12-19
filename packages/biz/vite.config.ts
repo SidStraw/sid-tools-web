@@ -11,6 +11,7 @@ export default defineConfig({
       'src/analytics.ts',
       'src/taiwan.ts',
       'src/rules.ts',
+      'src/ai.ts',
     ],
     format: ['esm'],
     dts: true,

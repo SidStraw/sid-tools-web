@@ -1,11 +1,22 @@
 import { bizCatalog, type BizGroup, type BizModule } from '@sid-tools/biz/catalog';
 import { defaultValues, type ToolSpec } from '@sid-tools/biz/format';
-import { evaluate, renderIndex, renderResult, renderTool, resultText, type Href } from './render';
+import {
+  evaluate,
+  renderAiTool,
+  renderIndex,
+  renderResult,
+  renderTool,
+  resultText,
+  type Href,
+} from './render';
 
 type ToolModule = { html: string; mount: (root: HTMLElement) => () => void };
 
 /** One loader per group module keeps each group's compute code in its own chunk. */
-const specModules: Record<BizModule, () => Promise<{ tools: readonly ToolSpec[] }>> = {
+const specModules: Record<
+  Exclude<BizModule, 'ai'>,
+  () => Promise<{ tools: readonly ToolSpec[] }>
+> = {
   finance: () => import('@sid-tools/biz/finance'),
   utility: () => import('@sid-tools/biz/utility'),
   analytics: () => import('@sid-tools/biz/analytics'),
@@ -16,7 +27,7 @@ const specModules: Record<BizModule, () => Promise<{ tools: readonly ToolSpec[] 
 /** Tools with their own UI: apps/web/src/biz/custom/<id>.ts exports html and mount. */
 const customPages = import.meta.glob('./custom/*.ts');
 
-export async function loadSpec(module: BizModule, id: string) {
+export async function loadSpec(module: Exclude<BizModule, 'ai'>, id: string) {
   const { tools } = await specModules[module]();
   const spec = tools.find((t) => t.id === id);
   if (!spec) throw new Error(`Missing biz tool ${id}`);
@@ -131,6 +142,18 @@ export async function loadBizRoute(
     const load = customPages[`./custom/${entry.id}.ts`];
     if (!load) throw new Error(`Missing custom page for ${entry.id}`);
     return (await load()) as ToolModule;
+  }
+  if (entry.module === 'ai') {
+    const [{ tools }, { mountAiTool }] = await Promise.all([
+      import('@sid-tools/biz/ai'),
+      import('./ai-page'),
+    ]);
+    const spec = tools.find((t) => t.id === entry.id);
+    if (!spec) throw new Error(`Missing AI tool ${entry.id}`);
+    return {
+      html: renderAiTool(entry, spec, href),
+      mount: (root) => mountAiTool(root, entry.title, spec),
+    };
   }
   const spec = await loadSpec(entry.module, entry.id);
   return {

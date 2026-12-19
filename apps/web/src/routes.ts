@@ -105,7 +105,7 @@ const devRoutes = [
     label: 'GraphQL 差異',
     title: 'GraphQL Schema 差異',
     description:
-      '比較兩份 GraphQL SDL，分出 breaking、dangerous 與一般變更，追查型別引用。不連線 API。',
+      '比較兩份 GraphQL SDL，分出不相容、有風險與一般變更，追查型別引用。不連線 API。',
   },
   {
     id: 'openapi',

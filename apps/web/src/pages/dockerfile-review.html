@@ -1,62 +1,115 @@
-<main id="workspace" class="utility-main dockerfile-review-main">
-  <section class="tool-intro">
-    <p class="eyebrow">部署與排程</p>
+<main class="tool-page report-tool">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">部署與排程</p>
     <h1>Dockerfile 審查</h1>
-    <p class="intro-copy">查看 Hadolint 規則與對應行，比較前後報告，誤判可記下理由。</p>
-    <div class="intro-tags"><span>本機報告</span><span>不建置映像</span></div>
-  </section>
-  <section class="utility-panel">
-    <h2>載入 Hadolint 報告</h2>
-    <p>
-      先在專案執行 <code>dockerfile-review install</code> 與
-      <code>dockerfile-review scan Dockerfile --out report.json</code>。完整命令見
-      README。網頁只讀取產生的報告，每份上限 2 MB；資料只留在本頁記憶體。
-    </p>
-    <label for="report-file">本次報告 JSON</label
-    ><input id="report-file" type="file" accept=".json,application/json" />
-    <label for="baseline-file">前次報告 JSON（選填，可含審查理由）</label
-    ><input id="baseline-file" type="file" accept=".json,application/json" />
-    <div class="tool-actions">
-      <button id="inspect" class="button primary">載入並比較</button
-      ><button id="clear" class="button secondary">清除／取消</button>
+    <p class="ui-page-lede">列出 Hadolint 檢查結果與對應行，比較前後報告，並記下誤判理由。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">Hadolint 報告</h2>
     </div>
-    <p id="status" role="status" aria-live="polite">請載入報告。</p>
-    <p id="error" role="alert" hidden></p>
-  </section>
-  <section id="output" class="utility-panel" hidden>
-    <h2>規則與來源</h2>
-    <p id="context"></p>
-    <p id="comparison"></p>
-    <p>映像建置：未執行。漏洞掃描：未執行。規則減少不代表映像變小、沒有漏洞或行為相同。</p>
-    <label for="filter">嚴重度</label
-    ><select id="filter">
-      <option value="all">全部</option>
-      <option value="error">error</option>
-      <option value="warning">warning</option>
-      <option value="info">info</option>
-      <option value="style">style</option>
-    </select>
-    <p id="counts"></p>
-    <div id="items"></div>
-    <button id="more" class="button secondary" hidden>顯示更多</button>
-    <details>
-      <summary>本次未再回報的項目</summary>
-      <pre id="removed"></pre>
+    <div class="ui-field-grid">
+      <div class="ui-field">
+        <span id="report-file-label" class="ui-field-label">本次報告</span>
+        <div class="ui-filepicker">
+          <input
+            id="report-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="report-file-label"
+            aria-describedby="report-help"
+          />
+          <label for="report-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+        <span id="report-help" class="ui-field-help"
+          ><code translate="no">dockerfile-review scan</code> 產生的 JSON，每份最多 2 MB。</span
+        >
+      </div>
+      <div class="ui-field">
+        <span id="baseline-file-label" class="ui-field-label">前次報告（選填）</span>
+        <div class="ui-filepicker">
+          <input
+            id="baseline-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="baseline-file-label"
+            aria-describedby="baseline-help"
+          />
+          <label for="baseline-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+        <span id="baseline-help" class="ui-field-help">可以是從這裡下載、含審查理由的報告。</span>
+      </div>
+    </div>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            只讀 <code translate="no">dockerfile-review scan</code> 產生的報告；先執行
+            <code translate="no">dockerfile-review install</code>，指令見 README。
+          </li>
+          <li>不建置映像，不執行 <code translate="no">RUN</code> 指令，也不掃描漏洞。</li>
+          <li>使用 Hadolint 2.15.1 的固定規則設定，並停用 ignore 註解。</li>
+          <li>每項結果保留原始規則、嚴重度、行列和訊息。結果是靜態建議，要依使用情境判斷。</li>
+          <li>規則變少不代表映像變小、沒有漏洞或行為相同。</li>
+          <li>前後比較依規則、訊息和位置對照；插入新行可能讓同一個問題同時列為新增和消失。</li>
+          <li>Dockerfile 內容（SHA256）改變時，前次的理由全部失效，要重新審查。</li>
+          <li>只核對報告的格式、版本和來源摘要，不驗證報告由誰產生。</li>
+          <li>下載的報告包含完整 Dockerfile、檔名和審查理由，分享前請檢查。下載後可以再次載入。</li>
+        </ul>
+      </div>
     </details>
-    <div class="tool-actions">
-      <button id="download" class="button primary">下載含理由的報告</button>
+    <div class="ui-actions">
+      <button id="inspect" type="button" class="ui-button ui-button--primary">載入報告</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">選擇本次報告。</p>
     </div>
-    <p>報告包含完整 Dockerfile、檔名及審查理由，分享前請檢查內容。下載後可再次載入。</p>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section class="utility-panel">
-    <h2>如何解讀差異</h2>
-    <p>
-      Hadolint 2.15.1 使用固定規則設定，停用 ignore 註解；Dockerfile 不會被建置，RUN
-      指令不會執行。每項結果保留原始規則、嚴重度、行列與訊息。這是靜態建議，需要依使用情境判斷。
-    </p>
-    <p>
-      前後比較依規則、訊息與位置對照，插入行可能造成新增與消失。來源 SHA256
-      改變時，前次理由全部失效，需要重新審查。本頁不驗證報告的發行者身分；只核對格式、版本及來源摘要一致性。
-    </p>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">檢查結果</h2>
+      <div class="ui-panel-actions">
+        <button id="download" type="button" class="ui-button ui-button--secondary ui-button--sm">
+          下載報告
+        </button>
+      </div>
+    </div>
+    <div class="ui-readout">
+      <div id="stats" class="ui-readout-stats"></div>
+      <ul id="context" class="ui-readout-conditions" aria-label="檢查條件"></ul>
+    </div>
+    <p id="comparison" class="ui-notice"></p>
+    <div class="ui-field-grid report-filters">
+      <label class="ui-field">
+        <span class="ui-field-label">嚴重度</span>
+        <span class="ui-select">
+          <select id="filter">
+            <option value="all">全部</option>
+            <option value="error">error</option>
+            <option value="warning">warning</option>
+            <option value="info">info</option>
+            <option value="style">style</option>
+          </select>
+        </span>
+      </label>
+    </div>
+    <p id="counts" class="report-count"></p>
+    <div id="items" class="report-list"></div>
+    <button id="more" type="button" class="ui-button ui-button--secondary report-more" hidden>
+      顯示更多
+    </button>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">本次沒有再回報的項目</h3></summary>
+      <div class="ui-disclosure-body">
+        <pre id="removed" class="report-pre"></pre>
+      </div>
+    </details>
   </section>
 </main>

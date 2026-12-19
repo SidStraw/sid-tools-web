@@ -160,7 +160,7 @@ test('actual failed worker load reports failure without falling back to main-thr
   await page.locator('#inspect').click();
   await expect(page.locator('#error')).toBeVisible();
   await expect(page.locator('#output')).toBeHidden();
-  await expect(page.locator('#status')).toHaveText('沒有可用結果。');
+  await expect(page.locator('#status')).toHaveText('請修正輸入後重試。');
 });
 test('download URLs are revoked on clear and when the browser rejects the download action', async ({
   page,
@@ -201,7 +201,7 @@ test('download URLs are revoked on clear and when the browser rejects the downlo
     };
   });
   await page.locator('#document-download').click();
-  await expect(page.locator('#error')).toContainText('無法匯出');
+  await expect(page.locator('#error')).toContainText('無法下載');
   expect(
     await page.evaluate(() => (window as unknown as { propsBlobCount: number }).propsBlobCount),
   ).toBe(0);

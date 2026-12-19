@@ -1,79 +1,163 @@
-<main id="workspace" class="utility-main component-docs-main">
-  <section class="tool-intro">
-    <p class="eyebrow">程式碼與套件</p>
+<main class="tool-page report-tool">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">程式碼與套件</p>
     <h1>Props 文件同步檢查</h1>
-    <p class="intro-copy">
-      文件跟元件對不上？比對 React Props 宣告、預設值與現有文件，列出差異與範例問題。
-    </p>
-    <div class="intro-tags"><span>本機報告</span><span>資料不上傳</span></div>
-  </section>
-  <section class="utility-panel">
-    <h2>載入分析與文件</h2>
-    <p>
-      先以專案內的 <code>component-docs scan</code> 分析 TSX，完整命令見 README。本頁只讀
-      JSON，檔案各限 2 MB、500 個 Props、100 個範例、合計 10000
-      次範例欄位檢查；不執行元件、不上傳或自動儲存。報告可能包含預設值與程式片段。
-    </p>
-    <label for="report-file">Props 分析報告 JSON</label
-    ><input id="report-file" type="file" accept=".json,application/json" />
-    <label for="document-file">既有 Props 文件 JSON（選填）</label
-    ><input id="document-file" type="file" accept=".json,application/json" />
-    <div class="tool-actions">
-      <button id="inspect" class="button primary">載入並比較</button
-      ><button id="clear" class="button secondary">清除／取消</button>
+    <p class="ui-page-lede">比對 React 元件的 Props 宣告和現有文件，列出差異和範例錯誤。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">分析報告與文件</h2>
     </div>
-    <p id="status" role="status" aria-live="polite">
-      請選擇報告；沒有既有文件時可檢視 Props 並下載初始文件。
-    </p>
-    <p id="error" role="alert" hidden></p>
+    <div class="ui-field-grid">
+      <div class="ui-field">
+        <span id="report-file-label" class="ui-field-label">Props 分析報告</span>
+        <div class="ui-filepicker">
+          <input
+            id="report-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="report-file-label"
+            aria-describedby="report-help"
+          />
+          <label for="report-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+        <span id="report-help" class="ui-field-help"
+          ><code translate="no">component-docs scan</code> 產生的 JSON。</span
+        >
+      </div>
+      <div class="ui-field">
+        <span id="document-file-label" class="ui-field-label">現有 Props 文件（選填）</span>
+        <div class="ui-filepicker">
+          <input
+            id="document-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="document-file-label"
+            aria-describedby="document-help"
+          />
+          <label for="document-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+        <span id="document-help" class="ui-field-help"
+          >沒有文件時，可以先檢視 Props，再下載初始文件。</span
+        >
+      </div>
+    </div>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            只讀 <code translate="no">component-docs scan</code> 產生的 JSON，指令見
+            README；不會執行元件。
+          </li>
+          <li>每份最多 2 MB、500 個 Props、100 個範例，範例欄位最多檢查 10,000 次。</li>
+          <li>報告可能含預設值和程式碼片段，分享前請檢查。</li>
+          <li>
+            支援直接具名匯出的 React function 和 arrow function 元件；Props 型別要寫在同一個檔案的
+            interface 或 type literal，並用解構參數取值。
+          </li>
+          <li>型別照原始宣告顯示，沒有經過 TypeScript 編譯器檢查。</li>
+          <li>
+            預設值只辨識字串、數字、布林和 null 等字面值；運算式、匯入值、wrapper
+            或繼承會顯示未知或不完整。
+          </li>
+          <li>
+            範例只檢查必填欄位、是否已宣告、基本型別和字面值
+            union；函式、物件和引用型別顯示未知。沒有問題不代表元件行為或型別都正確。
+          </li>
+          <li>
+            之後才賦值的 <code translate="no">defaultProps</code>
+            和執行時修改的值，不在預設值的分析範圍。
+          </li>
+          <li>分析不完整時不能下載建議文件；找不到的舊 Props 只列為「未確認」。</li>
+          <li>建議文件保留現有的人工說明和範例，不會自動修正範例問題；套用前請自行檢查。</li>
+        </ul>
+      </div>
+    </details>
+    <div class="ui-actions">
+      <button id="inspect" type="button" class="ui-button ui-button--primary">檢查 Props</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">選擇 Props 分析報告。</p>
+    </div>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="output" class="utility-panel" hidden>
-    <h2>Props 與文件差異</h2>
-    <p id="context"></p>
-    <p id="coverage"></p>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">檢查結果</h2>
+      <div class="ui-panel-actions">
+        <button
+          id="document-download"
+          type="button"
+          class="ui-button ui-button--secondary ui-button--sm"
+        >
+          下載建議文件
+        </button>
+        <button id="review-download" type="button" class="ui-button ui-button--ghost ui-button--sm">
+          下載檢查結果
+        </button>
+      </div>
+    </div>
+    <div class="ui-readout">
+      <div id="stats" class="ui-readout-stats"></div>
+      <ul id="context" class="ui-readout-conditions" aria-label="分析條件"></ul>
+    </div>
+    <p id="coverage" class="ui-notice"></p>
     <div id="warnings"></div>
-    <label for="search">搜尋 Prop 名稱</label><input id="search" type="search" />
-    <label for="filter">差異狀態</label
-    ><select id="filter">
-      <option value="all">全部</option>
-      <option value="added">新增</option>
-      <option value="removed">刪除</option>
-      <option value="changed">變更</option>
-      <option value="same">相同</option>
-      <option value="unverified">未確認</option>
-    </select>
-    <p id="counts"></p>
-    <div id="items"></div>
-    <button id="more" class="button secondary" hidden>顯示更多</button>
-    <section id="source-panel" hidden tabindex="-1">
-      <h3 id="source-heading">原始定義</h3>
-      <p id="source-position"></p>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">分析附註</h3></summary>
+      <div class="ui-disclosure-body"><ul id="notices"></ul></div>
+    </details>
+    <div class="ui-field-grid report-filters">
+      <label class="ui-field">
+        <span class="ui-field-label">搜尋 Prop</span>
+        <input id="search" class="ui-input" type="search" spellcheck="false" autocomplete="off" />
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">差異狀態</span>
+        <span class="ui-select">
+          <select id="filter">
+            <option value="all">全部</option>
+            <option value="added">新增</option>
+            <option value="removed">刪除</option>
+            <option value="changed">變更</option>
+            <option value="same">相同</option>
+            <option value="unverified">未確認</option>
+          </select>
+        </span>
+      </label>
+    </div>
+    <p id="counts" class="report-count"></p>
+    <div id="items" class="report-list"></div>
+    <button id="more" type="button" class="ui-button ui-button--secondary report-more" hidden>
+      顯示更多
+    </button>
+    <section
+      id="source-panel"
+      class="report-source"
+      aria-labelledby="source-heading"
+      hidden
+      tabindex="-1"
+    >
+      <h3 id="source-heading" class="report-heading">原始定義</h3>
+      <p id="source-position" class="report-meta"></p>
       <pre id="source-text"></pre>
     </section>
-    <h3>使用範例檢查</h3>
-    <p id="example-summary"></p>
-    <div id="examples"></div>
-    <button id="examples-more" class="button secondary" hidden>顯示更多範例問題</button>
-    <div class="tool-actions">
-      <button id="document-download" class="button primary">下載建議文件</button
-      ><button id="review-download" class="button secondary">下載比較結果</button>
-    </div>
-    <p>
-      建議文件保留既有人工描述與範例；範例問題不會自動修正。下載後請自行審查再套用。分析不完整時禁止產生建議文件，未解析到的舊
-      Props 只列為未確認。
-    </p>
-  </section>
-  <section class="utility-panel">
-    <h2>支援範圍</h2>
-    <p>
-      首版支援直接具名匯出的 React function／arrow、同檔 interface／type literal
-      與解構參數。型別顯示宣告語法，未代替 TypeScript compiler。預設值只確認字串、數字、布林、null
-      等參數字面值；運算、匯入、wrapper 或繼承可能顯示未知／不完整。
-    </p>
-    <p>
-      範例只檢查必填、已宣告欄位、基本型別及字面值
-      union。函式、物件與引用型別等超出範圍者顯示未知；沒有問題不表示元件行為或完整型別檢查已通過。後續
-      defaultProps 賦值與執行期修改不在參數預設的分析範圍。
-    </p>
+    <h3 class="report-heading report-section">範例檢查</h3>
+    <p id="example-summary" class="report-count"></p>
+    <div id="examples" class="report-lines"></div>
+    <button
+      id="examples-more"
+      type="button"
+      class="ui-button ui-button--secondary report-more"
+      hidden
+    >
+      顯示更多範例問題
+    </button>
   </section>
 </main>

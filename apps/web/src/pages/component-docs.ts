@@ -31,14 +31,24 @@ export function mount(root: HTMLElement) {
   let report: PropsReport | undefined,
     review: Review | undefined,
     proposal: PropsDocument | null = null;
-  const node = (tag: string, text: string) => {
+  const node = (tag: string, text: string, className = '') => {
     const el = document.createElement(tag);
     el.textContent = text;
+    if (className) el.className = className;
     return el;
+  };
+  const inspect = get<HTMLButtonElement>('inspect');
+  const busy = (on: boolean) =>
+    on ? inspect.setAttribute('aria-busy', 'true') : inspect.removeAttribute('aria-busy');
+  // Clearing a file input fires no event; dispatch one so FilePicker drops the file name.
+  const resetFile = (input: HTMLInputElement) => {
+    input.value = '';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   };
   function stop() {
     worker?.terminate();
     worker = undefined;
+    busy(false);
     clearTimeout(timer);
     timer = undefined;
   }
@@ -55,6 +65,8 @@ export function mount(root: HTMLElement) {
     urls.clear();
     for (const id of [
       'context',
+      'stats',
+      'notices',
       'coverage',
       'warnings',
       'items',
@@ -69,28 +81,29 @@ export function mount(root: HTMLElement) {
     get('source-panel').hidden = true;
     get('source-heading').textContent = '原始定義';
     get('error').hidden = true;
-    get('status').textContent = '請載入並比較。';
+    delete get('status').dataset.tone;
+    get('status').textContent = '按「檢查 Props」比較報告和文件。';
   }
   function fail() {
     revision++;
     stop();
     get('error').hidden = false;
     get('error').textContent =
-      '無法比較：請檢查 JSON 格式、scope／元件與每份 2 MB 限制，或重新載入後再試。';
-    get('status').textContent = '沒有可用結果。';
+      '無法比較。請確認 JSON 格式正確、元件和 scope 相符，且每份不超過 2 MB。';
+    get('status').dataset.tone = 'error';
+    get('status').textContent = '請修正輸入後重試。';
   }
   function showSource(name: string, span: PropSpan) {
     if (!report) return;
     get('source-panel').hidden = false;
     get('source-heading').textContent = `${name} 的原始定義`;
     get('source-position').textContent =
-      `${report.source.file}:${span.line}:${span.column} · 字元 ${span.start}–${span.end} · SHA256 ${report.source.sha256}`;
+      `${report.source.file}:${span.line}:${span.column} · SHA256 ${report.source.sha256}`;
     get('source-text').textContent = span.text;
     get('source-panel').focus();
   }
   function item(row: PropsChange) {
     const box = document.createElement('details');
-    box.className = 'unused-candidate';
     box.append(node('summary', `${labels[row.status]} · ${row.name}`));
     let loaded = false;
     box.ontoggle = () => {
@@ -100,11 +113,11 @@ export function mount(root: HTMLElement) {
         box.append(
           node(
             'p',
-            `差異欄位：${row.fields.join('、')}。unknown 是無法確認，不代表已知的新預設值。`,
+            `差異欄位：${row.fields.join('、')}。值是 unknown 時表示無法確認，不是新的預設值。`,
           ),
         );
       if (row.before) {
-        box.append(node('h4', '既有文件'), node('pre', JSON.stringify(row.before, null, 2)));
+        box.append(node('h4', '現有文件'), node('pre', JSON.stringify(row.before, null, 2)));
       }
       if (row.after) {
         const p = row.after;
@@ -121,18 +134,28 @@ export function mount(root: HTMLElement) {
           ),
           node('p', p.description),
         );
-        const source = node('button', '查看 Props 定義') as HTMLButtonElement;
-        source.className = 'button secondary';
+        const actions = node('div', '', 'report-item-actions');
+        const source = node(
+          'button',
+          '查看 Props 定義',
+          'ui-button ui-button--secondary ui-button--sm',
+        ) as HTMLButtonElement;
+        source.type = 'button';
         source.onclick = () => showSource(p.name, p.definition);
-        box.append(source);
+        actions.append(source);
         if (p.defaultSource) {
-          const def = node('button', '查看預設值來源') as HTMLButtonElement;
-          def.className = 'button secondary';
+          const def = node(
+            'button',
+            '查看預設值來源',
+            'ui-button ui-button--secondary ui-button--sm',
+          ) as HTMLButtonElement;
+          def.type = 'button';
           def.onclick = () => showSource(p.name, p.defaultSource!);
-          box.append(def);
+          actions.append(def);
         }
+        box.append(actions);
         if (p.check.kind === 'unknown')
-          box.append(node('p', '範例值型別檢查：未知；這個宣告超過本版檢查範圍。'));
+          box.append(node('p', '範例值型別：無法檢查，這個型別超出支援範圍。'));
       }
       return;
     };
@@ -152,7 +175,7 @@ export function mount(root: HTMLElement) {
     for (const row of found.slice(offset, offset + 50)) get('items').append(item(row));
     offset += 50;
     get('counts').textContent =
-      `${review.rows.length} 個 Props · 符合 ${found.length}，顯示 ${Math.min(offset, found.length)}。`;
+      `${review.rows.length} 個 Props · 符合 ${found.length} 個，顯示 ${Math.min(offset, found.length)} 個。`;
     get('more').hidden = offset >= found.length;
   }
   function exampleRows() {
@@ -172,23 +195,50 @@ export function mount(root: HTMLElement) {
     review = data.review;
     proposal = data.proposal;
     get('output').hidden = false;
-    get('context').textContent =
-      `${report.scope} · ${report.component} · ${report.source.file} · @babel/parser ${report.engine.version}`;
-    get('coverage').textContent = report.complete
-      ? '支援範圍內的 Props 清單完整；未知值與型別限制仍須檢查。'
-      : '分析不完整；未找到的舊 Props 不會當成刪除，不能下載建議文件。';
-    get('warnings').replaceChildren(
-      ...[...report.issues, ...review.notices].map((w) => node('p', w)),
+    busy(false);
+    get('stats').replaceChildren(
+      ...(['added', 'removed', 'changed', 'unverified'] as const).map((status) => {
+        const stat = node('p', '', 'ui-readout-stat');
+        stat.append(
+          node(
+            'span',
+            String(data.review.rows.filter((r) => r.status === status).length),
+            'ui-readout-value',
+          ),
+          node('span', labels[status], 'ui-readout-unit'),
+        );
+        return stat;
+      }),
     );
+    get('context').replaceChildren(
+      ...[
+        `元件 ${report.component}`,
+        `scope ${report.scope}`,
+        report.source.file,
+        `依 @babel/parser ${report.engine.version}`,
+      ].map((text) => node('li', text)),
+    );
+    get('coverage').className = `ui-notice ${report.complete ? '' : 'ui-notice--warning'}`;
+    get('coverage').textContent = report.complete
+      ? '支援範圍內的 Props 清單完整；未知的值和型別仍要自行確認。'
+      : '分析不完整：找不到的舊 Props 不會當成刪除，也不能下載建議文件。';
+    // Analysis issues can make the result incomplete, so they stay visible; fixed notices fold away.
+    const notice = node('div', '', 'ui-notice ui-notice--warning');
+    notice.append(node('ul', ''));
+    notice.firstElementChild!.append(...report.issues.map((w) => node('li', w)));
+    get('warnings').replaceChildren(...(report.issues.length ? [notice] : []));
+    get('notices').replaceChildren(...review.notices.map((w) => node('li', w)));
     rows();
     get('example-summary').textContent = review.exampleCount
-      ? `${review.exampleCount} 個範例，${review.examples.filter((e) => e.state === 'invalid').length} 個問題、${review.examples.filter((e) => e.state === 'unknown').length} 個未知。只在支援範圍內檢查。`
-      : '沒有提供使用範例；未執行範例驗證。';
+      ? `${review.exampleCount} 個範例：${review.examples.filter((e) => e.state === 'invalid').length} 個問題、${review.examples.filter((e) => e.state === 'unknown').length} 個未知。`
+      : '文件沒有使用範例，未檢查範例。';
     get('examples').replaceChildren();
     exampleOffset = 0;
     exampleRows();
     get<HTMLButtonElement>('document-download').disabled = !proposal;
-    get('status').textContent = '分析報告已載入；請審查後自行決定是否更新文件。';
+    get('status').textContent =
+      `列出 ${review.rows.length} 個 Props，${review.rows.filter((r) => r.status !== 'same').length} 個有差異。`;
+    get('output-title').focus();
   }
   get('examples-more').addEventListener('click', exampleRows, { signal: events.signal });
   get('inspect').addEventListener(
@@ -202,7 +252,8 @@ export function mount(root: HTMLElement) {
         return;
       }
       const token = revision;
-      get('status').textContent = '正在讀取與比較…';
+      get('status').textContent = '處理中…';
+      busy(true);
       void Promise.all([a.text(), b ? b.text() : Promise.resolve(null)])
         .then(([text, doc]) => {
           if (token !== revision) return;
@@ -237,7 +288,7 @@ export function mount(root: HTMLElement) {
     { signal: events.signal },
   );
   for (const input of [reportFile, documentFile])
-    input.addEventListener('input', invalidate, { signal: events.signal });
+    input.addEventListener('change', invalidate, { signal: events.signal });
   search.addEventListener('input', () => rows(), { signal: events.signal });
   filter.addEventListener('change', () => rows(), { signal: events.signal });
   get('more').addEventListener('click', () => rows(false), { signal: events.signal });
@@ -266,7 +317,7 @@ export function mount(root: HTMLElement) {
         URL.revokeObjectURL(created);
       }
       get('error').hidden = false;
-      get('error').textContent = '無法匯出或結果超過 2 MB，未產生文件。';
+      get('error').textContent = '無法下載檔案。結果可能超過 2 MB，或瀏覽器擋下了下載。';
     }
   }
   get('document-download').addEventListener(
@@ -287,8 +338,8 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       invalidate();
-      reportFile.value = '';
-      documentFile.value = '';
+      resetFile(reportFile);
+      resetFile(documentFile);
       search.value = '';
       filter.value = 'all';
       get('status').textContent = '資料已清除。';

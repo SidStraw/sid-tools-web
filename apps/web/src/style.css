@@ -4238,71 +4238,161 @@ dialog > p {
   opacity: 0.65;
 }
 
-.dependency-graph-main .utility-panel {
-  margin-bottom: 1.5rem;
+/* Local report tools (bundle-diff, component-docs, dependency-graph, dockerfile-review,
+ * unused-review): expandable result rows built from the shared tool page template. */
+.report-filters {
+  margin-top: var(--space-6);
 }
-.dependency-graph-main select,
-.dependency-graph-main input {
-  max-width: 100%;
-  width: 100%;
+.report-count {
+  margin: var(--space-4) 0 0;
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
 }
-.dependency-graph-main #detail,
-.dependency-graph-main #variants,
-.dependency-graph-main code {
+.report-tool .ui-notice ul {
+  padding-left: 1.25em;
+}
+.report-list {
+  margin-top: var(--space-2);
+  border-top: var(--border-width) solid var(--color-border);
+}
+.report-list > details {
+  border-bottom: var(--border-width) solid var(--color-border);
   overflow-wrap: anywhere;
 }
-.dependency-graph-main #detail article {
-  border-top: 1px solid var(--line, #d9e2dc);
-  padding: 1rem 0;
+.report-list summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  padding: var(--space-2) 0;
+  font: var(--weight-regular) var(--text-body) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink);
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
 }
-.dependency-graph-main li {
-  margin-bottom: 0.75rem;
+.report-list summary::-webkit-details-marker {
+  display: none;
 }
-
-.bundle-diff-main details {
-  margin-block: 1rem;
+.report-list summary::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--icon-chevron) center / contain no-repeat;
+  transition: rotate var(--duration-fast) var(--ease-out);
+}
+.report-list details[open] > summary::before {
+  rotate: 90deg;
+}
+.report-list summary:hover {
+  color: var(--color-accent);
+}
+.report-list summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  border-radius: var(--radius-sm);
+}
+.report-list details > :not(summary) {
+  margin: 0 0 var(--space-2) var(--space-6);
+}
+.report-list details > :last-child:not(summary) {
+  margin-bottom: var(--space-4);
+}
+.report-list :is(p, li),
+.report-lines p,
+.report-meta {
+  margin-top: 0;
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
   overflow-wrap: anywhere;
 }
-.bundle-diff-main input,
-.bundle-diff-main select {
-  max-width: 100%;
+.report-lines p {
+  margin-bottom: var(--space-1);
 }
-
-.unused-review-main details {
-  margin-block: 1rem;
+.report-list details > :is(h3, h4),
+.report-heading {
+  margin: var(--space-4) 0 var(--space-1);
+  font: var(--weight-semibold) var(--text-body) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink);
   overflow-wrap: anywhere;
 }
-.unused-review-main pre {
+.report-list details > :is(h3, h4) {
+  margin-left: var(--space-6);
+}
+.report-section {
+  margin-top: var(--space-8);
+}
+.report-list pre,
+.report-pre,
+.report-source pre {
+  max-height: 360px;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--color-sunken);
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-mono);
+  color: var(--color-ink);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.unused-review-main textarea {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
+.report-list .ui-field {
+  margin-top: var(--space-3);
 }
-.unused-review-main input,
-.unused-review-main select {
-  max-width: 100%;
+.report-list .ui-textarea {
+  min-height: 88px;
 }
-
-.component-docs-main details {
-  margin-block: 1rem;
+.report-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.report-more {
+  margin-top: var(--space-3);
+}
+.report-detail {
+  margin-top: var(--space-4);
+}
+.report-detail,
+.report-lines {
   overflow-wrap: anywhere;
 }
-.component-docs-main pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.report-edges {
+  margin: 0 0 var(--space-2);
+  padding-left: 1.5em;
 }
-.component-docs-main input,
-.component-docs-main select {
-  max-width: 100%;
+.report-edges li {
+  margin-bottom: var(--space-1);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
 }
-.component-docs-main #source-panel {
-  overflow-wrap: anywhere;
-  border: 1px solid var(--line);
-  padding: 1rem;
+.report-source {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+}
+.report-source:focus {
+  outline: none;
+}
+.report-source .report-heading {
+  margin-top: 0;
+}
+.report-source pre {
+  padding: 0;
+  background: none;
+}
+@media (max-width: 800px) {
+  .report-tool :is(.ui-button, .ui-disclosure > summary, .report-list summary) {
+    min-height: var(--control-lg);
+  }
+  /* Header buttons keep a 44px target without pushing the first field down. */
+  .report-tool .ui-panel-header .ui-button {
+    margin-block: calc(-1 * var(--space-2));
+  }
 }
 
 #mock-context,
@@ -4333,25 +4423,6 @@ dialog > p {
   max-width: 100%;
 }
 
-.dockerfile-review-main {
-  overflow-wrap: anywhere;
-}
-.dockerfile-review-main details {
-  margin-block: 0.75rem;
-}
-.dockerfile-review-main pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.dockerfile-review-main input,
-.dockerfile-review-main select,
-.dockerfile-review-main textarea {
-  max-width: 100%;
-}
-.dockerfile-review-main textarea {
-  display: block;
-  width: 100%;
-}
 .ecom-main .intro-copy a {
   color: var(--green);
   text-decoration: underline;

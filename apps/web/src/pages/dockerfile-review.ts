@@ -16,34 +16,49 @@ export function mount(root: HTMLElement) {
     comparison: Comparison | undefined,
     offset = 0,
     timer: ReturnType<typeof setTimeout> | undefined;
-  const node = (tag: string, text: string) => {
+  const node = (tag: string, text: string, className = '') => {
     const el = document.createElement(tag);
     el.textContent = text;
+    if (className) el.className = className;
     return el;
+  };
+  const inspect = get<HTMLButtonElement>('inspect');
+  const busy = (on: boolean) =>
+    on ? inspect.setAttribute('aria-busy', 'true') : inspect.removeAttribute('aria-busy');
+  // Clearing a file input fires no event; dispatch one so FilePicker drops the file name.
+  const resetFile = (input: HTMLInputElement) => {
+    input.value = '';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   };
   function invalidate() {
     revision++;
     clearTimeout(timer);
     worker?.terminate();
     worker = undefined;
+    busy(false);
     report = undefined;
     comparison = undefined;
     reasons.clear();
     urls.forEach((url) => URL.revokeObjectURL(url));
     urls.clear();
     get('items').replaceChildren();
-    for (const id of ['removed', 'context', 'comparison', 'counts']) get(id).textContent = '';
+    for (const id of ['removed', 'context', 'stats', 'comparison', 'counts'])
+      get(id).textContent = '';
     get('output').hidden = true;
     get('error').hidden = true;
-    get('status').textContent = '請載入報告。';
+    delete get('status').dataset.tone;
+    get('status').textContent = '按「載入報告」查看結果。';
   }
   function fail() {
     clearTimeout(timer);
     worker?.terminate();
     worker = undefined;
+    busy(false);
     get('error').hidden = false;
-    get('error').textContent = '無法載入：請檢查報告格式、版本、來源摘要及每份 2 MB 限制。';
-    get('status').textContent = '沒有可用結果。';
+    get('error').textContent =
+      '無法載入。請確認報告格式、Hadolint 版本和來源摘要正確，且每份不超過 2 MB。';
+    get('status').dataset.tone = 'error';
+    get('status').textContent = '請修正輸入後重試。';
   }
   function render(reset = true) {
     if (!report || !comparison) return;
@@ -57,7 +72,6 @@ export function mount(root: HTMLElement) {
     const lines = report.source.text.split('\n');
     for (const { finding: f, change } of rows.slice(offset, offset + 50)) {
       const box = document.createElement('details');
-      box.className = 'unused-candidate';
       box.append(
         node(
           'summary',
@@ -71,7 +85,7 @@ export function mount(root: HTMLElement) {
         box.append(
           node(
             'p',
-            `${report!.source.name}:${f.line}:${f.column} · ${change === 'added' ? '新增' : change === 'unchanged' ? '前次亦有' : '本次結果'}`,
+            `${report!.source.name}:${f.line}:${f.column} · ${change === 'added' ? '新增' : change === 'unchanged' ? '前次也有' : '本次結果'}`,
           ),
           node('p', f.message),
           node(
@@ -82,33 +96,48 @@ export function mount(root: HTMLElement) {
               .join('\n'),
           ),
         );
-        const label = node('label', '誤判／保留理由（最多 1000 字）'),
-          reason = document.createElement('textarea');
+        const label = node('label', '', 'ui-field'),
+          reason = node('textarea', '', 'ui-textarea') as HTMLTextAreaElement;
         reason.maxLength = 1000;
         reason.rows = 3;
         reason.value = reasons.get(f.id) ?? '';
-        label.append(reason);
+        reason.addEventListener('input', () => reason.removeAttribute('aria-invalid'));
+        label.append(node('span', '誤判或保留理由（最多 1,000 字）', 'ui-field-label'), reason);
         box.append(label);
-        const save = node('button', '保存理由') as HTMLButtonElement;
-        save.className = 'button secondary';
+        const save = node(
+          'button',
+          '保存理由',
+          'ui-button ui-button--secondary ui-button--sm',
+        ) as HTMLButtonElement;
+        save.type = 'button';
         save.onclick = () => {
           if (!reason.value.trim()) {
             get('error').hidden = false;
-            get('error').textContent = '請填寫理由。';
+            get('error').textContent = '請填寫理由後再保存。';
+            reason.setAttribute('aria-invalid', 'true');
+            reason.focus();
             return;
           }
           reasons.set(f.id, reason.value.trim());
           get('error').hidden = true;
           render();
-          get('status').textContent = '理由已記錄，下載報告才能保存。';
+          get('status').textContent = '已記錄理由。下載報告才會保留。';
         };
-        const undo = node('button', '撤銷理由') as HTMLButtonElement;
-        undo.className = 'button secondary';
+        const undo = node(
+          'button',
+          '撤銷理由',
+          'ui-button ui-button--ghost ui-button--sm',
+        ) as HTMLButtonElement;
+        undo.type = 'button';
+        undo.disabled = !reasons.has(f.id);
         undo.onclick = () => {
           reasons.delete(f.id);
           render();
+          get('status').textContent = '已撤銷理由。';
         };
-        box.append(save, undo);
+        const actions = node('div', '', 'report-item-actions');
+        actions.append(save, undo);
+        box.append(actions);
       };
       get('items').append(box);
     }
@@ -116,6 +145,23 @@ export function mount(root: HTMLElement) {
     get('more').hidden = offset >= rows.length;
     get('counts').textContent =
       `${report.findings.length} 項規則結果 · ${reasons.size} 項註記 · 篩選 ${rows.length} 項，顯示 ${Math.min(offset, rows.length)} 項。`;
+    const added = comparison.hasBaseline
+      ? comparison.rows.filter((row) => row.change === 'added').length
+      : null;
+    get('stats').replaceChildren(
+      ...(
+        [
+          [report.findings.length, '項規則結果'],
+          ...(added === null ? [] : [[added, '項新增'] as const]),
+          [reasons.size, '項註記'],
+        ] as const
+      ).map(([value, unit]) => {
+        const stat = node('p', '', 'ui-readout-stat');
+        stat.append(node('span', String(value), 'ui-readout-value'));
+        stat.append(node('span', unit, 'ui-readout-unit'));
+        return stat;
+      }),
+    );
   }
   get('inspect').addEventListener(
     'click',
@@ -128,7 +174,8 @@ export function mount(root: HTMLElement) {
         fail();
         return;
       }
-      get('status').textContent = '正在核對來源摘要…';
+      get('status').textContent = '處理中…';
+      busy(true);
       timer = setTimeout(() => {
         if (token === revision) {
           revision++;
@@ -154,6 +201,7 @@ export function mount(root: HTMLElement) {
             clearTimeout(timer);
             worker?.terminate();
             worker = undefined;
+            busy(false);
             if (!event.data.ok) {
               fail();
               return;
@@ -162,20 +210,35 @@ export function mount(root: HTMLElement) {
             comparison = event.data.comparison;
             for (const row of comparison.rows)
               if (row.reason) reasons.set(row.finding.id, row.reason);
-            get('context').textContent =
-              `${report.source.name} · Hadolint ${report.engine.version} · SHA256 ${report.source.sha256}`;
+            get('context').replaceChildren(
+              ...[
+                report.source.name,
+                `Hadolint ${report.engine.version}`,
+                `SHA256 ${report.source.sha256}`,
+                '未建置映像',
+                '未掃描漏洞',
+              ].map((text) => node('li', text)),
+            );
+            get('comparison').className = `ui-notice${
+              !comparison.hasBaseline
+                ? ''
+                : comparison.sameSource
+                  ? ' ui-notice--success'
+                  : ' ui-notice--warning'
+            }`;
             get('comparison').textContent = !comparison.hasBaseline
-              ? '未載入前次報告。'
+              ? '沒有載入前次報告。'
               : comparison.sameSource
-                ? '來源相同，可沿用前次理由。'
-                : `來源已改變，${comparison.invalidatedAnnotations} 項前次註記失效。`;
+                ? '來源相同，沿用前次的理由。'
+                : `Dockerfile 已改變，${comparison.invalidatedAnnotations} 項前次註記失效，要重新審查。`;
             get('removed').textContent =
               comparison.removed
                 .map((f) => `${f.code}:${f.line}:${f.column} ${f.message}`)
-                .join('\n') || '沒有未再回報的項目。';
+                .join('\n') || '前次的項目都還在。';
             get('output').hidden = false;
-            get('status').textContent = '報告已載入。';
+            get('status').textContent = `列出 ${report.findings.length} 項規則結果。`;
             render();
+            get('output-title').focus();
           };
           worker.postMessage({ current, previous });
         })
@@ -186,7 +249,7 @@ export function mount(root: HTMLElement) {
     { signal: events.signal },
   );
   for (const input of [file, baseline])
-    input.addEventListener('input', invalidate, { signal: events.signal });
+    input.addEventListener('change', invalidate, { signal: events.signal });
   filter.addEventListener('change', () => render(), { signal: events.signal });
   get('more').addEventListener('click', () => render(false), { signal: events.signal });
   get('download').addEventListener(
@@ -199,7 +262,7 @@ export function mount(root: HTMLElement) {
         2,
       );
       if (new TextEncoder().encode(text).length > 2_000_000) {
-        get('error').textContent = '含理由的報告超過 2 MB，未匯出。';
+        get('error').textContent = '含理由的報告超過 2 MB，無法下載。請縮短理由後再試。';
         get('error').hidden = false;
         return;
       }
@@ -220,8 +283,8 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       invalidate();
-      file.value = '';
-      baseline.value = '';
+      resetFile(file);
+      resetFile(baseline);
       filter.value = 'all';
       get('status').textContent = '資料已清除。';
     },

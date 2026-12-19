@@ -1,191 +1,178 @@
-<main class="utility-main selectors-main">
-  <section class="tool-intro">
-    <p class="eyebrow">圖片與樣式</p>
+<main class="tool-page selectors-main">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">圖片與樣式</p>
     <h1>CSS Selector 比較</h1>
-    <p class="intro-copy">
-      樣式沒套上，是沒命中還是權重不夠？比較特異性，查看在 HTML 結構上的命中。
-    </p>
-    <div class="intro-tags"><span>不渲染 HTML</span><span>資料不上傳</span></div>
-  </section>
-  <section id="workspace" class="utility-panel" aria-label="HTML 與 selector 輸入">
-    <div class="panel-heading">
-      <h2>01 ／ 放進同一個問題裡</h2>
-      <div class="export-actions">
-        <button id="demo" class="text-button">邏輯 selector</button
-        ><button id="demo-partial" class="text-button">省略與未知</button
-        ><button id="demo-repair" class="text-button">修復結構</button>
-      </div>
+    <p class="ui-page-lede">比較 CSS selector 的特異性，並列出各自命中 HTML 片段裡的哪些元素。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">HTML 與 selector</h2>
+      <details class="ui-menu">
+        <summary class="ui-button ui-button--ghost ui-button--sm">載入範例</summary>
+        <div class="ui-menu-list">
+          <button id="demo" type="button" class="ui-menu-item">邏輯 selector</button>
+          <button id="demo-partial" type="button" class="ui-menu-item">省略內容</button>
+          <button id="demo-repair" type="button" class="ui-menu-item">結構修復</button>
+        </div>
+      </details>
     </div>
-    <div class="selectors-inputs">
-      <div>
-        <label for="html-source">HTML · body-context fragment</label
-        ><textarea
+    <div class="ui-field-grid">
+      <label class="ui-field">
+        <span class="ui-field-label">HTML 片段</span>
+        <textarea
           id="html-source"
+          class="ui-textarea ui-textarea--code"
           spellcheck="false"
           wrap="off"
           autocomplete="off"
           autocapitalize="off"
+          translate="no"
           aria-describedby="html-help"
           placeholder='<section class="card"><p>Hello</p></section>'
         ></textarea>
-        <p id="html-help" class="help">
-          最多 50,000 UTF-16 字碼單元、2,000 elements、64 層。只建立無 window 的獨立
-          document；預覽永遠是文字，不是頁面／iframe。
-        </p>
-      </div>
-      <div>
-        <label for="css-source">CSS selector list · 用逗號分隔</label
-        ><textarea
+        <span id="html-help" class="ui-field-help">貼上 body 裡的片段，最多 50,000 個字元。</span>
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">Selector 清單</span>
+        <textarea
           id="css-source"
+          class="ui-textarea ui-textarea--code"
           spellcheck="false"
           wrap="off"
           autocomplete="off"
           autocapitalize="off"
+          translate="no"
           aria-describedby="css-help"
           placeholder=".card, .card:has(> p), :where(#app) p"
         ></textarea>
-        <p id="css-help" class="help">
-          一份 CSS comma selector list；換行只是 CSS 空白，不是分隔符。最多 20 selectors、每段含空白
-          1,000、整份 20,000 字碼單元，nesting 16、AST 2,048。
-        </p>
+        <span id="css-help" class="ui-field-help">用逗號分隔，最多 20 個；換行不算分隔。</span>
+      </label>
+    </div>
+    <details class="ui-disclosure selectors-guide">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            特異性寫成 (ID, class／屬性／偽類, 元素／偽元素)，三個數字逐欄比較，不是十進位分數。
+          </li>
+          <li>
+            只比較特異性，不是完整的 cascade：不處理來源、<code translate="no">!important</code
+            >、<code translate="no">@layer</code>、<code translate="no">@scope</code
+            >、規則順序、inline style、繼承和動畫。命中不代表規則會生效。
+          </li>
+          <li>
+            <code translate="no">:is()</code>、<code translate="no">:not()</code>、<code
+              translate="no"
+              >:has()</code
+            >
+            取參數裡最高的特異性，<code translate="no">:where()</code> 是 0；<code translate="no"
+              >:nth-child()</code
+            >
+            是一個偽類再加上 of 清單裡最高的值。顯示的是最高值，不代表那個分支有命中。
+          </li>
+          <li>
+            <code translate="no">:hover</code>、<code translate="no">:focus</code>、<code
+              translate="no"
+              >:checked</code
+            >
+            等狀態只計算特異性，不模擬互動；表單狀態只看 HTML 的初始屬性。
+          </li>
+          <li>偽元素和 namespace 會計算特異性，但不比對元素。</li>
+          <li>
+            不認得的函式或偽類、<code translate="no">&amp;</code> 巢狀、<code translate="no"
+              >:has()</code
+            >
+            裡再用 <code translate="no">:has()</code> 不排名。瀏覽器不支援的 selector
+            另外標示，和「有效但沒有命中」分開。
+          </li>
+          <li>
+            HTML 以 body 裡的片段解析，可能和完整網頁不同：html、head、body 標籤和 doctype
+            會被忽略，瀏覽器自動補上的元素沒有原始位置。<code translate="no">:scope</code>
+            指片段外層的 body，<code translate="no">:root</code> 指 html。
+          </li>
+          <li>不渲染 HTML，也不執行 script、不載入外部資源；結構清單只用文字顯示。</li>
+          <li>
+            script、iframe、object、audio、video、template、SVG、MathML
+            等元素只保留同名的空元素，以及 id、class、data-*、aria-*、role，內容不比對；style
+            元素整段省略。事件、style、src、srcset 等屬性會移除，連結不能點。
+          </li>
+          <li>
+            有內容被省略時，結果標為部分結果；<code translate="no">:not()</code>、<code
+              translate="no"
+              >:empty</code
+            >
+            和元素關係可能因此改變，沒有命中不代表原始網頁也沒有。瀏覽器自動修復結構時不一定會提示。
+          </li>
+          <li>
+            HTML 最多 50,000 個字元、2,000 個元素、64 層；每個元素最多 64 個屬性，每個屬性值最多
+            2,000 個字元，每段文字最多 10,000 個字元。超過時整份不處理。
+          </li>
+          <li>
+            Selector 最多 20 個，每個最多 1,000 個字元，整份最多 20,000 個字元，巢狀最多 16 層。
+          </li>
+          <li>
+            單一 selector 比對超過 0.2 秒會提示變慢；整輪超過 2 秒後，剩下的 selector 標為未比對。
+          </li>
+          <li>命中結果依目前瀏覽器的 CSS 支援，不同瀏覽器可能不同。</li>
+          <li>範例是人工資料。複製的結果可能含 id、屬性或 selector 等敏感內容，分享前請檢查。</li>
+        </ul>
+      </div>
+    </details>
+    <div class="ui-actions">
+      <button id="run" type="button" class="ui-button ui-button--primary">比較 selector</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">
+        貼上 HTML 和 selector，或載入範例。
+      </p>
+    </div>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
+  </section>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">比較結果</h2>
+      <div class="ui-panel-actions">
+        <button id="copy" type="button" class="ui-button ui-button--ghost ui-button--sm">
+          複製結果
+        </button>
       </div>
     </div>
-    <div class="tool-actions">
-      <button id="run" class="button primary">拆解並比對 <span aria-hidden="true">→</span></button
-      ><button id="clear" class="button secondary">清除內容</button
-      ><span id="status" role="status" aria-live="polite">貼上片段，或先試人工合成案例。</span>
-    </div>
-    <p id="error" class="notice" role="alert" hidden></p>
-  </section>
-  <section id="output" hidden aria-label="特異性與隔離命中結果">
-    <section class="utility-panel">
-      <div class="panel-heading">
-        <h2>02 ／ 權重與命中，分開看</h2>
-        <button id="copy" class="button secondary">複製純文字結果</button>
-      </div>
-      <p id="summary" class="result-notice"></p>
-      <p class="help">
-        三元組 (ID, class／attribute／pseudo-class, type／pseudo-element)
-        逐欄比較，不是十進位分數。已知排名只比較
-        specificity；未評估／動態仍可有已知權重，未知／不支援不排名。命中不代表會贏。
-      </p>
-      <p class="selectors-boundary">
-        不是完整 cascade：不處理 origin、!important、layers、scope proximity、source order、inline
-        style、繼承與動畫。這也不是原始網頁、可視預覽或安全清洗後可部署的 HTML。
-      </p>
-      <div id="selector-cards" class="selector-cards"></div>
-      <div class="selectors-diagnostics">
-        <h3>Tokenizer 錯誤與省略通知</h3>
-        <div id="diagnostics"></div>
-      </div>
-      <p class="help">
-        body-context standards-mode fragment；html／head／body wrapper、doctype／quirks、文件狀態與
-        parse5 repair 可能與完整網頁不同。:scope 以合成 body 為 scope，body 本身不列為來源
-        row；:root 是合成 html，不是片段第一個元素。表單狀態只比對副本的初始 attrs/default
-        state，非使用者互動。來源範圍是原始 UTF-16 offset，implied 元素不杜撰位置。
-      </p>
-      <p id="copy-status" role="status" class="help"></p>
-      <div id="copy-fallback" hidden>
-        <label for="copy-text">無法自動複製，請手動選取純文字</label
-        ><textarea
-          id="copy-text"
-          readonly
-          wrap="off"
-          aria-label="可手動複製的純文字結果"
-        ></textarea>
-      </div>
-    </section>
-    <section class="utility-panel">
-      <div class="panel-heading">
-        <h2>03 ／ 用結構驗證你的直覺</h2>
-        <span class="selectors-step-note">只有 app 的固定標籤；內容一律 textContent。</span>
-      </div>
-      <div class="selectors-inspection">
-        <section class="selectors-structure" aria-label="純文字 HTML 結構">
-          <label for="tree-filter">結構篩選</label
-          ><select id="tree-filter">
-            <option value="all">所有保留的來源 rows</option>
-            <option value="matched">目前 selector 的命中 rows</option>
-          </select>
-          <div id="structure-list"></div>
-          <div id="tree-pages" class="selectors-pages"></div>
-        </section>
-        <section class="selectors-details" aria-label="選取 selector 與節點詳情">
-          <p id="selection-status" class="help" role="status" aria-live="polite"></p>
-          <div id="selector-detail"></div>
-          <div id="contributions"></div>
-          <div id="node-detail"></div>
-        </section>
-      </div>
-    </section>
-  </section>
-  <section class="tool-guide selectors-guide">
-    <h2>從局部證據，回到實際樣式問題。</h2>
-    <p>
-      免登入。HTML／selectors 只在目前頁面記憶體，不上傳、不永久保存、不放進 query／hash／分享
-      URL；編輯、清除、重整或離開會丟棄結果。複製是你主動帶走的純文字，可能含敏感
-      id／attrs／selector，分享前請檢查。
+    <div id="summary"></div>
+    <p class="ui-notice selectors-boundary">
+      只比較特異性，不是完整的 cascade；命中不代表規則會生效。
     </p>
-    <details>
-      <summary>支援範圍、安全省略與比對界線</summary>
-      <ul>
-        <li>
-          純 css-tree AST：ID／class／attribute／type、四種一般 combinators；:is／:not／:has
-          取參數最大 tuple，:where 為零，nth-child／nth-last-child 加 pseudo-class 1 與 of-list
-          max。每個 top-level complex selector 各自 tuple；不猜哪個 logical argument
-          真正命中。貢獻來源可跳回原始 selector 範圍。
-        </li>
-        <li>
-          動態
-          hover／focus／active／target／visited／validation／autofill／modal／fullscreen／media／defined
-          等只計已知權重，不比對狀態。pseudo-elements／namespaces
-          可有已知權重，但不嘗試元素命中。未知 function／pseudo、&amp; nesting、nested
-          :has、Raw／無法確認的 forgiving branches 不給假 tuple。Browser SyntaxError
-          與有效空命中分開；瀏覽器支援不會把 parser unknown 升級成排名。
-        </li>
-        <li>
-          HTML 離線 parse5@8.0.1，body context、scriptingEnabled:true（只影響解析，不執行
-          script）、source locations／tokenizer
-          errors。樹建構修復（如隱含節點、錯置標記調整）可能沒有通知，並非完整 repair
-          diagnostics。另以離線文件解析偵測被忽略的 html／head／body wrapper、屬性與
-          doctype，不用於比對。只有 document.implementation.createHTMLDocument('') 且
-          defaultView=null 的 factories；不把原始標記送進 DOMParser／innerHTML／srcdoc
-          等瀏覽器解析器，不 import／adopt／clone 到 live document。
-        </li>
-        <li>
-          HTML
-          allowlist；script/link/meta/base/iframe/frame/frameset/object/embed/applet/param/audio/video/source/track/template/noscript/portal/fencedframe
-          與 foreign SVG／Math 根保留同標籤 childless placeholder，只留
-          id／class／data-*／aria-*／role。其子樹、未知／自訂元素及子樹不比對。style
-          無法安全保留（連空原生 style 都可能觸發 CSP），整個元素／子樹省略並明示 partial，不以假
-          namespace 代替。一般元素只保留 identity 與明確 allowlist 的文字／表單／結構
-          attrs；所有事件、style、src/srcset、srcdoc、資源／未核准 attrs 移除，href 只留在 inert
-          a／area，絕不是真連結。
-        </li>
-        <li>
-          偵測到的省略／placeholder／tokenizer 錯誤會記錄，樹修復不保證逐項通知；有通知時所有
-          selector 會有 partial 提醒，參照被移除 attrs／tags
-          另列特定警告。:not／:empty／關係可能被省略改變，0 命中也不保證原始 DOM 是零。Comments
-          不影響 :empty；whitespace text 仍保留於 inert 樹，結構清單只略過無內容的空白 row。
-        </li>
-        <li>
-          HTML 限制包含被省略的所有 AST 子樹／template content：2,000 elements、64 層、每元素64
-          attrs、每 attr value2,000、每 text
-          node10,000字碼單元；任一超限整份拒絕，不顯示截斷樹當完整。原生單次 selector call
-          無法中斷；硬上限是主要防護，每 call&gt;200ms 顯示 slow
-          提醒，整輪&gt;2秒後剩餘不再嘗試，不當作零命中。
-        </li>
-        <li>
-          目前 production E2E 的 native matching 以 Chromium 為證；其他瀏覽器 Level4／flags
-          支援可能不同。:checked／:disabled／:enabled／:default 等只反映 inert 初始結構，不是原頁面
-          live state。排名不含規則位置，element 顯示的「最高已命中 tuple」只取真的匹配的 top-level
-          branches，不是 cascade winner。
-        </li>
-        <li>
-          範例皆人工合成、非外部網頁或使用者資料。純文字結構 row 用文字與形狀標記命中，沒有渲染
-          HTML／CSS、hover 模擬、iframe、外部資源或 script 執行能力。
-        </li>
-      </ul>
+    <p id="copy-status" role="status" class="selectors-meta"></p>
+    <div id="copy-fallback" class="ui-field" hidden>
+      <label for="copy-text" class="ui-field-label">無法自動複製，請手動選取文字</label>
+      <textarea id="copy-text" class="ui-textarea ui-textarea--code" readonly wrap="off"></textarea>
+    </div>
+    <div id="selector-cards" class="selectors-list" aria-label="Selector 清單" role="group"></div>
+    <div class="selectors-inspection">
+      <section class="selectors-structure" aria-labelledby="structure-title">
+        <div class="selectors-structure-head">
+          <h3 id="structure-title" class="selectors-subtitle">HTML 結構</h3>
+          <label class="selectors-filter">
+            <span class="ui-field-label">顯示</span>
+            <span class="ui-select"
+              ><select id="tree-filter">
+                <option value="all">全部元素</option>
+                <option value="matched">只看命中的元素</option>
+              </select></span
+            >
+          </label>
+        </div>
+        <div id="structure-list"></div>
+        <div id="tree-pages" class="selectors-pages"></div>
+      </section>
+      <section class="selectors-details" aria-label="選取的 selector 與元素">
+        <p id="selection-status" class="selectors-meta" role="status" aria-live="polite"></p>
+        <div id="selector-detail"></div>
+        <div id="contributions"></div>
+        <div id="node-detail"></div>
+      </section>
+    </div>
+    <details id="diagnostics-panel" class="ui-disclosure selectors-diagnostics">
+      <summary><h3 class="ui-disclosure-title">省略與解析通知</h3></summary>
+      <div id="diagnostics" class="selectors-diagnostics-body"></div>
     </details>
   </section>
 </main>

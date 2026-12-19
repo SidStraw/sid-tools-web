@@ -79,7 +79,7 @@ test('SemVer explains exact/caret/tilde/prerelease and rejects invalid versions 
   await page.locator('#run').click();
   await expect(page.locator('#error')).toContainText('<img');
   await expect(page.locator('#error img')).toHaveCount(0);
-  await expect(page.locator('.semver-guide')).toContainText('不保證實際 API 相容性');
+  await expect(page.locator('.semver-guide')).toContainText('不保證實際 API 相容');
 });
 
 test('SemVer rejects empty OR branches instead of silently widening a range and hides stale results', async ({
@@ -97,7 +97,7 @@ test('SemVer rejects empty OR branches instead of silently widening a range and 
     await page.locator('#run').click();
     await expect(page.locator('#error')).toContainText('範圍 B的 || OR 分支不可空白');
     await expect(page.locator('#error')).toContainText('請明寫 * 或 x');
-    await expect(page.locator('#status')).toHaveText('未產生結果，請修正輸入。');
+    await expect(page.locator('#status')).toHaveText('請修正輸入後重試。');
     await expect(page.locator('#output')).toBeHidden();
     await expect(page.locator('.semver-row')).toHaveCount(0);
   }
@@ -152,11 +152,11 @@ test('SemVer calculation code waits for run and slow loading cannot resurrect cl
   });
   await page.locator('#demo').click();
   await page.locator('#run').click();
-  await expect(page.locator('#status')).toHaveText('正在比較…');
+  await expect(page.locator('#status')).toHaveText('處理中…');
   await page.locator('#clear').click();
   release();
   await expect(page.locator('#output')).toBeHidden();
-  await expect(page.locator('#status')).toHaveText('資料已清除。');
+  await expect(page.locator('#status')).toHaveText('已清除。');
   await page.locator('#demo').click();
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();

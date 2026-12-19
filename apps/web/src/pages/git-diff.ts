@@ -9,20 +9,20 @@ import type {
 export { html };
 
 const diagnosticText: Record<GitDiffDiagnosticCode, string> = {
-  'size-limit': '超過 1,000,000 UTF-16 字碼單元；未解析部分檔案。',
-  'line-limit': '超過 20,000 實體行；未解析部分檔案。',
-  'line-length-limit': '單行超過 20,000 UTF-16 字碼單元；未解析部分檔案。',
-  'unsupported-format': '不支援的 diff 格式或前言；只接受 git diff --git 子集。',
-  'malformed-path': '路徑格式或 Git C 引號無效。',
-  'path-mismatch': '標頭路徑不一致。',
-  'unknown-header': '未知或不支援的標頭。',
-  'invalid-metadata': 'Metadata 缺漏、不一致、重複或順序無效。',
-  'binary-unsupported': '二進位資料不支援、不解碼；此結果不完整。',
-  'invalid-hunk': 'Hunk 格式、內容或範圍無效。',
-  'hunk-count-mismatch': 'Hunk 宣告與實際行數不一致，可能截斷。',
-  'invalid-no-newline': 'No-newline marker 的位置不符合支援規則。',
-  truncated: '輸入區塊截斷或缺少必要內容。',
-  'overlapping-hunks': 'Hunk 範圍重疊或順序無效。',
+  'size-limit': '超過 1,000,000 個字元，沒有解析。',
+  'line-limit': '超過 20,000 行，沒有解析。',
+  'line-length-limit': '有一行超過 20,000 個字元，沒有解析。',
+  'unsupported-format': '不支援的 diff 格式或前言；每個檔案要以 diff --git 開頭。',
+  'malformed-path': '路徑格式或 Git 引號寫法有誤。',
+  'path-mismatch': '標頭裡的路徑前後不一致。',
+  'unknown-header': '不支援的標頭。',
+  'invalid-metadata': '檔案資訊缺漏、重複、前後不一致或順序錯誤。',
+  'binary-unsupported': '二進位內容不支援，這個檔案的結果不完整。',
+  'invalid-hunk': 'Hunk 格式、內容或範圍有誤。',
+  'hunk-count-mismatch': 'Hunk 宣告的行數和實際行數不同，可能被截斷。',
+  'invalid-no-newline': '「No newline at end of file」標記的位置不對。',
+  truncated: '內容被截斷或缺少必要的部分。',
+  'overlapping-hunks': 'Hunk 範圍重疊或順序錯誤。',
 };
 const kinds = {
   added: '新增',
@@ -31,6 +31,7 @@ const kinds = {
   renamed: '重新命名',
   unknown: '未知',
 } as const;
+const LINES_PER_PAGE = 200;
 
 export function mount(root: HTMLElement) {
   const get = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
@@ -44,6 +45,7 @@ export function mount(root: HTMLElement) {
     selectionError = get('selection-error');
   const jsonButton = get<HTMLButtonElement>('export'),
     textButton = get<HTMLButtonElement>('export-text');
+  const runLabel = get('run').textContent?.trim() ?? '';
   const events = new AbortController();
   let reviewEvents = new AbortController();
   let revision = 0,
@@ -53,11 +55,16 @@ export function mount(root: HTMLElement) {
   const fileIds = new Set<string>(),
     hunkIds = new Set<string>(),
     urls = new Set<string>();
-  function el<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, className = '') {
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {
     const node = document.createElement(tag);
     node.textContent = text;
     node.className = className;
     return node;
+  }
+  function setStatus(text: string, tone?: 'error') {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
   }
   function clearPreview() {
     selectedExport = undefined;
@@ -75,8 +82,8 @@ export function mount(root: HTMLElement) {
     clearPreview();
     previewRun.disabled = fileIds.size === 0;
     get('selection-status').textContent = fileIds.size
-      ? `已選 ${fileIds.size} 個檔案、${hunkIds.size} 個 hunk。內容檔仍須選 hunk 才會帶出。`
-      : '尚未選取任何檔案或 hunk。';
+      ? `已勾選 ${fileIds.size} 個檔案、${hunkIds.size} 個 hunk。`
+      : '勾選檔案和 hunk 後預覽摘錄。';
   }
   function invalidate() {
     reviewEvents.abort();
@@ -89,10 +96,15 @@ export function mount(root: HTMLElement) {
     output.hidden = true;
     error.hidden = true;
     updateSelection();
-    status.textContent = '輸入已更新，舊選取與預覽已清除，請重新檢視。';
+    setStatus(`輸入已變更，按「${runLabel}」重新檢視。`);
   }
   function sourceButton(line: number) {
-    const button = el('button', `原始 diff 第 ${line} 行`, 'text-button diff-source');
+    const button = el(
+      'button',
+      `原始 diff 第 ${line} 行`,
+      'ui-button ui-button--ghost ui-button--sm',
+    );
+    button.type = 'button';
     button.addEventListener(
       'click',
       () => {
@@ -108,64 +120,65 @@ export function mount(root: HTMLElement) {
     );
     return button;
   }
-  function checkbox(text: string, disabled: boolean, change: (checked: boolean) => void) {
-    const label = el('label', '', 'diff-select'),
-      box = el('input', '');
+  /** A checkbox inside a 32px label, so the hit area is larger than the box. */
+  function checkbox(name: string, disabled: boolean, change: (checked: boolean) => void) {
+    const label = el('label', '', 'diff-check'),
+      box = el('input');
     box.type = 'checkbox';
     box.disabled = disabled;
+    box.setAttribute('aria-label', name);
     box.addEventListener('change', () => change(box.checked), { signal: reviewEvents.signal });
-    label.append(box, el('span', text));
+    label.append(box);
     return { label, box };
   }
   function hunkBody(hunk: GitDiffHunk) {
-    const wrap = el('div', '', 'diff-code-area'),
-      scroll = el('div', '', 'diff-code-scroll');
+    const wrap = el('div', '', 'diff-hunk-body'),
+      scroll = el('div', '', 'ui-table-scroll diff-code-scroll');
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
-    scroll.setAttribute(
-      'aria-label',
-      `Hunk 第 ${hunk.sourceLine} 行程式碼，含原始 diff 與舊新行號`,
-    );
-    const table = el('table', '', 'diff-code-table'),
-      head = el('thead', ''),
-      header = el('tr', '');
+    scroll.setAttribute('aria-label', `diff 第 ${hunk.sourceLine} 行的 hunk 內容`);
+    const table = el('table', '', 'ui-table diff-code-table'),
+      head = el('thead'),
+      header = el('tr');
     for (const text of ['diff 行', '舊行', '新行', '內容（含原始前綴）']) {
       const th = el('th', text);
       th.scope = 'col';
       header.append(th);
     }
     head.append(header);
-    const body = el('tbody', '');
+    const body = el('tbody');
     table.append(head, body);
     scroll.append(table);
     let index = 0;
     const controls = el('div', '', 'diff-code-pagination'),
-      previous = el('button', '上一段', 'text-button'),
-      next = el('button', '下一段', 'text-button'),
-      page = el('span', '');
+      previous = el('button', '上一段', 'ui-button ui-button--ghost ui-button--sm'),
+      next = el('button', '下一段', 'ui-button ui-button--ghost ui-button--sm'),
+      page = el('span');
+    previous.type = 'button';
+    next.type = 'button';
     page.setAttribute('aria-live', 'polite');
     function renderLines() {
       body.replaceChildren(
-        ...hunk.lines.slice(index, index + 200).map((line) => {
+        ...hunk.lines.slice(index, index + LINES_PER_PAGE).map((line) => {
           const tr = el('tr', '', `diff-line-${line.kind}`);
-          for (const text of [
-            String(line.sourceLine),
-            line.oldLine === null ? '—' : String(line.oldLine),
-            line.newLine === null ? '—' : String(line.newLine),
-            line.text,
-          ])
-            tr.append(el('td', text));
+          for (const [text, className] of [
+            [String(line.sourceLine), 'is-numeric'],
+            [line.oldLine === null ? '—' : String(line.oldLine), 'is-numeric'],
+            [line.newLine === null ? '—' : String(line.newLine), 'is-numeric'],
+            [line.text, 'is-code diff-code-text'],
+          ] as const)
+            tr.append(el('td', text, className));
           return tr;
         }),
       );
       previous.disabled = index === 0;
-      next.disabled = index + 200 >= hunk.lines.length;
-      page.textContent = `${index + 1}–${Math.min(index + 200, hunk.lines.length)} / ${hunk.lines.length} 行`;
+      next.disabled = index + LINES_PER_PAGE >= hunk.lines.length;
+      page.textContent = `${index + 1}–${Math.min(index + LINES_PER_PAGE, hunk.lines.length)} / ${hunk.lines.length} 行`;
     }
     previous.addEventListener(
       'click',
       () => {
-        index -= 200;
+        index -= LINES_PER_PAGE;
         renderLines();
       },
       { signal: reviewEvents.signal },
@@ -173,70 +186,96 @@ export function mount(root: HTMLElement) {
     next.addEventListener(
       'click',
       () => {
-        index += 200;
+        index += LINES_PER_PAGE;
         renderLines();
       },
       { signal: reviewEvents.signal },
     );
     controls.append(previous, page, next);
-    wrap.append(scroll);
-    if (hunk.lines.length > 200) wrap.append(controls);
+    wrap.append(sourceButton(hunk.sourceLine), scroll);
+    if (hunk.lines.length > LINES_PER_PAGE) wrap.append(controls);
     renderLines();
     return wrap;
   }
-  function render(data: GitDiffReport) {
+  function readout(data: GitDiffReport) {
     const summary = data.summary;
-    result.append(
-      el(
-        'p',
-        summary.complete
-          ? summary.files
-            ? '已解析支援的變更；請由下方明確選取要匯出的內容。'
-            : '沒有檔案變更。請貼上非空白的 Git diff。'
-          : '輸入不完整：下方僅為已觀察統計，不代表全部變更。不完整檔案不可匯出；其餘完整檔案仍可逐一選取。',
-        summary.complete ? 'diff-outcome' : 'result-notice',
-      ),
-    );
-    const counts = el('div', '', 'diff-counts');
+    const box = el('div', '', 'ui-readout'),
+      stats = el('div', '', 'ui-readout-stats');
     for (const [title, count] of [
-      ['已觀察檔案', summary.files],
-      ['Hunks', summary.hunks],
+      ['個檔案', summary.files],
+      ['個 hunk', summary.hunks],
       ['新增行', `+${summary.addedLines}`],
       ['刪除行', `−${summary.deletedLines}`],
     ] as const) {
-      const card = el('div', '', 'diff-count');
-      card.append(el('strong', String(count)), el('span', title));
-      counts.append(card);
+      const stat = el('p', '', 'ui-readout-stat');
+      stat.append(
+        el('span', String(count), 'ui-readout-value'),
+        el('span', title, 'ui-readout-unit'),
+      );
+      stats.append(stat);
     }
-    result.append(counts);
+    const conditions = el('ul', '', 'ui-readout-conditions');
+    conditions.setAttribute('aria-label', '檢視條件');
+    for (const text of [summary.complete ? '已完整解析' : '只含已解析的部分', '預設不勾選'])
+      conditions.append(el('li', text));
+    box.append(stats, conditions);
+    return box;
+  }
+  function render(data: GitDiffReport) {
+    const summary = data.summary;
+    result.append(readout(data));
+    if (!summary.complete)
+      result.append(
+        el(
+          'p',
+          '輸入不完整：統計只包含已解析的部分。不完整的檔案不能匯出，其他完整的檔案仍可勾選。',
+          'ui-notice ui-notice--warning',
+        ),
+      );
+    else if (!summary.files)
+      result.append(el('p', '沒有檔案變更。請貼上非空白的 Git diff。', 'ui-notice'));
     if (data.diagnostics.length) {
-      const diagnostics = el('details', '', 'diff-diagnostics');
+      const diagnostics = el('details', '', 'ui-disclosure diff-diagnostics');
       diagnostics.open = true;
-      diagnostics.append(el('summary', `不完整診斷 · ${data.diagnostics.length}`));
+      const title = el('summary');
+      title.append(el('h3', `不完整的原因（${data.diagnostics.length}）`, 'ui-disclosure-title'));
+      const list = el('ul', '', 'diff-diagnostic-list');
       // Native disclosure keeps all static source-located diagnostics available without echoing input.
       for (const issue of data.diagnostics) {
-        const row = el('div', '', 'diff-diagnostic');
+        const row = el('li', '', 'diff-diagnostic');
         row.dataset.code = issue.code;
-        row.append(sourceButton(issue.sourceLine), el('span', diagnosticText[issue.code]));
-        diagnostics.append(row);
+        row.append(el('span', diagnosticText[issue.code]), sourceButton(issue.sourceLine));
+        list.append(row);
       }
+      diagnostics.append(title, list);
       result.append(diagnostics);
     }
+    if (!data.files.length) {
+      output.hidden = false;
+      return;
+    }
     const layout = el('div', '', 'diff-review-layout'),
-      nav = el('aside', '', 'diff-file-nav'),
+      nav = el('nav', '', 'diff-file-nav'),
+      navList = el('ul'),
       files = el('div', '', 'diff-files');
     nav.setAttribute('aria-label', '檔案導覽');
-    nav.append(el('h3', '檔案導覽'));
+    nav.append(el('h3', '檔案', 'diff-nav-title'), navList);
     for (const [fileIndex, file] of data.files.entries()) {
-      const card = el('article', '', 'diff-file');
-      card.dataset.fileId = file.id;
+      const section = el('section', '', 'diff-file');
+      section.dataset.fileId = file.id;
       const path =
         file.kind === 'renamed'
           ? `${JSON.stringify(file.oldPath)} → ${JSON.stringify(file.newPath)}`
           : (JSON.stringify(file.newPath ?? file.oldPath) ?? '（無法辨識路徑）');
-      const heading = el('h3', path);
+      const heading = el('h3', path, 'diff-file-path');
       heading.tabIndex = -1;
-      const navigate = el('button', `${kinds[file.kind]} · ${path}`, 'diff-nav-button');
+      heading.setAttribute('translate', 'no');
+      const navigate = el('button', '', 'diff-nav-button');
+      navigate.type = 'button';
+      navigate.append(
+        el('span', kinds[file.kind], 'diff-nav-kind'),
+        el('span', path, 'diff-nav-path'),
+      );
       navigate.addEventListener(
         'click',
         () => {
@@ -245,54 +284,52 @@ export function mount(root: HTMLElement) {
         },
         { signal: reviewEvents.signal },
       );
-      nav.append(navigate);
-      const head = el('div', '', 'diff-file-heading');
-      head.append(
-        el('span', `${kinds[file.kind]}${!file.complete ? ' · 不完整' : ''}`, 'diff-kind'),
-        sourceButton(file.sourceLine),
-      );
-      const fileControl = checkbox('納入此檔案（不自動選取 hunk）', !file.complete, (checked) => {
+      const navItem = el('li');
+      navItem.append(navigate);
+      navList.append(navItem);
+      const fileControl = checkbox(`納入檔案 ${path}`, !file.complete, (checked) => {
         if (checked) fileIds.add(file.id);
         else {
           fileIds.delete(file.id);
           for (const hunk of file.hunks) hunkIds.delete(hunk.id);
         }
-        for (const control of card.querySelectorAll<HTMLInputElement>('input[data-hunk-id]')) {
+        for (const control of section.querySelectorAll<HTMLInputElement>('input[data-hunk-id]')) {
           control.disabled = !checked;
           if (!checked) control.checked = false;
         }
         updateSelection();
       });
       fileControl.box.dataset.fileId = file.id;
-      card.append(
-        head,
-        heading,
-        el(
-          'p',
-          `${file.hunks.length} 個 hunk · 已觀察 +${file.addedLines} / −${file.deletedLines} 行`,
-          'help',
-        ),
-        fileControl.label,
+      const head = el('div', '', 'diff-file-head'),
+        title = el('div', '', 'diff-file-title'),
+        meta = el('p', '', 'diff-file-meta');
+      meta.append(
+        el('span', `${kinds[file.kind]}${!file.complete ? ' · 不完整' : ''}`, 'diff-kind'),
+        el('span', `${file.hunks.length} 個 hunk · +${file.addedLines}／−${file.deletedLines} 行`),
       );
+      title.append(heading, meta);
+      head.append(fileControl.label, title, sourceButton(file.sourceLine));
+      section.append(head);
       if (!file.complete)
-        card.append(
+        section.append(
           el(
             'p',
             file.binary
-              ? '二進位或不支援內容：僅檢視，不可納入匯出。'
-              : '此檔案不完整：請修正原始輸入後再匯出。',
-            'help',
+              ? '二進位或不支援的內容，只能檢視，不能匯出。'
+              : '這個檔案不完整，修正原始輸入後才能匯出。',
+            'diff-file-note',
           ),
         );
       if (!file.hunks.length && file.complete)
-        card.append(
-          el('p', '僅 metadata 變更：明確選取此檔案即可納入摘錄；原 mode 不會帶出。', 'help'),
+        section.append(
+          el('p', '只改了名稱或權限：勾選檔案即可納入摘錄，不含原本的權限。', 'diff-file-note'),
         );
+      const hunks = el('ul', '', 'diff-hunks');
       for (const [hunkIndex, hunk] of file.hunks.entries()) {
-        const block = el('section', '', 'diff-hunk');
-        block.dataset.hunkId = hunk.id;
+        const item = el('li', '', 'diff-hunk');
+        item.dataset.hunkId = hunk.id;
         const hunkControl = checkbox(
-          `納入 hunk · diff 第 ${hunk.sourceLine} 行`,
+          `納入 hunk（diff 第 ${hunk.sourceLine} 行）`,
           true,
           (checked) => {
             if (checked) hunkIds.add(hunk.id);
@@ -301,14 +338,22 @@ export function mount(root: HTMLElement) {
           },
         );
         hunkControl.box.dataset.hunkId = hunk.id;
-        block.append(hunkControl.label, sourceButton(hunk.sourceLine));
-        const details = el('details', '', 'diff-hunk-details');
-        details.append(
+        const details = el('details', '', 'diff-hunk-details'),
+          summaryRow = el('summary');
+        summaryRow.append(
+          el('span', `第 ${hunk.sourceLine} 行`, 'diff-hunk-line'),
           el(
-            'summary',
-            `展開 hunk · 舊 ${hunk.oldStart},${hunk.oldCount} → 新 ${hunk.newStart},${hunk.newCount} · +${hunk.addedLines} / −${hunk.deletedLines}${hunk.complete ? '' : ' · 不完整'}`,
+            'span',
+            `舊 ${hunk.oldStart},${hunk.oldCount} → 新 ${hunk.newStart},${hunk.newCount}`,
+            'diff-hunk-range',
+          ),
+          el(
+            'span',
+            `+${hunk.addedLines}／−${hunk.deletedLines}${hunk.complete ? '' : ' · 不完整'}`,
+            'diff-hunk-count',
           ),
         );
+        details.append(summaryRow);
         let loaded = false;
         const loadBody = () => {
           if (!loaded && details.open) {
@@ -321,12 +366,14 @@ export function mount(root: HTMLElement) {
           details.open = true;
           loadBody();
         }
-        block.append(details);
-        card.append(block);
+        item.append(hunkControl.label, details);
+        hunks.append(item);
       }
-      files.append(card);
+      if (file.hunks.length) section.append(hunks);
+      files.append(section);
     }
-    layout.append(nav, files);
+    if (data.files.length > 1) layout.append(nav);
+    layout.append(files);
     result.append(layout);
     output.hidden = false;
   }
@@ -340,7 +387,7 @@ export function mount(root: HTMLElement) {
       () => {
         invalidate();
         input.value = sample;
-        status.textContent = '合成示範已載入，請按檢視。';
+        setStatus(`已載入範例，按「${runLabel}」查看結果。`);
       },
       { signal: events.signal },
     );
@@ -349,7 +396,7 @@ export function mount(root: HTMLElement) {
     () => {
       invalidate();
       input.value = '';
-      status.textContent = '內容、選取與預覽已清除。';
+      setStatus('已清除內容、勾選和預覽。');
       input.focus();
     },
     { signal: events.signal },
@@ -359,7 +406,7 @@ export function mount(root: HTMLElement) {
     () => {
       invalidate();
       const token = revision;
-      status.textContent = '正在檢視…';
+      setStatus('處理中…');
       void import('@sid-tools/core/git-diff')
         .then((module) => {
           if (token !== revision) return;
@@ -367,13 +414,16 @@ export function mount(root: HTMLElement) {
           const parsed = module.parseGitDiff(input.value);
           report = parsed;
           render(parsed);
-          status.textContent = `已觀察 ${parsed.summary.files} 個檔案、${parsed.summary.hunks} 個 hunk。${parsed.summary.complete ? '預設不選取。' : '輸入不完整。'}`;
+          setStatus(
+            `列出 ${parsed.summary.files} 個檔案、${parsed.summary.hunks} 個 hunk。${parsed.summary.complete ? '' : '輸入不完整。'}`,
+          );
+          get('output-title').focus();
         })
         .catch(() => {
           if (token !== revision) return;
-          error.textContent = '檢視工具載入或解析失敗，請重試；未回傳原始輸入。';
+          error.textContent = '無法載入檢視工具。請重新整理頁面再試；目前輸入會清除。';
           error.hidden = false;
-          status.textContent = '未產生結果。';
+          setStatus('無法完成檢視。', 'error');
         });
     },
     { signal: events.signal },
@@ -403,7 +453,7 @@ export function mount(root: HTMLElement) {
         });
         if (!selection.files.length) {
           selectionError.textContent =
-            '尚無可匯出的內容。內容檔請明確選取檔案與至少一個 hunk；純 metadata 檔只需選檔案。';
+            '沒有可匯出的內容。內容檔要同時勾選檔案和至少一個 hunk；只改名稱或權限的檔案勾選檔案即可。';
           selectionError.hidden = false;
           return;
         }
@@ -411,13 +461,15 @@ export function mount(root: HTMLElement) {
         get('preview-patch').textContent = selection.patch;
         get('preview-json').textContent = JSON.stringify(selection, null, 2);
         get('preview-scope').textContent =
-          `${selection.summary.files} 個選取檔案、${selection.summary.hunks} 個 hunk，+${selection.summary.addedLines} / −${selection.summary.deletedLines} 行。${report.summary.complete ? '' : '原始輸入仍不完整；這裡只預覽選取的完整檔案。'}請檢查下方實際內容再下載。`;
+          `${selection.summary.files} 個檔案、${selection.summary.hunks} 個 hunk，+${selection.summary.addedLines}／−${selection.summary.deletedLines} 行。這是審查摘錄，不能直接套用。${report.summary.complete ? '' : '原始輸入仍不完整，這裡只含勾選的完整檔案。'}`;
         preview.hidden = false;
         jsonButton.disabled = false;
         textButton.disabled = false;
-        status.textContent = '選取摘錄預覽已更新，請確認後下載。';
+        setStatus('已更新摘錄預覽，確認內容後下載。');
+        get('preview-title').focus();
       } catch {
-        selectionError.textContent = '選取無效或含不完整檔案，無法匯出。請重新檢視並選取完整內容。';
+        selectionError.textContent =
+          '勾選的內容包含不完整的檔案，無法匯出。請重新檢視後只勾選完整的檔案。';
         selectionError.hidden = false;
       }
     },
@@ -442,7 +494,7 @@ export function mount(root: HTMLElement) {
         link.href = url;
         link.download = json ? 'git-review-selection.json' : 'git-review-extract.txt';
         link.click();
-        status.textContent = '已下載明確選取的審查摘錄；不是完整或可直接套用的 patch。';
+        setStatus(json ? '已下載摘錄 JSON。' : '已下載摘錄 TXT。');
       },
       { signal: events.signal },
     );

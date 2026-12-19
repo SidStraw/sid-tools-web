@@ -5,47 +5,47 @@ import type { SitemapXmlInspection, SitemapXmlIssueCode, SitemapXmlSource } from
 export { html };
 
 const coreMessages: Record<SitemapDiagnosticCode, string> = {
-  'invalid-document': '文件資料無效，未完成檢查。',
-  'unsafe-xml': '不接受 DOCTYPE／entity 宣告。',
+  'invalid-document': '文件資料無效，沒有完成檢查。',
+  'unsafe-xml': '不接受 DOCTYPE 或 entity 宣告。',
   'malformed-xml': 'XML 語法錯誤。',
-  'structure-unchecked': 'XML 結構未檢查。',
-  namespace: '必須使用精確 Sitemap 0.9 namespace。',
-  'unknown-structure': '含不支援的結構；只顯示已提取欄位，不宣稱完整。',
-  'protocol-count-limit': '超過協定 50,000 條目上限。',
-  'local-count-limit': '超過本機 10,000 條目上限；未逐條檢查。',
-  'protocol-size-limit': '超過協定 52,428,800 bytes 上限。',
-  'local-size-limit': '超過本機 2,000,000 UTF-8 bytes 上限。',
-  'normalized-size-limit': '提取欄位與 pointer 超過 2,000,000 UTF-16 字碼單元；未逐條檢查。',
-  'size-unmeasured': '原始 UTF-8 byte 數未量測。',
-  'empty-document': '文件沒有條目。',
-  'source-mismatch': '來源條目順序與 pointer 不一致。',
-  'invalid-field': '欄位無效或超過 4,096 UTF-16 字碼單元。',
-  'missing-loc': '缺少必要 loc，或內容為空白。',
-  'invalid-loc': 'loc 不是支援的絕對 HTTP(S) URL；請檢查空白、帳密、fragment、跳脫與長度。',
-  'duplicate-loc': '完整 loc 字串重複；不會自動刪除。',
-  'mixed-host': 'host 與第一個合法 URL 不同（含 port）。',
-  'invalid-lastmod': 'lastmod 不是有效西曆日期或帶時區的支援格式。',
-  'invalid-changefreq': 'changefreq 不在支援的七種值中。',
-  'invalid-priority': 'priority 必須是 0–1 的十進位值。',
-  'unsupported-index-field': 'Sitemap index 不支援 changefreq／priority。',
-  'unchecked-children': '所有 index 子檔內容未檢查、未載入。',
+  'structure-unchecked': '沒有檢查 XML 結構。',
+  namespace: 'namespace 必須是 Sitemap 0.9 的網址。',
+  'unknown-structure': '含有不支援的結構；只列出擷取到的欄位，結果不完整。',
+  'protocol-count-limit': '超過協定上限 50,000 個條目。',
+  'local-count-limit': '超過本頁上限 10,000 個條目，沒有逐條檢查。',
+  'protocol-size-limit': '超過協定上限 52,428,800 bytes。',
+  'local-size-limit': '超過本頁上限 2,000,000 bytes（UTF-8）。',
+  'normalized-size-limit': '擷取的欄位總長超過 2,000,000 個字元，沒有逐條檢查。',
+  'size-unmeasured': '沒有量測原始大小。',
+  'empty-document': '文件沒有任何條目。',
+  'source-mismatch': '條目順序和來源位置對不上。',
+  'invalid-field': '欄位無效，或超過 4,096 個字元。',
+  'missing-loc': '缺少 loc，或內容是空白。',
+  'invalid-loc': 'loc 不是完整的 http(s) 網址；請檢查空白、帳號密碼、# 片段、跳脫字元和長度。',
+  'duplicate-loc': '網址重複；不會自動刪除。',
+  'mixed-host': '主機或連接埠和第一個有效網址不同。',
+  'invalid-lastmod': 'lastmod 不是有效日期，或時間沒有帶時區。',
+  'invalid-changefreq': 'changefreq 不是支援的七種值之一。',
+  'invalid-priority': 'priority 必須是 0 到 1 的數字。',
+  'unsupported-index-field': 'Sitemap index 不支援 changefreq 和 priority。',
+  'unchecked-children': 'index 裡的子 Sitemap 沒有載入，也沒有檢查。',
 };
 const xmlMessages: Record<SitemapXmlIssueCode, string> = {
-  'unsafe-xml': '解析前已拒絕 DOCTYPE／entity 宣告（含註解／CDATA 中的宣告樣式文字）。',
-  'malformed-xml': 'XML 語法錯誤，未產生條目結果；此為文件層級定位。',
-  'local-size-limit': '超過本機 2,000,000 UTF-8 bytes；未解析、不提供部分結果。',
-  'xml-node-limit': '超過本機 100,000 個 XML 元素；未解析。',
-  'xml-depth-limit': '超過本機 128 層 XML 深度；未解析。',
-  'unsupported-declaration': '只支援 XML 1.0 與 UTF-8 宣告。',
+  'unsafe-xml': '解析前已拒絕 DOCTYPE 或 entity 宣告（含註解和 CDATA 裡的宣告）。',
+  'malformed-xml': 'XML 語法錯誤，沒有產生條目結果；位置只能指到文件層級。',
+  'local-size-limit': '超過本頁上限 2,000,000 bytes（UTF-8），沒有解析。',
+  'xml-node-limit': '超過本頁上限 100,000 個 XML 元素，沒有解析。',
+  'xml-depth-limit': 'XML 超過 128 層，沒有解析。',
+  'unsupported-declaration': '只支援 XML 1.0 和 UTF-8 宣告。',
   'unsupported-root': '根元素必須是 urlset 或 sitemapindex。',
-  namespace: '元素 namespace 不符 Sitemap 0.9；不可視為支援欄位。',
-  'unsupported-tag': '延伸／未知標籤不支援；保留條目並明示不完整。',
-  'unsupported-attribute': '不支援 namespace 宣告以外的屬性。',
-  'mixed-text': '結構元素含非空白文字，不支援此內容。',
-  'processing-instruction': '不執行 processing instruction，不載入外部樣式；此結構不支援。',
-  'duplicate-field': '直接欄位重複，只保留第一值；不宣稱完整。',
-  'nested-markup': '欄位含巢狀標記，無法認定為支援結構。',
-  'source-map': '無法可靠對應原始 XML 標籤位置，未產生結果。',
+  namespace: '元素的 namespace 不是 Sitemap 0.9，不算支援的欄位。',
+  'unsupported-tag': '不支援延伸或未知的標籤；保留條目，結果標為不完整。',
+  'unsupported-attribute': '除了 namespace 宣告，不支援其他屬性。',
+  'mixed-text': '結構元素裡有文字，不支援這種內容。',
+  'processing-instruction': '不支援 processing instruction，也不載入外部樣式。',
+  'duplicate-field': '欄位重複，只取第一個值；結果不完整。',
+  'nested-markup': '欄位裡有巢狀標記，不算支援的結構。',
+  'source-map': '無法對應到原始 XML 的標籤位置，沒有產生結果。',
 };
 interface TreeNode {
   label: string;
@@ -64,6 +64,7 @@ export function mount(root: HTMLElement) {
     download = get<HTMLButtonElement>('export');
   const search = get<HTMLInputElement>('search'),
     filter = get<HTMLSelectElement>('entry-filter');
+  const runLabel = get('run').textContent?.trim() ?? '';
   const events = new AbortController();
   let rendering = new AbortController(),
     listing = new AbortController();
@@ -81,6 +82,11 @@ export function mount(root: HTMLElement) {
     node.textContent = text;
     node.className = className;
     return node;
+  }
+  function setStatus(text: string, tone?: 'error') {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
   }
   function revoke() {
     for (const url of urls) URL.revokeObjectURL(url);
@@ -109,7 +115,7 @@ export function mount(root: HTMLElement) {
       get(id).replaceChildren();
     for (const id of ['outcome', 'tree-status', 'list-status']) get(id).textContent = '';
     get('browse').hidden = true;
-    status.textContent = '輸入已更新，舊報告與篩選已清除，請重新預檢。';
+    setStatus(`輸入已變更，按「${runLabel}」重新檢查。`);
   }
   function sourceButton(
     at: SitemapXmlSource | undefined,
@@ -119,7 +125,7 @@ export function mount(root: HTMLElement) {
     const button = el(
       'button',
       at ? `${pointer} · 第 ${at.line} 行／${at.column} 欄` : `${pointer} · 文件位置`,
-      'text-button sitemap-source',
+      'ui-button ui-button--ghost ui-button--sm sitemap-source',
     );
     button.addEventListener(
       'click',
@@ -148,8 +154,8 @@ export function mount(root: HTMLElement) {
   ) {
     host.replaceChildren();
     if (count <= size) return;
-    const previous = el('button', '上一頁', 'text-button'),
-      next = el('button', '下一頁', 'text-button');
+    const previous = el('button', '上一頁', 'ui-button ui-button--ghost ui-button--sm'),
+      next = el('button', '下一頁', 'ui-button ui-button--ghost ui-button--sm');
     previous.disabled = index === 0;
     next.disabled = (index + 1) * size >= count;
     previous.addEventListener('click', () => render(index - 1), { signal });
@@ -169,13 +175,14 @@ export function mount(root: HTMLElement) {
     ];
     const host = get('diagnostics');
     if (!all.length) {
-      host.append(el('p', '未發現支援範圍內的靜態問題。', 'help'));
       return;
     }
-    const details = el('details', '', 'sitemap-diagnostics');
+    const details = el('details', '', 'ui-disclosure sitemap-diagnostics');
     details.open = true;
-    details.append(el('summary', `診斷 ${all.length} 筆 · 含 XML 結構與欄位檢查`));
-    const rows = el('div'),
+    const summary = el('summary');
+    summary.append(el('h3', `問題 ${all.length} 筆`, 'ui-disclosure-title'));
+    details.append(summary);
+    const rows = el('ul', '', 'sitemap-diagnostic-list'),
       pages = el('div', '', 'sitemap-pages');
     details.append(rows, pages);
     host.append(details);
@@ -186,12 +193,12 @@ export function mount(root: HTMLElement) {
       pageEvents = new AbortController();
       rows.replaceChildren();
       for (const issue of all.slice(page * 50, (page + 1) * 50)) {
-        const row = el('div', '', 'sitemap-diagnostic');
+        const row = el('li', '', 'sitemap-diagnostic');
         row.dataset.code = issue.code;
         row.append(
           el(
             'span',
-            issue.severity === 'error' ? '錯誤' : issue.severity === 'warning' ? '注意' : '資訊',
+            issue.severity === 'error' ? '錯誤' : issue.severity === 'warning' ? '警告' : '提示',
             `sitemap-severity sitemap-${issue.severity}`,
           ),
           el('p', issue.text),
@@ -239,23 +246,26 @@ export function mount(root: HTMLElement) {
     host.replaceChildren();
     entryPage = Math.min(entryPage, Math.max(0, Math.ceil(matches.length / 50) - 1));
     get('list-status').textContent =
-      `符合 ${matches.length} / ${report.entries.length} 條 · 原始順序保留${matches.length ? ` · 顯示 ${entryPage * 50 + 1}–${Math.min((entryPage + 1) * 50, matches.length)}` : ''}`;
+      `符合 ${matches.length} / ${report.entries.length} 筆${matches.length ? `，顯示第 ${entryPage * 50 + 1}–${Math.min((entryPage + 1) * 50, matches.length)} 筆` : ''}`;
     get('tree-status').textContent = treeSelection
-      ? `已篩選 ${treeSelection.origin}${treeSelection.prefix}`
-      : '所有路徑。選取節點可篩選清單。';
-    if (!matches.length) host.append(el('p', '沒有符合篩選條件的條目。', 'help'));
+      ? `篩選中：${treeSelection.origin}${treeSelection.prefix}`
+      : '選一個路徑篩選條目。';
+    if (!matches.length) host.append(el('p', '沒有符合篩選條件的條目。', 'sitemap-meta'));
     for (const entry of matches.slice(entryPage * 50, (entryPage + 1) * 50)) {
       const card = el('article', '', 'sitemap-entry');
       card.dataset.ordinal = String(entry.ordinal);
       card.append(
         el(
-          'h3',
-          `#${entry.ordinal} · ${entry.childStatus === 'unchecked' ? '子檔未檢查' : entry.valid ? '欄位無錯誤' : '有欄位錯誤'}`,
+          'p',
+          `#${entry.ordinal} · ${entry.childStatus === 'unchecked' ? '子 Sitemap 未檢查' : entry.valid ? '欄位無錯誤' : '有欄位錯誤'}`,
+          'sitemap-entry-head',
         ),
         el('p', entry.loc ?? '（缺少 loc）', 'sitemap-loc'),
       );
       if (entry.duplicateOf !== null)
-        card.append(el('p', `重複 URL · 首次出現於原始第 ${entry.duplicateOf} 條`, 'help'));
+        card.append(
+          el('p', `重複網址，首次出現於原始第 ${entry.duplicateOf} 條`, 'sitemap-entry-note'),
+        );
       const fields = el('dl', '', 'sitemap-fields');
       for (const [name, value] of [
         ['lastmod', entry.lastmod],
@@ -265,15 +275,13 @@ export function mount(root: HTMLElement) {
         if (value !== null) fields.append(el('dt', name), el('dd', value));
       card.append(fields);
       if (issueOrdinals.has(entry.ordinal))
-        card.append(
-          el('p', '此條目有靜態診斷，請查看上方問題；欄位無錯誤不代表完整支援或已收錄。', 'help'),
-        );
+        card.append(el('p', '這個條目有問題，詳見上方問題清單。', 'sitemap-entry-note'));
       const at = location(entry.pointer, entry.ordinal);
       // List listeners follow list lifetime instead of retaining every prior filter result.
       const jump = el(
         'button',
         `${entry.pointer} · 第 ${at?.line ?? 1} 行`,
-        'text-button sitemap-source',
+        'ui-button ui-button--ghost ui-button--sm sitemap-source',
       );
       jump.addEventListener(
         'click',
@@ -335,12 +343,13 @@ export function mount(root: HTMLElement) {
       }
     }
     const host = get('tree');
-    if (!roots.size) host.append(el('p', '沒有可分組的合法 URL。原始條目仍在右側清單。', 'help'));
+    if (!roots.size)
+      host.append(el('p', '沒有可以分組的有效網址；條目仍列在清單裡。', 'sitemap-meta'));
     function branch(parent: HTMLElement, nodes: TreeNode[]) {
       const list = el('ul', '', 'sitemap-branches');
       parent.append(list);
       let offset = 0;
-      const more = el('button', '顯示更多節點', 'text-button');
+      const more = el('button', '顯示更多節點', 'ui-button ui-button--ghost ui-button--sm');
       function batch() {
         more.remove();
         for (const node of nodes.slice(offset, offset + 60)) {
@@ -359,7 +368,7 @@ export function mount(root: HTMLElement) {
           if (node.children.size) {
             const details = el('details'),
               summary = el('summary', `${node.label} · ${node.count}`),
-              chooseAll = el('button', '篩選此分支', 'text-button');
+              chooseAll = el('button', '篩選這個路徑', 'ui-button ui-button--ghost ui-button--sm');
             let loaded = false;
             chooseAll.addEventListener('click', () => choose.click(), { signal: rendering.signal });
             details.append(summary, chooseAll);
@@ -398,21 +407,38 @@ export function mount(root: HTMLElement) {
       ...(report?.diagnostics ?? []).map((issue) => issue.ordinal),
       ...data.xmlIssues.map((issue) => issue.source.ordinal),
     ]);
-    get('outcome').textContent = !data.valid
-      ? '發現錯誤，未通過靜態預檢。請依來源位置修正；不完整結果不可視為整份通過。'
+    const outcome = get('outcome');
+    const [tone, text] = !data.valid
+      ? ['danger', '發現錯誤，未通過檢查。請依來源位置修正。']
       : !data.complete
-        ? '已檢查支援的靜態欄位，但結果不完整或仍有未檢查項目。'
-        : '支援範圍內的靜態檢查完成；不代表網站可連線或 Google 已收錄。';
+        ? ['warning', '結果不完整：有些項目不支援或沒有檢查。']
+        : ['success', '靜態檢查完成，沒有發現錯誤。'];
+    outcome.className = `ui-notice ui-notice--${tone}`;
+    outcome.textContent = text;
+    const stats = el('div', '', 'ui-readout-stats');
     for (const [name, value] of [
-      ['來源條目', report?.sourceEntryCount ?? '—'],
-      ['已檢查條目', report?.checkedEntryCount ?? 0],
-      ['未檢查子檔', report?.uncheckedChildCount ?? 0],
-      ['原始 UTF-8 bytes', data.rawUtf8Bytes ?? '未量測'],
+      ['個條目', report?.sourceEntryCount ?? '—'],
+      ['已檢查', report?.checkedEntryCount ?? 0],
+      ['個未檢查的子 Sitemap', report?.uncheckedChildCount ?? 0],
     ] as const) {
-      const card = el('div', '', 'sitemap-count');
-      card.append(el('strong', String(value)), el('span', name));
-      get('counts').append(card);
+      const stat = el('p', '', 'ui-readout-stat');
+      stat.append(
+        el('span', String(value), 'ui-readout-value'),
+        el('span', name, 'ui-readout-unit'),
+      );
+      stats.append(stat);
     }
+    const conditions = el('ul', '', 'ui-readout-conditions');
+    conditions.setAttribute('aria-label', '檢查條件');
+    for (const condition of [
+      data.rawUtf8Bytes === null
+        ? '大小未量測'
+        : `${data.rawUtf8Bytes.toLocaleString('en-US')} bytes`,
+      '只檢查 XML 內容',
+      '未抓取網址',
+    ])
+      conditions.append(el('li', condition));
+    get('counts').append(stats, conditions);
     renderDiagnostics(data);
     if (report?.entries.length) {
       get('browse').hidden = false;
@@ -421,7 +447,10 @@ export function mount(root: HTMLElement) {
     }
     output.hidden = false;
     download.disabled = false;
-    status.textContent = `靜態預檢完成。${report?.sourceEntryCount ?? 0} 個來源條目；${data.complete ? '支援範圍內完整。' : '有錯誤或未完整檢查項目。'}`;
+    setStatus(
+      `檢查 ${report?.sourceEntryCount ?? 0} 個條目。${data.valid ? (data.complete ? '沒有發現錯誤。' : '結果不完整。') : '發現錯誤。'}`,
+    );
+    get('output-title').focus();
   }
   input.addEventListener('input', invalidate, { signal: events.signal });
   for (const [name, text] of Object.entries(sitemapDemos))
@@ -430,7 +459,7 @@ export function mount(root: HTMLElement) {
       () => {
         invalidate();
         input.value = text;
-        status.textContent = '合成範例已載入，請按預檢。';
+        setStatus(`已載入範例，按「${runLabel}」查看結果。`);
       },
       { signal: events.signal },
     );
@@ -439,7 +468,7 @@ export function mount(root: HTMLElement) {
     () => {
       invalidate();
       input.value = '';
-      status.textContent = '內容、報告與篩選已清除。';
+      setStatus('已清除內容和報告。');
       input.focus();
     },
     { signal: events.signal },
@@ -449,7 +478,7 @@ export function mount(root: HTMLElement) {
     () => {
       invalidate();
       const token = revision;
-      status.textContent = '正在靜態預檢…';
+      setStatus('處理中…');
       void import('./sitemap-xml')
         .then((module) => {
           if (token !== revision) return;
@@ -458,9 +487,9 @@ export function mount(root: HTMLElement) {
         })
         .catch(() => {
           if (token !== revision) return;
-          error.textContent = '工具載入或預檢失敗，請重試；未回傳原始 XML。';
+          error.textContent = '無法載入檢查工具。請重新整理頁面再試；目前輸入會清除。';
           error.hidden = false;
-          status.textContent = '未產生報告。';
+          setStatus('無法完成檢查。', 'error');
         });
     },
     { signal: events.signal },
@@ -502,7 +531,7 @@ export function mount(root: HTMLElement) {
       link.href = url;
       link.download = 'sitemap-static-report.json';
       link.click();
-      status.textContent = '已下載靜態報告，含提取 URL 與來源位置；未檢查 HTTP／收錄。';
+      setStatus('已下載報告。');
     },
     { signal: events.signal },
   );

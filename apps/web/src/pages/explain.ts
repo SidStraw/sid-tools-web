@@ -10,31 +10,32 @@ import type {
 export { html };
 
 const messages: Record<ExplainDiagnosticCode, string> = {
-  'input-limit': '超過 1,000,000 UTF-16 字碼單元；未解析、不顯示部分樹。',
-  'json-depth-limit': '超過 96 層 JSON containers；未解析。',
-  'container-limit': '超過 10,000 JSON containers；未解析。',
-  'invalid-json': 'JSON 語法無效；未回顯解析器原文。',
+  'input-limit': '超過 1,000,000 個字元，沒有解析，也不顯示部分的計畫樹。',
+  'json-depth-limit': 'JSON 超過 96 層，沒有解析。',
+  'container-limit': 'JSON 的物件和陣列超過 10,000 個，沒有解析。',
+  'invalid-json': 'JSON 語法錯誤。',
   'invalid-shape':
-    '不支援的結構：需單一 statement array wrapper、合法 Plan／Plans 與非空 Node Type。',
-  'node-limit': '超過 2,000 plan 節點；不回傳截斷樹。',
-  'plan-depth-limit': '超過 32 層 plan；不回傳截斷樹。',
-  'invalid-field': '欄位型別或數值無效；請依支援規則修正，不以零代替。',
-  'missing-metric': '缺少 baseline cost／rows 或 actual rows／loops 配對；不完整，不補造數值。',
-  'omitted-fields': '有未支援欄位被省略，結果不完整；不分析其內容。',
-  'inconsistent-metrics': 'Startup 大於 Total，欄位不一致。',
-  'derived-overflow': '衍生乘積或比率溢位；顯示未知，不輸出非有限數值。',
-  'never-executed': 'Actual Loops=0：未執行，不比較估計或計算跨 loops 乘積。',
-  'estimate-under': '每 loop actual rows 比 plan rows 高至少 10 倍；估計低估，只是觀察。',
-  'estimate-over': '每 loop actual rows 比 plan rows 低至少 10 倍；估計高估，只是觀察。',
-  'estimate-zero': '估計 rows=0、每 loop actual>0；估計低估，倍數不定義。',
+    '不支援的結構：要是一個查詢的 [{"Plan": …}]，Plans 要是節點陣列，每個節點都要有 Node Type。',
+  'node-limit': '超過 2,000 個節點，不顯示部分的計畫樹。',
+  'plan-depth-limit': '計畫超過 32 層，不顯示部分的計畫樹。',
+  'invalid-field': '欄位型別或數值無效；請修正，不會以 0 代替。',
+  'missing-metric':
+    '缺少 Cost、Plan Rows，或 Actual Rows 和 Actual Loops 沒有成對；結果不完整，不補數值。',
+  'omitted-fields': '有不支援的欄位沒有列出，結果不完整。',
+  'inconsistent-metrics': 'Startup 大於 Total，數值不一致。',
+  'derived-overflow': '乘積或倍數超出範圍，顯示為未知。',
+  'never-executed': 'Actual Loops 是 0：沒有執行，不比較估計，也不計算乘積。',
+  'estimate-under': '每個 loop 的實際 rows 比估計多 10 倍以上：估計偏低，只是觀察。',
+  'estimate-over': '每個 loop 的實際 rows 比估計少 10 倍以上：估計偏高，只是觀察。',
+  'estimate-zero': '估計 rows 是 0，但實際大於 0：估計偏低，無法算倍數。',
   'actual-zero':
-    '每 loop actual rows 顯示為 0、估計>0；估計高估，倍數不定義。若為 PG ≤17 的整數四捨五入，每 loop 真實平均可能 <0.5，不代表真實總 rows 為零；不偵測版本。',
+    '每個 loop 的實際 rows 顯示為 0，但估計大於 0：估計偏高，無法算倍數。PostgreSQL 17 以前會四捨五入，實際平均可能小於 0.5，不代表真的沒有資料列。',
 };
 const modes = {
-  'explain-only': '只有 EXPLAIN · 未提供 actual 證據',
-  analyze: '具 ANALYZE rows／loops · 不代表 timing 齊全',
-  'partial-actuals': '部分實測 · actual rows／loops 配對不完整',
-  unknown: '模式未知 · 結構未通過',
+  'explain-only': '只有 EXPLAIN 估計',
+  analyze: '具 ANALYZE rows／loops',
+  'partial-actuals': '部分實測',
+  unknown: '模式未知',
 } as const;
 function gap(node: ExplainNode): string {
   const estimate = node.estimate;
@@ -58,6 +59,7 @@ export function mount(root: HTMLElement) {
     status = get('status'),
     error = get('error'),
     download = get<HTMLButtonElement>('export');
+  const runLabel = get('run').textContent?.trim() ?? '';
   const events = new AbortController();
   let rendering = new AbortController(),
     detailEvents = new AbortController();
@@ -72,6 +74,11 @@ export function mount(root: HTMLElement) {
     node.textContent = text;
     node.className = className;
     return node;
+  }
+  function setStatus(text: string, tone?: 'error') {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
   }
   function revoke() {
     for (const url of urls) URL.revokeObjectURL(url);
@@ -92,18 +99,10 @@ export function mount(root: HTMLElement) {
     get('browse').hidden = true;
     download.disabled = true;
     error.hidden = true;
-    for (const id of [
-      'outcome',
-      'mode',
-      'statement',
-      'diagnostics',
-      'tree',
-      'node',
-      'selection-status',
-    ])
+    for (const id of ['outcome', 'mode', 'diagnostics', 'tree', 'node', 'selection-status'])
       get(id).replaceChildren();
     delete get('node').dataset.nodeId;
-    status.textContent = '輸入已更新，舊報告與節點選取已清除，請重新檢視。';
+    setStatus(`輸入已變更，按「${runLabel}」重新檢視。`);
   }
   function source(pointer: string, signal = detailEvents.signal) {
     let target = pointer;
@@ -112,7 +111,7 @@ export function mount(root: HTMLElement) {
       button = el(
         'button',
         `${pointer || '/'}${!range ? ' · 來源定位不可用' : target !== pointer ? ` · 回到父層 ${target || '/'}` : ''}`,
-        'text-button explain-source',
+        'ui-button ui-button--ghost ui-button--sm explain-source',
       );
     button.disabled = !range;
     button.addEventListener(
@@ -138,7 +137,7 @@ export function mount(root: HTMLElement) {
     card.dataset.metric = key;
     card.append(
       el('dt', label),
-      el('dd', value ? `${value.value}${unit ? ` ${unit}` : ''}` : '未知 · 未提供或無效'),
+      el('dd', value ? `${value.value}${unit ? ` ${unit}` : ''}` : '未知（未提供或無效）'),
     );
     if (value) card.append(source(value.pointer, signal));
     host.append(card);
@@ -151,7 +150,7 @@ export function mount(root: HTMLElement) {
     const host = get('node');
     host.replaceChildren();
     host.dataset.nodeId = node.id;
-    get('selection-status').textContent = `已選取 ${node.nodeType} · ${node.pointer}`;
+    get('selection-status').textContent = `已選取 ${node.nodeType}（${node.pointer}）`;
     host.append(el('h3', node.nodeType), source(node.pointer));
     const identity = el('dl', '', 'explain-identity');
     for (const [label, text] of [
@@ -165,61 +164,61 @@ export function mount(root: HTMLElement) {
     const comparison = el('div', '', 'explain-comparison');
     comparison.dataset.estimateState = node.estimate.state;
     comparison.append(
-      el('span', '估計差距 · 每 loop rows'),
+      el('span', '估計差距（每 loop rows）'),
       el('strong', gap(node)),
-      el('p', '以 Actual Rows ÷ Plan Rows 的方向比較，不使用 rows × loops。這不是效能改善量測。'),
+      el('p', '以每個 loop 的 Actual Rows 和 Plan Rows 比較，不乘 loops。'),
     );
     host.append(comparison);
     if (node.estimate.state === 'actual-zero')
       comparison.append(
         el(
           'p',
-          '這是顯示值為 0：若為 PG ≤17 的整數四捨五入，每 loop 真實平均可能 <0.5，不能推論真實總 rows 為零；本頁不偵測版本。',
+          '顯示為 0：PostgreSQL 17 以前會四捨五入，每個 loop 的實際平均可能小於 0.5，不代表真的沒有資料列；本頁不偵測版本。',
         ),
       );
     if (node.execution === 'never-executed')
       host.append(
         el(
           'p',
-          '未執行：loops=0。下方保留原始零值，不把它判讀為選擇率或估計失準。',
-          'result-notice',
+          '沒有執行（loops = 0）：下方保留原始的 0，不判讀為估計失準。',
+          'ui-notice ui-notice--warning',
         ),
       );
     if (node.omittedFieldCount)
       host.append(
         el(
           'p',
-          `此節點省略 ${node.omittedFieldCount} 個不支援欄位；請回到原始 JSON 查看，報告不包含其內容。`,
-          'help',
+          `這個節點有 ${node.omittedFieldCount} 個不支援的欄位沒有列出，請到原始 JSON 查看。`,
+          'explain-meta',
         ),
       );
     const costs = el('dl', '', 'explain-metrics');
-    metric(costs, 'Startup Cost · planner 單位', node.startupCost, '', 'startup-cost');
-    metric(costs, 'Total Cost · planner 單位', node.totalCost, '', 'total-cost');
-    metric(costs, 'Plan Rows · 估計每 loop', node.planRows, 'rows', 'plan-rows');
+    metric(costs, 'Startup Cost', node.startupCost, '', 'startup-cost');
+    metric(costs, 'Total Cost', node.totalCost, '', 'total-cost');
+    metric(costs, 'Plan Rows（每 loop）', node.planRows, 'rows', 'plan-rows');
     host.append(el('h4', 'Planner 估計'), costs);
     const actual = el('dl', '', 'explain-metrics');
-    metric(actual, 'Actual Rows · per-loop 平均', node.actualRows, 'rows / loop', 'actual-rows');
-    metric(actual, 'Actual Loops · 原始次數', node.actualLoops, 'loops', 'actual-loops');
+    metric(actual, 'Actual Rows（每 loop 平均）', node.actualRows, 'rows / loop', 'actual-rows');
+    metric(actual, 'Actual Loops', node.actualLoops, 'loops', 'actual-loops');
     metric(
       actual,
-      'Actual Startup Time · per-loop',
+      'Actual Startup Time（每 loop）',
       node.actualStartupTime,
       'ms / loop',
       'actual-startup-time',
     );
     metric(
       actual,
-      'Actual Total Time · per-loop inclusive',
+      'Actual Total Time（每 loop，含子節點）',
       node.actualTotalTime,
       'ms / loop',
       'actual-total-time',
     );
-    host.append(el('h4', '原始實測欄位 · 未提供不補零'), actual);
+    host.append(el('h4', '實際值'), actual);
     const derived = el('dl', '', 'explain-derived');
     for (const [name, value, unit] of [
-      ['Rows × loops · 近似', node.approximateRowsAcrossLoops, 'rows'],
-      ['Total Time × loops · 近似 inclusive', node.approximateInclusiveMsAcrossLoops, 'ms'],
+      ['Rows × loops（近似）', node.approximateRowsAcrossLoops, 'rows'],
+      ['Total Time × loops（近似，含子節點）', node.approximateInclusiveMsAcrossLoops, 'ms'],
     ] as const) {
       const label = el('dt', name);
       const loops = node.actualLoops?.value;
@@ -232,7 +231,7 @@ export function mount(root: HTMLElement) {
           const note = el(
             'p',
             `條件式上限：若為 PG ≤17 的整數四捨五入，rows 乘積與真實總 rows 的誤差最多 ${0.5 * loops} rows（0.5 × ${loops} loops）。顯示為 0 仍可能隱藏每 loop <0.5 rows；這不是精確總數，也不代表已偵測版本。`,
-            'help',
+            'explain-meta',
           );
           note.dataset.rounding = 'rows';
           label.append(note);
@@ -241,7 +240,7 @@ export function mount(root: HTMLElement) {
           const note = el(
             'p',
             `若節點時間依 3 位小數四捨五入，time 乘積誤差最多 ${0.0005 * loops} ms（0.0005 × ${loops} loops）；仍不是 query wall-clock。`,
-            'help',
+            'explain-meta',
           );
           note.dataset.rounding = 'time';
           label.append(note);
@@ -249,20 +248,20 @@ export function mount(root: HTMLElement) {
       }
       derived.append(label, el('dd', value === null ? '未知／不可計算' : `${value} ${unit}`));
     }
-    host.append(el('h4', '單一節點衍生量 · 不是 query wall-clock'), derived);
+    host.append(el('h4', '單一節點的近似值'), derived);
     const buffers = el('dl', '', 'explain-metrics');
     for (const [name, value] of Object.entries(node.buffers))
       metric(buffers, name, value, name.endsWith('Blocks') ? 'blocks' : 'ms', name);
-    host.append(el('h4', 'Buffers／I/O · 不乘 loops，不合併父子'));
+    host.append(el('h4', 'Buffers 與 I/O（不乘 loops）'));
     if (Object.keys(node.buffers).length) host.append(buffers);
-    else host.append(el('p', '未知 · 此節點未提供有效 buffer／I/O metrics，不補零。', 'help'));
+    else host.append(el('p', '這個節點沒有 Buffers 或 I/O 數值。', 'explain-meta'));
   }
   function renderTree(rootNode: ExplainNode) {
     function branch(host: HTMLElement, children: ExplainNode[], depth: number) {
       const list = el('ul', '', 'explain-branches');
       host.append(list);
       let offset = 0;
-      const more = el('button', '顯示更多同層節點', 'text-button');
+      const more = el('button', '顯示更多同層節點', 'ui-button ui-button--ghost ui-button--sm');
       function batch() {
         more.remove();
         for (const node of children.slice(offset, offset + 60)) {
@@ -279,7 +278,7 @@ export function mount(root: HTMLElement) {
           item.append(choose, el('span', gap(node), 'explain-tree-gap'));
           if (node.children.length) {
             const details = el('details'),
-              summary = el('summary', `子節點 · ${node.children.length}`);
+              summary = el('summary', `子節點（${node.children.length}）`);
             details.append(summary);
             let loaded = false;
             const load = () => {
@@ -307,13 +306,14 @@ export function mount(root: HTMLElement) {
   }
   function renderDiagnostics(data: ExplainReport) {
     if (!data.diagnostics.length) {
-      get('diagnostics').append(el('p', '未發現支援子集內的診斷。', 'help'));
       return;
     }
-    const details = el('details', '', 'explain-diagnostics');
+    const details = el('details', '', 'ui-disclosure explain-diagnostics');
     details.open = true;
-    details.append(el('summary', `靜態診斷 · ${data.diagnostics.length}`));
-    const rows = el('div'),
+    const summary = el('summary');
+    summary.append(el('h3', `問題 ${data.diagnostics.length} 筆`, 'ui-disclosure-title'));
+    details.append(summary);
+    const rows = el('ul', '', 'explain-diagnostic-list'),
       pages = el('div', '', 'explain-pages');
     details.append(rows, pages);
     get('diagnostics').append(details);
@@ -325,7 +325,7 @@ export function mount(root: HTMLElement) {
       rows.replaceChildren();
       pages.replaceChildren();
       for (const diagnostic of data.diagnostics.slice(index * 50, (index + 1) * 50)) {
-        const row = el('div', '', 'explain-diagnostic');
+        const row = el('li', '', 'explain-diagnostic');
         row.dataset.code = diagnostic.code;
         row.append(
           el(
@@ -333,23 +333,23 @@ export function mount(root: HTMLElement) {
             diagnostic.severity === 'error'
               ? '錯誤'
               : diagnostic.severity === 'warning'
-                ? '注意'
-                : '資訊',
+                ? '警告'
+                : '提示',
           ),
           el('p', messages[diagnostic.code]),
           source(diagnostic.pointer, pageEvents.signal),
         );
         const node = nodes.get(diagnostic.pointer);
         if (node) {
-          const show = el('button', '查看此節點', 'text-button');
+          const show = el('button', '查看節點', 'ui-button ui-button--ghost ui-button--sm');
           show.addEventListener('click', () => selectNode(node), { signal: pageEvents.signal });
           row.append(show);
         }
         rows.append(row);
       }
       if (data.diagnostics.length <= 50) return;
-      const previous = el('button', '上一頁', 'text-button'),
-        next = el('button', '下一頁', 'text-button');
+      const previous = el('button', '上一頁', 'ui-button ui-button--ghost ui-button--sm'),
+        next = el('button', '下一頁', 'ui-button ui-button--ghost ui-button--sm');
       previous.disabled = index === 0;
       next.disabled = (index + 1) * 50 >= data.diagnostics.length;
       previous.addEventListener('click', () => page(index - 1), { signal: pageEvents.signal });
@@ -363,12 +363,40 @@ export function mount(root: HTMLElement) {
     page(0);
   }
   function render(data: ExplainReport) {
-    get('outcome').textContent = !data.valid
-      ? '計畫有錯誤，未通過靜態檢查。可保留有效結構供對照，但不可視為整份通過。'
+    const outcome = get('outcome');
+    const [tone, text] = !data.valid
+      ? ['danger', '計畫有錯誤，未通過檢查；下方只保留可辨識的結構供對照。']
       : !data.complete
-        ? '已提取支援欄位，但有缺漏、省略或衍生計算限制；結果不完整。'
-        : '支援子集內的靜態檢查完成；不代表完整 PostgreSQL 支援或已驗證效能。';
-    get('mode').textContent = `${modes[data.mode]} · ${data.nodeCount} 個節點`;
+        ? ['warning', '結果不完整：有缺少或略過的欄位，或有無法計算的數值。']
+        : ['success', '支援的欄位都檢查完成，沒有發現錯誤。'];
+    outcome.className = `ui-notice ui-notice--${tone}`;
+    outcome.textContent = text;
+    const readout = get('mode'),
+      stats = el('div', '', 'ui-readout-stats');
+    const nodesStat = el('p', '', 'ui-readout-stat');
+    nodesStat.append(
+      el('span', String(data.nodeCount), 'ui-readout-value'),
+      ' ',
+      el('span', '個節點', 'ui-readout-unit'),
+    );
+    stats.append(nodesStat);
+    for (const [label, value, key] of [
+      ['Planning Time', data.planningTime, 'statement-planning-time'],
+      ['Execution Time', data.executionTime, 'statement-execution-time'],
+    ] as const) {
+      const stat = el('dl', '', 'ui-readout-stat explain-readout-metric');
+      stat.dataset.metric = key;
+      stat.append(
+        el('dt', label, 'ui-readout-unit'),
+        el('dd', value ? `${value.value} ms` : '未知', 'ui-readout-value'),
+      );
+      stats.append(stat);
+    }
+    const conditions = el('ul', '', 'ui-readout-conditions');
+    conditions.setAttribute('aria-label', '計畫條件');
+    for (const condition of [modes[data.mode], 'rows 以每 loop 比較', 'Cost 是 planner 單位'])
+      conditions.append(el('li', condition));
+    readout.append(stats, conditions);
     if (data.root) {
       const wanted = new Set<string>(['', '/0']);
       const stack = [data.root];
@@ -397,28 +425,13 @@ export function mount(root: HTMLElement) {
       selectNode(data.root);
       renderTree(data.root);
     }
-    const statement = el('dl', '', 'explain-metrics');
-    metric(
-      statement,
-      'Statement Planning Time · 獨立來源',
-      data.planningTime,
-      'ms',
-      'statement-planning-time',
-      rendering.signal,
-    );
-    metric(
-      statement,
-      'Statement Execution Time · 獨立來源',
-      data.executionTime,
-      'ms',
-      'statement-execution-time',
-      rendering.signal,
-    );
-    get('statement').append(statement);
     renderDiagnostics(data);
     output.hidden = false;
     download.disabled = false;
-    status.textContent = `已檢視 ${data.nodeCount} 個節點。${data.valid && data.complete ? '支援子集內完整。' : '有錯誤或不完整項目。'}`;
+    setStatus(
+      `列出 ${data.nodeCount} 個節點。${data.valid ? (data.complete ? '' : '結果不完整。') : '計畫有錯誤。'}`,
+    );
+    get('output-title').focus();
   }
   input.addEventListener('input', invalidate, { signal: events.signal });
   for (const [id, text] of [
@@ -431,7 +444,7 @@ export function mount(root: HTMLElement) {
       () => {
         invalidate();
         input.value = text;
-        status.textContent = '人工合成範例已載入，非資料庫實測；請按檢視。';
+        setStatus(`已載入範例，按「${runLabel}」查看結果。`);
       },
       { signal: events.signal },
     );
@@ -440,7 +453,7 @@ export function mount(root: HTMLElement) {
     () => {
       invalidate();
       input.value = '';
-      status.textContent = '內容、報告與節點選取已清除。';
+      setStatus('已清除內容和結果。');
       input.focus();
     },
     { signal: events.signal },
@@ -450,7 +463,7 @@ export function mount(root: HTMLElement) {
     () => {
       invalidate();
       const token = revision;
-      status.textContent = '正在檢視計畫…';
+      setStatus('處理中…');
       void import('@sid-tools/core/explain')
         .then((module) => {
           if (token !== revision) return;
@@ -459,9 +472,9 @@ export function mount(root: HTMLElement) {
         })
         .catch(() => {
           if (token !== revision) return;
-          error.textContent = '工具載入或檢視失敗，請重試；未回傳原始 JSON。';
+          error.textContent = '無法載入檢視工具。請重新整理頁面再試；目前輸入會清除。';
           error.hidden = false;
-          status.textContent = '未完成檢視。';
+          setStatus('無法完成檢視。', 'error');
         });
     },
     { signal: events.signal },
@@ -485,7 +498,7 @@ export function mount(root: HTMLElement) {
       link.href = url;
       link.download = 'explain-static-report.json';
       link.click();
-      status.textContent = '已下載支援欄位的靜態報告；名稱仍可能敏感，不代表已實測改善。';
+      setStatus('已下載報告。');
     },
     { signal: events.signal },
   );

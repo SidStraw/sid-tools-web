@@ -11,6 +11,7 @@ export function mount(root: HTMLElement) {
     result = get('result'),
     error = get('error'),
     status = get('status');
+  const runLabel = get('run').textContent?.trim() ?? '';
   const events = new AbortController();
   let revision = 0,
     comparison: SemverComparison | undefined,
@@ -21,60 +22,79 @@ export function mount(root: HTMLElement) {
     output.hidden = true;
     result.replaceChildren();
     error.hidden = true;
-    status.textContent = '輸入已更新，請重新比較。';
+    setStatus(`輸入已變更，按「${runLabel}」重新比較。`);
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = undefined;
   }
-  function element<K extends keyof HTMLElementTagNameMap>(tag: K, text: string, className = '') {
+  function setStatus(text: string, tone?: 'error') {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
+  }
+  function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {
     const node = document.createElement(tag);
     node.textContent = text;
     node.className = className;
     return node;
   }
   function render(data: SemverComparison) {
-    const counts = element('div', '', 'semver-counts');
-    for (const [title, count, kind] of [
-      ['新增匹配', data.added.length, 'added'],
-      ['移除匹配', data.removed.length, 'removed'],
-      ['維持不變', data.rows.length - data.added.length - data.removed.length, 'unchanged'],
+    const unchanged = data.rows.length - data.added.length - data.removed.length;
+    const readout = element('div', '', 'ui-readout'),
+      stats = element('div', '', 'ui-readout-stats');
+    for (const [title, count] of [
+      ['新增匹配', data.added.length],
+      ['移除匹配', data.removed.length],
+      ['維持不變', unchanged],
     ] as const) {
-      const card = element('div', '', `semver-count ${kind}`);
-      card.append(element('strong', String(count)), element('span', title));
-      counts.append(card);
+      const stat = element('p', '', 'ui-readout-stat');
+      stat.append(
+        element('span', String(count), 'ui-readout-value'),
+        element('span', title, 'ui-readout-unit'),
+      );
+      stats.append(stat);
     }
-    result.append(counts);
-    const normalization = element('div', '', 'semver-normalized');
-    normalization.append(
-      element('p', `A → ${data.ranges.normalizedBefore}`),
-      element('p', `B → ${data.ranges.normalizedAfter}`),
-    );
-    result.append(normalization, element('h3', '逐筆匹配與變更理由'));
-    const list = element('div', '', 'semver-rows');
+    const conditions = element('ul', '', 'ui-readout-conditions');
+    conditions.setAttribute('aria-label', '比較條件');
+    for (const text of [
+      `A ${data.ranges.normalizedBefore}`,
+      `B ${data.ranges.normalizedAfter}`,
+      `依 ${data.engine}`,
+      '排除 prerelease',
+    ])
+      conditions.append(element('li', text));
+    readout.append(stats, conditions);
+    const scroll = element('div', '', 'ui-table-scroll'),
+      table = element('table', '', 'ui-table'),
+      head = element('tr'),
+      body = element('tbody');
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', '逐筆比較表');
+    for (const text of ['版本', '變化', '範圍 A', '範圍 B']) {
+      const th = element('th', text);
+      th.scope = 'col';
+      head.append(th);
+    }
+    table.append(element('thead'), body);
+    table.tHead!.append(head);
     const labels = { added: '新增匹配', removed: '移除匹配', unchanged: '維持不變' };
     for (const row of data.rows) {
-      const card = element('article', '', `semver-row ${row.change}`);
-      const heading = element('div', '', 'semver-row-heading');
-      heading.append(
-        element('code', row.version),
-        element('span', labels[row.change], 'semver-change'),
-      );
-      const reasons = element('div', '', 'semver-reasons');
-      for (const [name, decision] of [
-        ['A', row.before],
-        ['B', row.after],
-      ] as const) {
-        const reason = element('div', '', decision.matches ? 'semver-match' : 'semver-no-match');
-        reason.append(
-          element('strong', `${name} · ${decision.matches ? '匹配' : '不匹配'}`),
-          element('p', decision.reason),
+      const tr = element('tr', '', `semver-row semver-row--${row.change}`);
+      tr.append(element('td', row.version, 'is-code'), element('td', labels[row.change]));
+      for (const decision of [row.before, row.after]) {
+        const cell = element('td');
+        cell.append(
+          element('span', decision.matches ? '匹配' : '不匹配', 'semver-verdict'),
+          element('span', decision.reason, 'semver-reason'),
         );
-        reasons.append(reason);
+        tr.append(cell);
       }
-      card.append(heading, reasons);
-      list.append(card);
+      body.append(tr);
     }
-    result.append(list);
+    scroll.append(table);
+    result.append(readout, scroll);
     output.hidden = false;
+    get('output-title').focus();
   }
   root.addEventListener('input', invalidate, { signal: events.signal });
   get('demo').addEventListener(
@@ -85,7 +105,7 @@ export function mount(root: HTMLElement) {
         '0.0.3\n0.2.3\n0.2.9\n0.3.0-alpha.1\n0.3.0-beta.1\n0.3.0-beta.2\n0.3.0\n0.3.5\n0.4.0-beta.1\n1.0.0';
       a.value = '^0.2.3';
       b.value = '^0.3.0-beta.1';
-      status.textContent = '示範已載入：觀察 0.x 邊界與 prerelease 的去留。';
+      setStatus(`已載入範例，按「${runLabel}」查看結果。`);
     },
     { signal: events.signal },
   );
@@ -96,7 +116,7 @@ export function mount(root: HTMLElement) {
       versions.value = '';
       a.value = '';
       b.value = '';
-      status.textContent = '資料已清除。';
+      setStatus('已清除。');
       versions.focus();
     },
     { signal: events.signal },
@@ -107,20 +127,23 @@ export function mount(root: HTMLElement) {
       invalidate();
       const token = revision;
       const input = [versions.value, a.value, b.value] as const;
-      status.textContent = '正在比較…';
+      setStatus('處理中…');
       void import('@sid-tools/core/semver')
         .then(({ compareSemver }) => {
           if (token !== revision) return;
           const data = compareSemver(...input);
           comparison = data;
           render(data);
-          status.textContent = `已比較 ${data.rows.length} 筆：新增 ${data.added.length}、移除 ${data.removed.length}。`;
+          setStatus(
+            `比較 ${data.rows.length} 筆：新增 ${data.added.length}、移除 ${data.removed.length}。`,
+          );
         })
         .catch((cause: unknown) => {
           if (token !== revision) return;
-          error.textContent = cause instanceof Error ? cause.message : '比較失敗，請重試。';
+          error.textContent =
+            cause instanceof Error ? cause.message : '無法完成比較。請檢查輸入，再試一次。';
           error.hidden = false;
-          status.textContent = '未產生結果，請修正輸入。';
+          setStatus('請修正輸入後重試。', 'error');
         });
     },
     { signal: events.signal },
@@ -137,7 +160,7 @@ export function mount(root: HTMLElement) {
       link.href = downloadUrl;
       link.download = 'semver-comparison.json';
       link.click();
-      status.textContent = '已下載比較 JSON，包含輸入、規則與原因。';
+      setStatus('已下載比較 JSON。');
     },
     { signal: events.signal },
   );

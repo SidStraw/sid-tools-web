@@ -1,5 +1,11 @@
 import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '../helpers/test';
+
+/** Samples sit in a SampleMenu; open it before choosing one. */
+async function loadDemo(page: Page, id: string) {
+  await page.locator('#workspace .ui-menu > summary').click();
+  await page.locator(`#${id}`).click();
+}
 async function inspect(page: Page, html: string, selectors: string) {
   await page.locator('#html-source').fill(html);
   await page.locator('#css-source').fill(selectors);
@@ -117,7 +123,7 @@ test('isolated text-only structure shows per-complex tuples, logical max/where/n
   page,
 }) => {
   await page.goto('tools/selectors/');
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
   await expect(page.locator('.selectors-card > strong')).toHaveText([
@@ -129,11 +135,11 @@ test('isolated text-only structure shows per-complex tuples, logical max/where/n
   ]);
   await expect(page.locator('.selectors-card').last()).toHaveAttribute('data-state', 'empty');
   await page.locator('.selectors-card').nth(0).click();
-  await expect(page.locator('#contributions')).toContainText('lexicographic max');
+  await expect(page.locator('#contributions')).toContainText('取參數最高值');
   await expect(page.locator('#contributions')).toContainText('#never');
   const source = page
     .locator('#contributions .selectors-contribution')
-    .filter({ hasText: 'ID + A' })
+    .filter({ hasText: 'ID（第一欄 +1）' })
     .getByRole('button');
   await source.click();
   await expect(page.locator('#css-source')).toBeFocused();
@@ -144,10 +150,10 @@ test('isolated text-only structure shows per-complex tuples, logical max/where/n
     }),
   ).toBe('#never');
   await page.locator('.selectors-card').nth(2).click();
-  await expect(page.locator('#contributions')).toContainText(':where 歸零');
+  await expect(page.locator('#contributions')).toContainText(':where() 為 0');
   await expect(page.locator('.selectors-row[data-hit=true]')).toHaveCount(2);
   await page.locator('.selectors-row[data-hit=true]').first().click();
-  await expect(page.locator('#node-detail')).toContainText('最高已命中 tuple (1, 1, 0)');
+  await expect(page.locator('#node-detail')).toContainText('最高的特異性是 (1, 1, 0)');
   await page.locator('#node-detail button').click();
   await expect(page.locator('#html-source')).toBeFocused();
   expect(
@@ -156,7 +162,7 @@ test('isolated text-only structure shows per-complex tuples, logical max/where/n
       return input.value.slice(input.selectionStart, input.selectionEnd).startsWith('<section');
     }),
   ).toBe(true);
-  await expect(page.locator('.selectors-boundary')).toContainText('不是完整 cascade');
+  await expect(page.locator('.selectors-boundary')).toContainText('不是完整的 cascade');
 });
 
 test('hostile corpus never uses raw HTML sinks/live user nodes, executes nothing, requests no resources including same-origin canaries', async ({
@@ -322,7 +328,7 @@ test('repair/implied source labels, placeholder identity and initial form states
   page,
 }) => {
   await page.goto('tools/selectors/');
-  await page.locator('#demo-repair').click();
+  await loadDemo(page, 'demo-repair');
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
   await expect(page.locator('#diagnostics')).toContainText('implied');
@@ -342,7 +348,7 @@ test('repair/implied source labels, placeholder identity and initial form states
     '<img src=x onerror=alert(1)>',
   );
   await expect(page.locator('#output img, #output b#same')).toHaveCount(0);
-  await expect(page.locator('#output')).toContainText('初始 attrs/default state');
+  await expect(page.locator('.selectors-guide')).toContainText('表單狀態只看 HTML 的初始屬性');
 });
 
 test('explicit document wrappers are located omissions with global and every-branch partial warnings, never clean empty', async ({
@@ -519,7 +525,7 @@ test('explicit plaintext clipboard and readonly fallback are safe, include failu
   await expect(page.locator('#copy-status')).toContainText('已複製');
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain('未知 · 不排名');
-  expect(text).toContain('有效 · 空命中');
+  expect(text).toContain('有效，沒有命中');
   expect(text).toContain('omitted-attribute');
   expect(text).toContain('not rendered HTML or full cascade');
   expect(text).toContain('<img src=x onerror=alert(1)>');
@@ -555,13 +561,13 @@ test('edit/clear/dispose/reload drop results/source and late imports cannot resu
     await gate;
     await route.continue();
   });
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
   await page.locator('#clear').click();
   release();
   await expect(page.locator('#output')).toBeHidden();
   await expect(page.locator('#html-source')).toHaveValue('');
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
   await page.locator('#css-source').fill('.new');

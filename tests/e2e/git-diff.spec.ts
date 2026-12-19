@@ -45,7 +45,7 @@ test('Git review has explicit file AND hunk selection; preview and both download
   await expect(safeHunk).not.toBeChecked();
   await expect(privateHunk).not.toBeChecked();
   await page.locator('#preview-run').click();
-  await expect(page.locator('#selection-error')).toContainText('明確選取檔案與至少一個 hunk');
+  await expect(page.locator('#selection-error')).toContainText('同時勾選檔案和至少一個 hunk');
   await expect(page.locator('#preview')).toBeHidden();
   await app
     .locator('.diff-hunk')
@@ -137,7 +137,7 @@ test('incomplete original diff reports binary/truncated/unsupported locations bu
     .fill('UNSUPPORTED_PREAMBLE_SECRET\n' + (await page.locator('#patch').inputValue()));
   await page.locator('#run').click();
   await expect(page.locator('#result')).toContainText('輸入不完整');
-  await expect(page.locator('#result')).toContainText('僅為已觀察統計');
+  await expect(page.locator('#result')).toContainText('統計只包含已解析的部分');
   await expect(page.locator('.diff-diagnostic[data-code=unsupported-format]')).toContainText(
     '原始 diff 第 1 行',
   );
@@ -256,7 +256,7 @@ test('Git parser is lazy and a cleared slow load cannot restore old state; limit
   });
   await page.locator('#demo').click();
   await page.locator('#run').click();
-  await expect(page.locator('#status')).toHaveText('正在檢視…');
+  await expect(page.locator('#status')).toHaveText('處理中…');
   await page.locator('#clear').click();
   release();
   await expect(page.locator('#output')).toBeHidden();

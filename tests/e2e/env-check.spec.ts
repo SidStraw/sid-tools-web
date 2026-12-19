@@ -1,8 +1,14 @@
 import { origin } from '../helpers/origin';
 import { navigateTool } from '../helpers/navigation';
-import { test, expect } from '../helpers/test';
+import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import type { EnvComparison } from '@sid-tools/core/env-check';
+
+/** Samples sit in a SampleMenu; open it before choosing one. */
+async function loadDemo(page: Page, id: string) {
+  await page.locator('#workspace .ui-menu > summary').click();
+  await page.locator(`#${id}`).click();
+}
 
 test('env inputs start masked, support keyboard paste/edit and explicit reveal; parsed assignment values stay out of reports/downloads', async ({
   page,
@@ -27,7 +33,7 @@ test('env inputs start masked, support keyboard paste/edit and explicit reveal; 
   const candidate = `TOKEN=${secret}\nEMPTY=""\nDUP=first-private-value\nDUP=second-private-value\nEXTRA=extra-private-value`;
   await expect(page.locator('#reveal')).toHaveAttribute('aria-pressed', 'false');
   for (const id of ['template', 'candidate']) {
-    await expect(page.locator(`#${id}`)).toHaveClass('env-masked');
+    await expect(page.locator(`#${id}`)).toHaveClass(/\benv-masked\b/);
     expect(
       await page
         .locator(`#${id}`)
@@ -45,9 +51,9 @@ test('env inputs start masked, support keyboard paste/edit and explicit reveal; 
   await page.locator('#reveal').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#reveal')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#candidate')).not.toHaveClass('env-masked');
+  await expect(page.locator('#candidate')).not.toHaveClass(/\benv-masked\b/);
   await page.keyboard.press('Enter');
-  await expect(page.locator('#candidate')).toHaveClass('env-masked');
+  await expect(page.locator('#candidate')).toHaveClass(/\benv-masked\b/);
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
   for (const text of [
@@ -107,7 +113,7 @@ test('env inputs start masked, support keyboard paste/edit and explicit reveal; 
   await expect(page.locator('#template')).toHaveValue('');
   await expect(page.locator('#candidate')).toHaveValue('');
   await expect(page.locator('#reveal')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#candidate')).toHaveClass('env-masked');
+  await expect(page.locator('#candidate')).toHaveClass(/\benv-masked\b/);
   await expect(page.locator('#output')).toBeHidden();
   expect(requests).toEqual([]);
   expect(errors).toEqual([]);
@@ -129,7 +135,7 @@ test('unquoted synthetic PEM is incomplete and its body is absent from findings,
   const issue = page.locator('.env-finding[data-code=unsupported-syntax]');
   await expect(issue).toContainText('PRIVATE_KEY');
   await expect(issue).toContainText('多行 PEM／PGP／OpenSSH 必須加引號');
-  await expect(page.locator('#candidate')).toHaveClass('env-masked');
+  await expect(page.locator('#candidate')).toHaveClass(/\benv-masked\b/);
   await expect(page.locator('#reveal')).toHaveAttribute('aria-pressed', 'false');
   await page.locator('.env-key-inventory summary').click();
   await expect(page.locator('.env-key-row')).toHaveCount(2);
@@ -159,22 +165,22 @@ test('all four env examples are reproducible and unsupported syntax stays provis
   page,
 }) => {
   await page.goto('tools/env-check/');
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
-  await expect(page.locator('#result')).toContainText('未發現問題');
+  await expect(page.locator('#result')).toContainText('沒有發現問題');
   await page.locator('.env-key-inventory summary').click();
   await expect(page.locator('.env-key-row')).toHaveCount(4);
-  await page.locator('#demo-missing').click();
+  await loadDemo(page, 'demo-missing');
   await page.locator('#run').click();
   await expect(page.locator('.env-finding[data-code=missing]')).toContainText('API_TOKEN');
   await expect(page.locator('.env-finding[data-code=missing]')).toContainText('範本 第 4 行');
   await expect(page.locator('.env-finding[data-code=empty]')).toContainText('API_URL');
   await expect(page.locator('.env-finding[data-code=extra]')).toContainText('EXTRA_FLAG');
-  await page.locator('#demo-duplicate').click();
+  await loadDemo(page, 'demo-duplicate');
   await page.locator('#run').click();
   await expect(page.locator('.env-finding[data-code=duplicate]')).toContainText('APP_NAME');
   await expect(page.locator('.env-finding[data-code=duplicate]')).toContainText('待檢查檔 第 7 行');
-  await page.locator('#demo-malformed').click();
+  await loadDemo(page, 'demo-malformed');
   await page.locator('#run').click();
   await expect(page.locator('#result')).toContainText('暫定結果');
   await expect(page.locator('.env-finding[data-code=unsupported-interpolation]')).toContainText(
@@ -196,8 +202,8 @@ test('all four env examples are reproducible and unsupported syntax stays provis
   expect(await page.evaluate(() => 'envPwned' in window)).toBe(false);
   await expect(page.locator('#output img')).toHaveCount(0);
   await expect(page.locator('#output')).not.toContainText('<img');
-  await expect(page.locator('.env-guide')).toContainText('不替換變數、不執行任何輸入');
-  await expect(page.locator('.env-guide')).toContainText('空值，不等於少了一個鍵');
+  await expect(page.locator('.env-guide')).toContainText('也不執行任何輸入');
+  await expect(page.locator('.env-guide')).toContainText('空白值和缺少的鍵分開列出');
 });
 
 test('env resource limits do not invent missing keys and findings are paginated without losing report entries', async ({
@@ -206,11 +212,11 @@ test('env resource limits do not invent missing keys and findings are paginated 
   await page.goto('tools/env-check/');
   await page.locator('#run').click();
   await expect(page.locator('#result')).toContainText('範本沒有可辨識的鍵');
-  await expect(page.locator('#result')).not.toContainText('未發現問題');
+  await expect(page.locator('#result')).not.toContainText('沒有發現問題');
   await page.locator('#template').fill('REQUIRED=placeholder');
   await page.locator('#candidate').fill('A=' + 'x'.repeat(10_001));
   await page.locator('#run').click();
-  await expect(page.locator('#result')).toContainText('未進行缺漏／多餘比對');
+  await expect(page.locator('#result')).toContainText('沒有比對缺少和多餘的鍵');
   await expect(page.locator('.env-finding[data-code=line-length-limit]')).toContainText(
     '待檢查檔 第 1 行',
   );
@@ -247,14 +253,14 @@ test('env page remains one responsive SPA, disposes inputs and reveal state, and
     await gate;
     await route.continue();
   });
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
-  await expect(page.locator('#status')).toHaveText('正在檢查…');
+  await expect(page.locator('#status')).toHaveText('處理中…');
   await page.locator('#clear').click();
   release();
   await expect(page.locator('#output')).toBeHidden();
   await expect(page.locator('#candidate')).toHaveValue('');
-  await page.locator('#demo-missing').click();
+  await loadDemo(page, 'demo-missing');
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

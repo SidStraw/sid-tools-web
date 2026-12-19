@@ -228,9 +228,10 @@ test('new tool demos run on mobile without horizontal page overflow or network s
         requests.push(r.url());
     };
     page.on('request', track);
-    const sampleMenu = page.locator('#workspace details.ui-menu:not([open]) > summary');
-    if (await sampleMenu.count()) await sampleMenu.click();
-    await page.locator(path === 'sitemap' ? '#demo-valid' : '#demo').click();
+    const demo = page.locator(path === 'sitemap' ? '#demo-valid' : '#demo');
+    // Tools with four or more samples keep them in a SampleMenu.
+    if (!(await demo.isVisible())) await page.locator('#workspace .ui-menu > summary').click();
+    await demo.click();
     if (path === 'openapi-fixture') {
       await page.locator('#inspect').click();
       await expect(page.locator('#choices')).toBeVisible();

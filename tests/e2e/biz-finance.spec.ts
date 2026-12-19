@@ -79,6 +79,24 @@ const cases: readonly Case[] = [
     value: 'A1,甲,100,11111',
     after: '1 筆',
   },
+  // finance/logistics.ts
+  { id: 'landed-cost', before: 'NT$89,853', label: '匯率', value: '30', after: 'NT$84,606' },
+  {
+    id: 'cross-border-profit',
+    before: '新加坡 NT$167',
+    label: '商品成本',
+    value: '400',
+    after: '新加坡 NT$67',
+  },
+  {
+    id: 'shipping-compare',
+    before: 'NT$60（超商店到店）',
+    label: '高',
+    value: '60',
+    after: 'NT$120（郵局包裹）',
+  },
+  { id: 'fulfillment-capacity', before: '4 天', label: '打包人數', value: '5', after: '3 天' },
+  { id: 'stock-planner', before: '330 件', label: '日均銷量', value: '40', after: '659 件' },
 ];
 
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);

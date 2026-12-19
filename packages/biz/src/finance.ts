@@ -11,6 +11,7 @@ import { tools as pricing } from './finance/pricing';
 import { tools as promo } from './finance/promo';
 import { tools as growth } from './finance/growth';
 import { tools as accounting } from './finance/accounting';
+import { tools as logistics } from './finance/logistics';
 
 const roasFields = [
   { key: 'spend', label: '廣告花費', kind: 'money', default: '30000', unit: '元', min: 0 },
@@ -160,4 +161,5 @@ export const tools: readonly ToolSpec[] = [
   ...promo,
   ...growth,
   ...accounting,
+  ...logistics,
 ];

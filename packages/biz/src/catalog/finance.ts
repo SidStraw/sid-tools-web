@@ -195,4 +195,47 @@ export const entries: readonly CatalogEntry[] = [
     summary:
       '貼上訂單清單和銀行入帳明細，依金額和帳號後五碼配對，分出已付、未付、金額不符和重複匯款。',
   },
+  // finance/logistics.ts
+  {
+    id: 'landed-cost',
+    group: 'finance',
+    module: 'finance',
+    title: '進口到岸成本試算',
+    label: '進口到岸成本',
+    summary:
+      '依關務署的計算方式算出完稅價格、關稅、貨物稅、營業稅和推廣貿易服務費，並攤成每件到岸成本。',
+  },
+  {
+    id: 'cross-border-profit',
+    group: 'finance',
+    module: 'finance',
+    title: '跨境銷售利潤試算',
+    label: '跨境利潤',
+    summary:
+      '試算商品賣到日本、韓國、新加坡、美國等市場的國際運費、進口稅、平台抽成和匯差，比較各市場每件的利潤。',
+  },
+  {
+    id: 'shipping-compare',
+    group: 'logistics',
+    module: 'finance',
+    title: '物流運費比較',
+    label: '運費比較',
+    summary: '依包裹尺寸和重量算出計費重量，比較各家物流的單件運費和每月出貨成本。',
+  },
+  {
+    id: 'fulfillment-capacity',
+    group: 'logistics',
+    module: 'finance',
+    title: '檔期出貨產能試算',
+    label: '出貨產能',
+    summary: '逐日模擬大檔期的進單和出貨，算出每日出貨上限、最長等待天數和守住出貨承諾需要的人數。',
+  },
+  {
+    id: 'stock-planner',
+    group: 'product',
+    module: 'finance',
+    title: '安全庫存與叫貨量',
+    label: '安全庫存',
+    summary: '依日均銷量、銷量波動和補貨天數算出安全庫存、再訂購點和每次叫貨量，並估算檔期備貨量。',
+  },
 ];

@@ -1,0 +1,78 @@
+<main class="biz-main" data-biz-tool="launch-checklist">
+  <nav class="biz-crumbs" aria-label="路徑">
+    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+    ><a data-tool-link href="../../biz/utility/">通用工具</a>
+  </nav>
+  <header class="biz-head">
+    <h1>網頁上線檢查清單</h1>
+    <p>依頁面類型列出上線前要確認的項目，必做項目完成後才標示可以上線。</p>
+  </header>
+  <div class="biz-layout">
+    <section id="workspace" class="biz-panel" aria-label="檢查項目">
+      <form class="biz-form" id="check-form" novalidate>
+        <div class="biz-field">
+          <label for="check-project">專案名稱</label>
+          <div class="biz-control">
+            <input type="text" id="check-project" value="" placeholder="例如：聖誕活動頁" />
+          </div>
+        </div>
+        <div class="biz-field">
+          <label for="check-type">頁面類型</label>
+          <div class="biz-control">
+            <select id="check-type">
+              <option value="site">品牌官網</option>
+              <option value="product">商品頁</option>
+              <option value="campaign" selected>活動頁</option>
+              <option value="lead">名單蒐集頁</option>
+            </select>
+          </div>
+        </div>
+      </form>
+      <div class="bc-checklist" id="check-list"></div>
+    </section>
+    <section class="biz-panel biz-output" aria-labelledby="check-result-title">
+      <div class="biz-output-head">
+        <h2 id="check-result-title">進度</h2>
+        <span id="check-status" class="biz-status" role="status" aria-live="polite"></span>
+      </div>
+      <dl class="biz-metrics">
+        <div class="biz-metric biz-metric-main" id="check-ready-metric" data-tone="bad">
+          <dt>上線判斷</dt>
+          <dd id="check-ready">還不能上線</dd>
+        </div>
+        <div class="biz-metric">
+          <dt>完成項目</dt>
+          <dd id="check-progress">0 / 21</dd>
+        </div>
+        <div class="biz-metric">
+          <dt>必做未完成</dt>
+          <dd id="check-blocking">13 項</dd>
+        </div>
+      </dl>
+      <progress
+        class="bc-progress"
+        id="check-bar"
+        max="1"
+        value="0"
+        aria-label="完成比例"
+      ></progress>
+      <ul class="biz-notes" id="check-blocking-list"></ul>
+      <div class="bc-actions">
+        <button type="button" class="bc-button" id="check-copy">複製清單文字</button>
+        <button type="button" class="bc-button bc-secondary" id="check-csv">下載 CSV</button>
+        <button type="button" class="bc-button bc-secondary" id="check-reset">清除勾選</button>
+      </div>
+    </section>
+  </div>
+  <details class="biz-limits">
+    <summary>說明與限制</summary>
+    <ul>
+      <li>這是人工驗收清單，工具不會連到你的網頁自動檢查。</li>
+      <li>勾選狀態和備註只存在這個瀏覽器；換電腦或清除瀏覽資料就會消失，需要時請下載 CSV。</li>
+      <li>
+        法規項目依《消費者保護法》第 19 條（通訊交易解除權）與《個人資料保護法》第 8
+        條（蒐集告知）整理，實際適用範圍請依主管機關說明。
+      </li>
+    </ul>
+  </details>
+</main>

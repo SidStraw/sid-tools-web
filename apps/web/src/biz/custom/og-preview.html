@@ -1,0 +1,114 @@
+<main class="biz-main" data-biz-tool="og-preview">
+  <nav class="biz-crumbs" aria-label="路徑">
+    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+    ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
+  </nav>
+  <header class="biz-head">
+    <h1>分享預覽與 meta 標籤</h1>
+    <p>預覽網址分享到 Facebook、LINE、X 和 Google 搜尋的樣子，產生 Open Graph 標籤。</p>
+  </header>
+  <div class="biz-layout">
+    <section id="workspace" class="biz-panel" aria-label="輸入">
+      <form class="biz-form" id="og-form" novalidate>
+        <div class="biz-field biz-field-wide">
+          <label for="og-title">標題</label>
+          <div class="biz-control">
+            <input type="text" id="og-title" value="聖誕濾掛咖啡禮盒｜12 月 25 日前免運" />
+          </div>
+          <small id="og-title-count"></small>
+        </div>
+        <div class="biz-field biz-field-wide">
+          <label for="og-description">描述</label>
+          <div class="biz-control">
+            <textarea id="og-description" rows="3">
+3 種產地各 4 包，淺焙到中焙都有。附手寫卡片，適合送同事和朋友。</textarea>
+          </div>
+          <small id="og-description-count"></small>
+        </div>
+        <div class="biz-field biz-field-wide">
+          <label for="og-image">分享圖網址</label>
+          <div class="biz-control">
+            <input type="text" id="og-image" value="" placeholder="https://example.com/og.jpg" />
+          </div>
+          <small>建議 1200 × 630 像素。預覽只顯示版面，不會下載這張圖。</small>
+        </div>
+        <div class="biz-field">
+          <label for="og-url">頁面網址</label>
+          <div class="biz-control">
+            <input type="text" id="og-url" value="https://example.com/xmas-gift" />
+          </div>
+        </div>
+        <div class="biz-field">
+          <label for="og-site">網站名稱</label>
+          <div class="biz-control"><input type="text" id="og-site" value="範例咖啡" /></div>
+        </div>
+      </form>
+    </section>
+    <section class="biz-panel biz-output" aria-labelledby="og-result-title">
+      <div class="biz-output-head">
+        <h2 id="og-result-title">預覽</h2>
+        <span id="og-status" class="biz-status" role="status" aria-live="polite"></span>
+      </div>
+      <dl class="biz-metrics">
+        <div class="biz-metric biz-metric-main" id="og-issues-metric" data-tone="warn">
+          <dt>需要修正</dt>
+          <dd id="og-issues-count">1 項</dd>
+        </div>
+      </dl>
+      <ul class="biz-notes" id="og-issues"></ul>
+      <div class="bc-share">
+        <figure>
+          <figcaption>Facebook</figcaption>
+          <div class="bc-card">
+            <div class="bc-card-image" data-og-image>沒有分享圖</div>
+            <div class="bc-card-body">
+              <small data-og-host></small><strong data-og-title="facebookTitle"></strong
+              ><span data-og-desc></span>
+            </div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>LINE</figcaption>
+          <div class="bc-card bc-card-line">
+            <div class="bc-card-image" data-og-image>無圖</div>
+            <div class="bc-card-body">
+              <strong data-og-title="lineTitle"></strong><small data-og-host></small>
+            </div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>X（Twitter）</figcaption>
+          <div class="bc-card">
+            <div class="bc-card-image" data-og-image>沒有分享圖</div>
+            <div class="bc-card-body">
+              <strong data-og-title="facebookTitle"></strong><small data-og-host></small>
+            </div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>Google 搜尋</figcaption>
+          <div class="bc-google">
+            <small data-og-site></small>
+            <strong data-og-title="googleTitle"></strong>
+            <span data-og-gdesc></span>
+          </div>
+        </figure>
+      </div>
+      <h3 class="bc-section-title">meta 標籤</h3>
+      <textarea id="og-tags" class="bc-code" rows="10" readonly aria-label="meta 標籤"></textarea>
+      <div class="bc-actions">
+        <button type="button" class="bc-button" id="og-copy">複製標籤</button>
+      </div>
+    </section>
+  </div>
+  <details class="biz-limits">
+    <summary>說明與限制</summary>
+    <ul>
+      <li>
+        預覽依各平台常見的截斷長度模擬，中文 1 字算 2 個寬度；實際顯示會依裝置與平台改版而不同。
+      </li>
+      <li>分享圖建議 1200 × 630（1.91:1），Facebook 最小 600 × 315，LINE 建議至少 400 × 400。</li>
+      <li>改過標籤後，Facebook 會沿用舊的快取；請到 Facebook 分享偵錯工具按「重新抓取」。</li>
+    </ul>
+  </details>
+</main>

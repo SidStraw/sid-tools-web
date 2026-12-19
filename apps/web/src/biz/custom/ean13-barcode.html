@@ -1,0 +1,82 @@
+<main class="biz-main" data-biz-tool="ean13-barcode">
+  <nav class="biz-crumbs" aria-label="路徑">
+    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+    ><a data-tool-link href="../../biz/product/">商品管理</a>
+  </nav>
+  <header class="biz-head">
+    <h1>EAN-13 商品條碼</h1>
+    <p>檢查 13 碼商品條碼的檢查碼，或替 12 碼補上檢查碼，下載 SVG 條碼。</p>
+  </header>
+  <div class="biz-layout">
+    <section id="workspace" class="biz-panel" aria-label="輸入">
+      <form class="biz-form" id="ean-form" novalidate>
+        <div class="biz-field biz-field-wide">
+          <label for="ean-code">條碼號碼</label>
+          <div class="biz-control">
+            <input
+              type="text"
+              id="ean-code"
+              value="471000000001"
+              inputmode="numeric"
+              autocomplete="off"
+            />
+          </div>
+          <small>輸入 12 碼會自動補上第 13 碼檢查碼；輸入 13 碼會檢查是否正確。</small>
+        </div>
+        <div class="biz-field">
+          <label for="ean-scale">條碼寬度</label>
+          <div class="biz-control">
+            <select id="ean-scale">
+              <option value="2">小（標準的 67%）</option>
+              <option value="3" selected>標準</option>
+              <option value="4">大（標準的 133%）</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section class="biz-panel biz-output" aria-labelledby="ean-result-title">
+      <div class="biz-output-head">
+        <h2 id="ean-result-title">結果</h2>
+        <span id="ean-status" class="biz-status" role="status" aria-live="polite"></span>
+      </div>
+      <p id="ean-error" class="biz-error" role="alert" hidden></p>
+      <dl class="biz-metrics">
+        <div class="biz-metric biz-metric-main" id="ean-main-metric" data-tone="good">
+          <dt>完整條碼</dt>
+          <dd id="ean-full">4710000000011<small>已補上檢查碼 1</small></dd>
+        </div>
+        <div class="biz-metric">
+          <dt>檢查碼</dt>
+          <dd id="ean-check">1</dd>
+        </div>
+        <div class="biz-metric">
+          <dt>前綴核發地</dt>
+          <dd id="ean-prefix">台灣</dd>
+        </div>
+      </dl>
+      <div class="bc-preview" id="ean-preview" aria-label="條碼預覽"></div>
+      <div class="bc-actions">
+        <button type="button" class="bc-button" id="ean-svg">下載 SVG</button>
+        <button type="button" class="bc-button bc-secondary" id="ean-copy">複製號碼</button>
+      </div>
+    </section>
+  </div>
+  <details class="biz-limits">
+    <summary>說明與限制</summary>
+    <ul>
+      <li>
+        檢查碼算法：前 12 碼的奇數位乘 1、偶數位乘 3 後加總，檢查碼是 10 減去總和個位數（個位數是 0
+        時檢查碼為 0）。
+      </li>
+      <li>前綴只代表號碼由哪個國家的 GS1 組織核發，不代表產地。471 是 GS1 Taiwan。</li>
+      <li>
+        要在通路上架販售，商品條碼必須用 GS1 Taiwan
+        核發的廠商代碼；這個工具不配發號碼，自己編的號碼可能和別人重複。
+      </li>
+      <li>
+        標準尺寸寬約 37.29 mm（含左右空白）；縮小到 80% 以下可能讀不到。印刷前請用掃描器實測。
+      </li>
+    </ul>
+  </details>
+</main>

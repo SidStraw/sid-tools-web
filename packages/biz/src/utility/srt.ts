@@ -63,7 +63,8 @@ export function splitScript(
         Array.from(current + cleaned).length <= maxChars &&
         !/[。！？!?]$/.test(current)
       ) {
-        current += (needsSpace(current, cleaned) ? ' ' : '') + cleaned;
+        // The removed comma becomes a space so merged clauses still read apart.
+        current += ` ${cleaned}`;
       } else {
         if (current) pieces.push({ text: current, endsSentence: false });
         current = '';
@@ -87,15 +88,24 @@ function stripTrailingComma(text: string) {
   return text.replace(/[，、；,;。]+$/u, '');
 }
 
-const needsSpace = (a: string, b: string) => /[A-Za-z0-9]$/.test(a) && /^[A-Za-z0-9]/.test(b);
-
+/** Splits evenly by length without breaking runs of Latin letters or digits. */
 function chunk(text: string, maxChars: number): string[] {
-  const chars = Array.from(text);
-  if (chars.length <= maxChars) return [text];
+  const length = Array.from(text).length;
+  if (length <= maxChars) return [text];
+  const size = Math.ceil(length / Math.ceil(length / maxChars));
+  const tokens = text.match(/[A-Za-z0-9.,%]+|\s+|./gsu) ?? [];
   const parts: string[] = [];
-  const count = Math.ceil(chars.length / maxChars);
-  const size = Math.ceil(chars.length / count);
-  for (let i = 0; i < chars.length; i += size) parts.push(chars.slice(i, i + size).join(''));
+  let current = '';
+  for (const token of tokens) {
+    const next = current + token;
+    if (current.trim() && Array.from(next.trimEnd()).length > size) {
+      parts.push(current.trim());
+      current = token.trimStart();
+    } else {
+      current = next;
+    }
+  }
+  if (current.trim()) parts.push(current.trim());
   return parts;
 }
 

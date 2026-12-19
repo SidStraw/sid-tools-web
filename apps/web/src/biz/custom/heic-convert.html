@@ -1,0 +1,83 @@
+<main class="biz-main" data-biz-tool="heic-convert">
+  <nav class="biz-crumbs" aria-label="路徑">
+    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+    ><a data-tool-link href="../../biz/utility/">通用工具</a>
+  </nav>
+  <header class="biz-head">
+    <h1>HEIC 照片轉檔</h1>
+    <p>把 iPhone 的 HEIC 照片整批轉成 JPG 或 PNG，在你的瀏覽器處理。</p>
+  </header>
+  <div class="biz-layout">
+    <section id="workspace" class="biz-panel" aria-label="輸入">
+      <form class="biz-form" id="heic-form" novalidate>
+        <div class="biz-field biz-field-wide">
+          <label class="bc-drop" id="heic-drop" for="heic-files">
+            <strong>選擇 HEIC 照片</strong>
+            <span>或把檔案拖到這裡，最多 50 張，每張 60 MB 以內</span>
+            <input
+              type="file"
+              id="heic-files"
+              accept=".heic,.heif,image/heic,image/heif"
+              multiple
+            />
+          </label>
+        </div>
+        <div class="biz-field">
+          <label for="heic-type">輸出格式</label>
+          <div class="biz-control">
+            <select id="heic-type">
+              <option value="image/jpeg" selected>JPG</option>
+              <option value="image/png">PNG</option>
+            </select>
+          </div>
+        </div>
+        <div class="biz-field">
+          <label for="heic-quality">JPG 品質</label>
+          <div class="biz-control">
+            <input
+              type="text"
+              id="heic-quality"
+              value="90"
+              inputmode="numeric"
+              autocomplete="off"
+            />
+            <span class="biz-unit">%</span>
+          </div>
+          <small>50 到 100，數字越大檔案越大。</small>
+        </div>
+      </form>
+    </section>
+    <section class="biz-panel biz-output" aria-labelledby="heic-result-title">
+      <div class="biz-output-head">
+        <h2 id="heic-result-title">轉好的照片</h2>
+        <span id="heic-status" class="biz-status" role="status" aria-live="polite"></span>
+      </div>
+      <p id="heic-error" class="biz-error" role="alert" hidden></p>
+      <dl class="biz-metrics">
+        <div class="biz-metric biz-metric-main">
+          <dt>已轉換</dt>
+          <dd id="heic-count">0 張</dd>
+        </div>
+        <div class="biz-metric">
+          <dt>失敗</dt>
+          <dd id="heic-failed">0 張</dd>
+        </div>
+      </dl>
+      <ul class="bc-list" id="heic-list"></ul>
+      <div class="bc-actions">
+        <button type="button" class="bc-button" id="heic-download-all" disabled>下載 ZIP</button>
+      </div>
+    </section>
+  </div>
+  <details class="biz-limits">
+    <summary>說明與限制</summary>
+    <ul>
+      <li>
+        解碼使用開源的 libheif（libheif-js，LGPL-3.0），以獨立的 WebAssembly
+        檔案載入，照片不會上傳。
+      </li>
+      <li>重新編碼後不會保留 EXIF 與 GPS 資訊；多張影像的 HEIC（例如連拍）只轉第一張。</li>
+      <li>想讓 iPhone 直接拍 JPG：到「設定」→「相機」→「格式」，選「最相容」。</li>
+    </ul>
+  </details>
+</main>

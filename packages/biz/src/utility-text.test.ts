@@ -196,15 +196,19 @@ describe('subtitles', () => {
       16,
     );
     expect(pieces.map((p) => p.text)).toEqual([
-      '大家好今天介紹三款咖啡',
+      '大家好 今天介紹三款咖啡',
       '第一款是衣索比亞淺焙',
       '帶有莓果香氣！',
     ]);
     expect(pieces.map((p) => p.endsSentence)).toEqual([true, false, true]);
   });
-  test('splits long clauses evenly', () => {
+  test('splits long clauses evenly without breaking numbers', () => {
     const pieces = splitScript('一二三四五六七八九十一二三四五六七八九十', 16);
     expect(pieces.map((p) => p.text.length)).toEqual([10, 10]);
+    expect(splitScript('現在下單到 12 月 25 日都免運', 10).map((p) => p.text)).toEqual([
+      '現在下單到 12',
+      '月 25 日都免運',
+    ]);
   });
   test('times cues by speaking rate and pauses after sentences', () => {
     // 300 chars/min → 0.2 s per char; 「大家好。」 = 3 chars = 0.6 s

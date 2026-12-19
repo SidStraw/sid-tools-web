@@ -4752,14 +4752,12 @@ dialog > p {
   margin-bottom: 24px;
   gap: 16px;
 }
-.input-pair,
-.field-grid {
+.input-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
 }
-.input-pair > div,
-.field-grid > div {
+.input-pair > div {
   min-width: 0;
 }
 .utility-panel label {
@@ -4784,9 +4782,7 @@ dialog > p {
   min-height: 210px;
   line-height: 1.6;
 }
-.utility-panel #ignore {
-  min-height: 88px;
-}
+
 .utility-panel textarea:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 2px;
@@ -4797,18 +4793,14 @@ dialog > p {
   font-size: 12px;
   margin-top: 8px;
 }
-.file-label {
-  margin-top: 12px;
-}
+
 .help {
   color: #607269;
   font-size: 13px;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-.options-grid {
-  margin-top: 24px;
-}
+
 .wide {
   grid-column: 1/-1;
 }
@@ -4844,10 +4836,7 @@ dialog > p {
   margin: 16px 0;
   overflow-wrap: anywhere;
 }
-.result-summary {
-  font-size: 22px;
-  margin-top: 0;
-}
+
 .table-scroll {
   overflow: auto;
   max-height: 600px;
@@ -4908,8 +4897,7 @@ dialog > p {
   .tool-intro {
     padding: 32px 8px;
   }
-  .input-pair,
-  .field-grid {
+  .input-pair {
     grid-template-columns: 1fr;
     gap: 20px;
   }
@@ -5003,34 +4991,6 @@ dialog > p {
   overflow-wrap: anywhere;
   border: 1px solid var(--line);
   padding: 1rem;
-}
-
-#mock-context,
-#mock-endpoint,
-#mock-fixture {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  max-width: 100%;
-}
-#mock-operation,
-#mock-choice {
-  display: block;
-  width: 100%;
-  margin: 0.5rem 0 1rem;
-}
-#mock-controls label {
-  display: block;
-  margin-top: 1rem;
-}
-#mock-fixture {
-  max-height: 28rem;
-  overflow: auto;
-}
-
-.mock-api-main pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  max-width: 100%;
 }
 
 .dockerfile-review-main {
@@ -5155,4 +5115,64 @@ dialog > p {
 .ecom-empty {
   color: var(--muted);
   font-size: 14px;
+}
+
+/*
+ * Layout additions for pages on the tool page template (json-diff, lighthouse,
+ * mock-api, images). Token values only; components.css loads after this file,
+ * so overrides of ui-* rules need one extra class.
+ */
+.ui-textarea.compact-textarea {
+  min-height: 96px;
+}
+/* Inline code at 0.93em would drop field help below the 12px floor. */
+:is(#ignore-help, #mock-endpoint-help) code {
+  font-size: inherit;
+}
+.result-heading {
+  margin: var(--space-6) 0 0;
+  font: var(--weight-semibold) var(--text-body) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink);
+}
+.ui-notice > .result-notice-list {
+  margin-top: var(--space-1);
+  padding-left: 1.25em;
+}
+#result > .ui-disclosure {
+  margin-top: var(--space-6);
+}
+#result > .ui-disclosure > .ui-table-scroll {
+  margin: 0 0 var(--space-4);
+}
+.code-block {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+  color: var(--color-ink);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-mono);
+  white-space: pre;
+}
+.code-block:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+#mock-endpoint,
+#mock-fixture {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#mock-endpoint:empty {
+  display: none;
+}
+#mock-fixture {
+  max-height: 28rem;
+  margin-top: var(--space-4);
+  overflow: auto;
+}
+#mock-controls .ui-readout {
+  margin-bottom: var(--space-4);
 }

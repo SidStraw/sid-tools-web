@@ -30,7 +30,7 @@ test('local SPA changes real HTTP scenarios and restores saved settings after re
     await expect(page.locator('#mock-fixture')).toBeHidden();
     await page.locator('#mock-delay').fill('75');
     await page.locator('#mock-apply').click();
-    await expect(page.locator('#mock-status')).toContainText('情境已保存');
+    await expect(page.locator('#mock-status')).toContainText('已儲存情境');
     const response = await fetch(runtime.origin + '/mock/pets/123');
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: 'try-again' });
@@ -76,4 +76,34 @@ test('static SSG explains setup without contacting a local service automatically
   await expect(page.getByRole('heading', { name: 'Mock API 情境服務' })).toBeVisible();
   await expect(page.locator('#mock-controls')).toBeHidden();
   expect(calls.some((u) => u.includes('/__sidtools/') || u.includes(':4010'))).toBe(false);
+});
+test('mock-api follows the tool page template and keeps setup limits in a disclosure', async ({
+  page,
+}) => {
+  for (const [width, height, maxTop] of [
+    [1440, 900, 260],
+    [390, 844, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('tools/mock-api/');
+    await expect(page.locator('#route-loading')).toBeHidden();
+    await expect(page.locator('.ui-page-header .ui-eyebrow')).toHaveText('API 與資料');
+    await expect(page.locator('.ui-page-header h1')).toHaveCSS(
+      'font-size',
+      width > 800 ? '28px' : '24px',
+    );
+    await expect(page.locator('#app-view .intro-tags, #app-view .tool-intro')).toHaveCount(0);
+    // The setup command is the first focusable control; the connect button stays in view.
+    const command = page.locator('pre.code-block').first();
+    await expect(command).toHaveAttribute('tabindex', '0');
+    expect((await command.boundingBox())!.y).toBeLessThanOrEqual(maxTop);
+    const connect = (await page.locator('#mock-connect').boundingBox())!;
+    expect(connect.y + connect.height).toBeLessThanOrEqual(height);
+  }
+  const limits = page.locator('.ui-disclosure').first();
+  await expect(limits.locator('summary')).toHaveText('支援範圍與限制');
+  await limits.locator('summary').click();
+  await expect(limits).toContainText('不會自動匿名化');
+  await expect(limits).toContainText('127.0.0.1');
+  await expect(limits).toContainText('不驗證請求或認證');
 });

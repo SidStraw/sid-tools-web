@@ -1,76 +1,105 @@
-<main class="utility-main">
-  <section class="tool-intro">
-    <p class="eyebrow">網站效能與 SEO</p>
+<main class="tool-page">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">網站效能與 SEO</p>
     <h1>Lighthouse 報告比較</h1>
-    <p class="intro-copy">分數變了，先確認測試條件一樣。匯入兩份報告，對照條件、分數與原始指標。</p>
-    <div class="intro-tags"><span>免登入</span><span>資料不上傳</span></div>
-  </section>
-  <section id="workspace" class="utility-panel" aria-label="Lighthouse 報告比較">
-    <div class="panel-heading">
-      <h2>Lighthouse 報告比較</h2>
-      <button id="demo" class="text-button">載入示範</button>
+    <p class="ui-page-lede">比較兩份 Lighthouse 報告的測試條件、分類分數和核心指標。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">兩份報告</h2>
+      <button id="demo" type="button" class="ui-button ui-button--ghost ui-button--sm">
+        載入範例
+      </button>
     </div>
-    <div class="input-pair">
-      <div>
-        <label for="before">比較前 JSON</label
-        ><textarea
+    <div class="ui-field-grid">
+      <div class="ui-field">
+        <label class="ui-field-label" for="before">比較前報告（JSON）</label>
+        <textarea
           id="before"
+          class="ui-textarea ui-textarea--code"
           spellcheck="false"
           autocomplete="off"
-          placeholder="貼上 JSON，或從下方載入檔案"
-        ></textarea
-        ><label class="file-label"
-          >載入比較前檔案<input
+          translate="no"
+          placeholder='{"lighthouseVersion": "12.6.1"}'
+          aria-describedby="report-help"
+        ></textarea>
+        <div class="ui-filepicker">
+          <input
             id="before-file"
+            class="ui-filepicker-input"
             type="file"
-            accept=".json,application/json" /></label
-        ><span id="before-name" class="help"></span>
+            accept=".json,application/json"
+          />
+          <label for="before-file" class="ui-button ui-button--secondary ui-button--sm"
+            >選擇檔案</label
+          >
+          <span class="ui-filepicker-hint">或拖曳報告到這裡</span>
+          <ul id="before-name" class="ui-filepicker-files" data-file-list></ul>
+        </div>
       </div>
-      <div>
-        <label for="after">比較後 JSON</label
-        ><textarea
+      <div class="ui-field">
+        <label class="ui-field-label" for="after">比較後報告（JSON）</label>
+        <textarea
           id="after"
+          class="ui-textarea ui-textarea--code"
           spellcheck="false"
           autocomplete="off"
-          placeholder="貼上 JSON，或從下方載入檔案"
-        ></textarea
-        ><label class="file-label"
-          >載入比較後檔案<input
+          translate="no"
+          placeholder='{"lighthouseVersion": "12.6.1"}'
+          aria-describedby="report-help"
+        ></textarea>
+        <div class="ui-filepicker">
+          <input
             id="after-file"
+            class="ui-filepicker-input"
             type="file"
-            accept=".json,application/json" /></label
-        ><span id="after-name" class="help"></span>
+            accept=".json,application/json"
+          />
+          <label for="after-file" class="ui-button ui-button--secondary ui-button--sm"
+            >選擇檔案</label
+          >
+          <span class="ui-filepicker-hint">或拖曳報告到這裡</span>
+          <ul id="after-name" class="ui-filepicker-files" data-file-list></ul>
+        </div>
       </div>
+      <p id="report-help" class="ui-field-help ui-field--wide">
+        Lighthouse 11–13 產生的原始 JSON 報告，不是 HTML 報告。
+      </p>
     </div>
-    <p class="help">
-      支援 Lighthouse 11–13 原始 JSON，每份最多 10 MB；缺少值顯示「無法取得」，不補成
-      0。匯出包含所有稽核原始值與條件。
-    </p>
-    <div class="tool-actions">
-      <button id="run" class="button primary">開始比較</button
-      ><button id="clear" class="button secondary">清除資料</button
-      ><span id="status" role="status" aria-live="polite">準備好後即可開始。</span>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            支援 Lighthouse 11–13 的原始 JSON 報告，每份最多 10 MB；不支援 HTML 報告和 LHCI 包裝檔。
+          </li>
+          <li>
+            分數會受網路、裝置和執行環境影響。單次差異不能證明修改的成效，請用相同條件重複測量。
+          </li>
+          <li>差值一律是「比較後 − 比較前」；數值變小或分數變大，不一定能直接歸因於某次修改。</li>
+          <li>報告缺少的數值顯示「無法取得」，不會補成 0。</li>
+          <li>下載的 JSON 包含所有稽核的原始數值和測試條件。</li>
+        </ul>
+      </div>
+    </details>
+    <div class="ui-actions">
+      <button id="run" type="button" class="ui-button ui-button--primary">比較報告</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">
+        貼上或選擇兩份報告，或載入範例。
+      </p>
     </div>
-    <p id="error" class="notice" role="alert" hidden></p>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="output" class="utility-panel output-panel" hidden aria-label="結果">
-    <div class="panel-heading">
-      <h2>結果</h2>
-      <div class="export-actions">
-        <button id="export" class="button secondary">下載結果 JSON</button>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">比較結果</h2>
+      <div class="ui-panel-actions">
+        <button id="export" type="button" class="ui-button ui-button--secondary ui-button--sm">
+          下載 JSON
+        </button>
       </div>
     </div>
     <div id="result"></div>
-  </section>
-  <section class="tool-guide">
-    <h2>使用前先知道</h2>
-    <p>
-      Lighthouse
-      分數會受網路、裝置及執行環境影響。單次差異不能證明修改成效，請以相同條件重複測量。數值差均為「後
-      − 前」；數值變小或分數變大不一定能直接歸因。
-    </p>
-    <p>
-      所有輸入只在這個頁面的記憶體中處理，不會自動上傳、儲存到裝置或產生分享連結。清除、重新整理或離開頁面後，請重新加入資料。
-    </p>
   </section>
 </main>

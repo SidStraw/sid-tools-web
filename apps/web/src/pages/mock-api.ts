@@ -21,9 +21,9 @@ export function mount(root: HTMLElement) {
     revision = 0;
   const local = location.hostname === '127.0.0.1' && location.protocol === 'http:';
   connect.disabled = !local;
-  if (!local)
-    get('status').textContent =
-      '請先啟動 CLI，再開啟它印出的 127.0.0.1 網址。此頁不會連線你的 localhost。';
+  get('status').textContent = local
+    ? '按「連線本機服務」讀取目前的情境設定。'
+    : '啟動服務後，開啟終端機印出的 127.0.0.1 網址。';
   const on = (el: HTMLElement, event: string, fn: () => void) =>
     el.addEventListener(event, fn, { signal: events.signal });
   function clear() {
@@ -41,7 +41,7 @@ export function mount(root: HTMLElement) {
     get('current').replaceChildren();
     get('endpoint').replaceChildren();
     get('error').hidden = true;
-    get('status').textContent = '頁面資料已清除；服務與已保存設定不變。';
+    get('status').textContent = '已清除頁面資料；服務和已儲存的設定不變。';
     connect.disabled = !local;
   }
   function option(value: string, text: string) {
@@ -64,9 +64,8 @@ export function mount(root: HTMLElement) {
     get('fixture').replaceChildren();
     const current = snapshot.choices.find((c) => c.id === setting.choice)!;
     get('current').textContent =
-      `目前保存：${current.status} · ${current.example ?? current.origin} · 延遲 ${setting.delayMs} ms。`;
-    get('endpoint').textContent =
-      `${current.method} ${snapshot.mockBase}${current.path}\n請把 {參數} 換成實際路徑值。`;
+      `目前儲存：${current.status} · ${current.example ?? current.origin} · 延遲 ${setting.delayMs} ms`;
+    get('endpoint').textContent = `${current.method} ${snapshot.mockBase}${current.path}`;
   }
   async function call(save: boolean) {
     if (!local || (save && !snapshot)) return;
@@ -83,7 +82,7 @@ export function mount(root: HTMLElement) {
       if (save) {
         const ms = Number(delay.value);
         if (!delay.value || !Number.isInteger(ms) || ms < 0 || ms > 5000)
-          throw new Error('延遲必須是 0–5000 的整數。');
+          throw new Error('延遲請填 0–5000 的整數。');
         next = {
           ...snapshot!.state,
           settings: snapshot!.state.settings.map((s) =>
@@ -105,8 +104,8 @@ export function mount(root: HTMLElement) {
       if (!res.ok)
         throw new Error(
           res.status === 409
-            ? '設定已被其他視窗更新，請重新連線後再套用。'
-            : '無法取得或保存設定；請確認本機服務仍在執行。',
+            ? '設定已在其他視窗更新。請重新連線，再儲存情境。'
+            : '無法讀取或儲存設定。請確認本機服務仍在執行，再試一次。',
         );
       const data = (await res.json()) as Snapshot;
       if (token !== revision) return;
@@ -118,8 +117,19 @@ export function mount(root: HTMLElement) {
         );
       }
       get('controls').hidden = false;
-      get('context').textContent =
-        `${snapshot.engine.name} ${snapshot.engine.version} · revision ${snapshot.state.revision} · seed ${snapshot.state.seed} · SHA256 ${snapshot.state.sourceHash}`;
+      get('context').replaceChildren(
+        ...[
+          `${snapshot.engine.name} ${snapshot.engine.version}`,
+          `revision ${snapshot.state.revision}`,
+          `seed ${snapshot.state.seed}`,
+          `合約 SHA-256 ${snapshot.state.sourceHash}`,
+        ].map((text) => {
+          const li = document.createElement('li');
+          li.textContent = text;
+          li.translate = false;
+          return li;
+        }),
+      );
       get('notices').replaceChildren(
         ...snapshot.notices.map((text) => {
           const li = document.createElement('li');
@@ -128,14 +138,16 @@ export function mount(root: HTMLElement) {
         }),
       );
       selection();
-      get('status').textContent = save ? '情境已保存，後續請求使用新設定。' : '已連線本機服務。';
+      get('status').textContent = save
+        ? '已儲存情境，新的請求會使用這個設定。'
+        : '已連線本機服務，選擇要切換的回應。';
     } catch (error) {
       if (token === revision) {
         get('error').hidden = false;
         get('error').textContent =
           error instanceof Error && error.name !== 'AbortError'
             ? error.message
-            : '連線逾時；請確認服務後重新連線。';
+            : '連線逾時。請確認本機服務仍在執行，再重新連線。';
       }
     } finally {
       clearTimeout(timeout);

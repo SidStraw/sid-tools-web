@@ -198,6 +198,66 @@ test('cron follows the tool page template: compact header, input and primary act
     /資料不上傳|只在這個頁面的記憶體|準備好後即可開始/,
   );
 });
+for (const [path, eyebrow, runLabel, unit] of [
+  ['json-diff', 'API 與資料', '比較 JSON', '筆差異'],
+  ['lighthouse', '網站效能與 SEO', '比較報告', 'Performance'],
+] as const)
+  test(`${path} follows the tool page template with limits in a disclosure and a readout result`, async ({
+    page,
+  }) => {
+    for (const [width, height, maxInputTop] of [
+      [1440, 900, 260],
+      [390, 844, 320],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`tools/${path}/`);
+      await expect(page.locator('#route-loading')).toBeHidden();
+      const header = page.locator('.ui-page-header');
+      await expect(header.locator('.ui-eyebrow')).toHaveText(eyebrow);
+      await expect(header.locator('h1')).toHaveCSS('font-size', width > 800 ? '28px' : '24px');
+      await expect(page.locator('#app-view .intro-tags, #app-view .tool-intro')).toHaveCount(0);
+      expect((await page.locator('#before').boundingBox())!.y).toBeLessThanOrEqual(maxInputTop);
+      // Long textareas may push the primary action below the fold on phones (DESIGN.md).
+      if (width > 800) {
+        const run = (await page.locator('#run').boundingBox())!;
+        expect(run.y + run.height).toBeLessThanOrEqual(height);
+      }
+      expect(
+        await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('main *')]
+            .filter((el) => el.checkVisibility() && el.childNodes.length)
+            .some((el) => parseFloat(getComputedStyle(el).fontSize) < 12),
+        ),
+      ).toBe(false);
+    }
+    const limits = page.locator('#workspace .ui-disclosure');
+    await expect(limits.locator('summary')).toHaveText('支援範圍與限制');
+    await expect(limits.locator('li').first()).toBeHidden();
+    await limits.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(limits.locator('li').first()).toBeVisible();
+    await expect(limits).toContainText(path === 'json-diff' ? '5,000 筆差異' : '每份最多 10 MB');
+    await page.locator('#demo').click();
+    await expect(page.locator('#status')).toHaveText(`已載入範例，按「${runLabel}」查看結果。`);
+    await page.locator('#run').click();
+    await expect(page.locator('#output-title')).toBeFocused();
+    const readout = page.locator('#result > .ui-readout');
+    await expect(readout).toContainText(unit);
+    await expect(readout.locator('.ui-readout-conditions')).toContainText(
+      path === 'json-diff' ? '忽略規則 1 條' : 'Lighthouse 12.6.1',
+    );
+    await expect(page.locator('#result .ui-table-scroll').first()).toHaveAttribute('tabindex', '0');
+    await expect(page.locator('#status')).toHaveText(
+      path === 'json-diff' ? '找到 2 筆差異。' : '1 項稽核有變化。',
+    );
+    await page.locator('#before').fill('{');
+    await page.locator('#run').click();
+    await expect(page.locator('#status')).toHaveAttribute('data-tone', 'error');
+    await expect(page.locator('#error')).toHaveClass(/ui-notice--danger/);
+    expect(await page.locator('main').innerText()).not.toMatch(
+      /資料不上傳|只在這個頁面的記憶體|準備好後即可開始|免登入/,
+    );
+  });
 test('new tool demos run on mobile without horizontal page overflow or network submission', async ({
   page,
 }) => {

@@ -1,56 +1,142 @@
-<main id="workspace" tabindex="-1" class="utility-main mock-api-main">
-  <section class="tool-intro">
-    <p class="eyebrow">API 與資料</p>
+<main id="workspace" tabindex="-1" class="tool-page">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">API 與資料</p>
     <h1>Mock API 情境服務</h1>
-    <p class="intro-copy">
-      前端要測錯誤狀態？用同一份 OpenAPI 切換成功、錯誤與延遲回應，服務在本機執行。
+    <p class="ui-page-lede">
+      依 OpenAPI 合約在本機啟動 Mock 服務，切換每個操作的成功、錯誤和延遲回應。
     </p>
-    <div class="intro-tags"><span>本機服務</span><span>設定重啟後保留</span></div>
-  </section>
-  <section class="utility-panel" aria-labelledby="mock-start-heading">
-    <h2 id="mock-start-heading">啟動本機服務</h2>
-    <p>
-      在此專案完成建置後，使用已確認可公開測試的 JSON
-      合約。請在終端機印出的本機網址開啟此頁，再連線管理情境。
-    </p>
-    <pre class="code-block">
+  </header>
+  <section class="ui-panel" aria-labelledby="mock-start-heading">
+    <div class="ui-panel-header">
+      <h2 id="mock-start-heading" class="ui-panel-title">本機服務</h2>
+    </div>
+    <div class="ui-field">
+      <span id="mock-command-label" class="ui-field-label">啟動指令</span>
+      <pre
+        class="code-block"
+        tabindex="0"
+        role="region"
+        aria-labelledby="mock-command-label"
+        aria-describedby="mock-command-help"
+        translate="no"
+      >
 mise exec -- pnpm build
 mise exec -- node apps/mock-runtime/dist/cli.mjs contract.json --state mock-state.json --seed demo-1 --confirm-test-data</pre>
-    <p>
-      僅監聽 127.0.0.1，預設埠 4010。按 Ctrl-C 停止；再次使用相同合約、state 路徑與 seed
-      啟動即可還原。重啟不會重新抽取隨機回應。
-    </p>
-    <p>
-      支援有限 OpenAPI 3.0.x JSON 回應；不驗證請求或認證、不呼叫正式
-      API。來源範例不會自動匿名化。正式工具站提供說明，請使用 CLI 印出的本機網址操作。
-    </p>
-    <div class="tool-actions">
-      <button id="mock-connect" class="button primary">連線本機服務</button
-      ><button id="mock-clear" class="button secondary">清除頁面資料</button>
+      <span id="mock-command-help" class="ui-field-help"
+        >在這個專案的根目錄執行，再開啟終端機印出的 127.0.0.1 網址。</span
+      >
     </div>
-    <p id="mock-status" role="status" aria-live="polite">尚未連線。</p>
-    <p id="mock-error" role="alert" hidden></p>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            只監聽 <code translate="no">127.0.0.1</code>，預設連接埠 4010；在終端機按
+            <code translate="no">Ctrl-C</code> 停止服務。
+          </li>
+          <li>
+            用相同的合約、<code translate="no">--state</code> 路徑和
+            <code translate="no">--seed</code>
+            重新啟動，會還原已儲存的設定；重新啟動不會重新抽取隨機回應。
+          </li>
+          <li>
+            只支援 OpenAPI 3.0.x JSON 合約的部分回應功能；不驗證請求或認證，也不呼叫正式 API。
+          </li>
+          <li>
+            合約裡的範例不會自動匿名化；請只用確認可以公開測試的合約，<code translate="no"
+              >--confirm-test-data</code
+            >
+            代表你已確認。
+          </li>
+          <li>tools.sid.tw 上的這一頁不會連線你的電腦；請在 CLI 印出的本機網址操作。</li>
+          <li>套用情境後，新的請求使用新設定；已開始的請求維持原本的情境。</li>
+          <li>清除頁面資料或切換工具不會停止服務，也不會刪除 state 檔。</li>
+        </ul>
+      </div>
+    </details>
+    <div class="ui-actions">
+      <button id="mock-connect" type="button" class="ui-button ui-button--primary">
+        連線本機服務
+      </button>
+      <button id="mock-clear" type="button" class="ui-button ui-button--secondary">
+        清除頁面資料
+      </button>
+      <p id="mock-status" class="ui-status" role="status" aria-live="polite">
+        啟動服務後，開啟終端機印出的 127.0.0.1 網址。
+      </p>
+    </div>
+    <p id="mock-error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="mock-controls" class="utility-panel" hidden aria-labelledby="mock-settings-heading">
-    <h2 id="mock-settings-heading">選擇回應情境</h2>
-    <p id="mock-context"></p>
-    <ul id="mock-notices"></ul>
-    <label for="mock-operation">Operation</label
-    ><select id="mock-operation"></select>
-    <label for="mock-choice">回應 status／範例</label
-    ><select id="mock-choice"></select>
-    <label for="mock-delay">延遲（0–5000 毫秒）</label
-    ><input id="mock-delay" type="number" min="0" max="5000" step="1" value="0" />
-    <p id="mock-current"></p>
-    <pre id="mock-endpoint"></pre>
-    <div class="tool-actions">
-      <button id="mock-apply" class="button primary">套用並保存情境</button
-      ><button id="mock-preview" class="button secondary">預覽測試回應</button>
+  <section id="mock-controls" class="ui-panel" hidden aria-labelledby="mock-settings-heading">
+    <div class="ui-panel-header">
+      <h2 id="mock-settings-heading" class="ui-panel-title">回應情境</h2>
     </div>
-    <p>
-      套用後，後續請求使用新設定；已開始的請求維持原情境。清除頁面或切換工具不會停止服務，也不會刪除
-      state 檔。
-    </p>
-    <pre id="mock-fixture" hidden></pre>
+    <div class="ui-readout">
+      <ul id="mock-context" class="ui-readout-conditions" aria-label="服務狀態"></ul>
+    </div>
+    <div class="ui-field-grid mock-fields">
+      <label class="ui-field ui-field--wide">
+        <span class="ui-field-label">API 操作</span>
+        <span class="ui-select"
+          ><select id="mock-operation" translate="no" aria-describedby="mock-current"></select
+        ></span>
+        <span id="mock-current" class="ui-field-help"></span>
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">回應（狀態碼與範例）</span>
+        <span class="ui-select"><select id="mock-choice" translate="no"></select></span>
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">延遲（毫秒）</span>
+        <input
+          id="mock-delay"
+          class="ui-input"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="5000"
+          step="1"
+          value="0"
+          aria-describedby="mock-delay-help"
+        />
+        <span id="mock-delay-help" class="ui-field-help">0–5000 的整數。</span>
+      </label>
+      <div class="ui-field ui-field--wide">
+        <span id="mock-endpoint-label" class="ui-field-label">請求網址</span>
+        <pre
+          id="mock-endpoint"
+          class="code-block"
+          tabindex="0"
+          role="region"
+          aria-labelledby="mock-endpoint-label"
+          aria-describedby="mock-endpoint-help"
+          translate="no"
+        ></pre>
+        <span id="mock-endpoint-help" class="ui-field-help"
+          >把 <code translate="no">{參數}</code> 換成實際的路徑值。</span
+        >
+      </div>
+    </div>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">服務回報的限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul id="mock-notices"></ul>
+      </div>
+    </details>
+    <div class="ui-actions">
+      <button id="mock-apply" type="button" class="ui-button ui-button--primary">儲存情境</button>
+      <button id="mock-preview" type="button" class="ui-button ui-button--secondary">
+        預覽回應
+      </button>
+    </div>
+    <pre
+      id="mock-fixture"
+      class="code-block"
+      tabindex="0"
+      role="region"
+      aria-label="回應預覽"
+      translate="no"
+      hidden
+    ></pre>
   </section>
 </main>

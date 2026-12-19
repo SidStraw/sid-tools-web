@@ -1,11 +1,11 @@
 ---
 id: STW-47.5
 title: D5 簡易工具套用新樣板：json-diff、lighthouse、mock-api
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T19:07:00Z'
-updated_date: '2026-12-19T19:48:00Z'
+updated_date: '2026-12-19T20:30:00Z'
 labels:
   - design
 dependencies:
@@ -27,6 +27,12 @@ ordinal: 34137
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 三頁符合 D4 的量化目標，沒有工具專屬顏色或字級
-- [ ] #2 e2e 更新；pnpm verify 通過；附截圖
+- [x] #1 三頁符合 D4 的量化目標，沒有工具專屬顏色或字級
+- [x] #2 e2e 更新；pnpm verify 通過；附截圖
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+json-diff、lighthouse、mock-api 套用樣板：第一個輸入 1440 寬 251／251／240、390 寬 290／313／303；使用 Panel、Field、Select、Disclosure、StatusBar、Notice、Readout、ResultTable；新 CSS 只用 token；新增三頁樣板測試與截圖。json-diff、lighthouse 手機主要按鈕在第一屏外，屬 DESIGN.md 的長 textarea 例外。驗證：合併後在 main 跑 pnpm verify 通過（445 個 e2e）。
+<!-- SECTION:FINAL_SUMMARY:END -->

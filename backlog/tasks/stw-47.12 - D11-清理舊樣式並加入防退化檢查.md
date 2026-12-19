@@ -1,9 +1,11 @@
 ---
 id: STW-47.12
 title: D11 清理舊樣式並加入防退化檢查
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T19:07:00Z'
+updated_date: '2026-12-19T20:26:00Z'
 labels:
   - design
 dependencies:

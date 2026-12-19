@@ -1,11 +1,11 @@
 ---
 id: STW-47.11
 title: D12 商業工具專區接上新 token 與元件
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T19:07:00Z'
-updated_date: '2026-12-19T20:20:00Z'
+updated_date: '2026-12-19T20:25:00Z'
 labels:
   - design
 dependencies:
@@ -59,5 +59,5 @@ biz.css 用 --biz-* 對應外殼 token，但 --muted 對比不足、--ink 沒有
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
-商業工具專區（render.ts 三個渲染器、ai-page、17 個自訂頁）改用工具頁樣板與 D2 共用元件；biz.css／custom.css 刪掉 --biz-* 別名與所有 hex，只補共用元件缺的部分（並排版面、單位後綴、勾選框、帶標籤讀數、目錄卡片、預覽與列印）。共用文案依 docs/tool-page-copy.md 調整（收合區標題統一、目錄導言去掉隱私聲明）。驗證：pnpm verify 通過（vitest 2057、e2e 437）；新增 e2e 檢查樣板、1440／390 字級 ≥12px 與對比 ≥4.5:1、biz CSS 只用 token。截圖在 research/design-audit-2026-12-20/after/biz-*-{1440,390}-{before,after}.png，實測最小字級 12px、最低對比 5.04（改版前 11px／3.90）。後續：DESIGN.md 可補 biz 專屬說明（1280px 並排、帶標籤的 Readout、AI 設定收合面板）。
+商業工具專區改用新 token 與共用元件：--biz-* 別名移除，biz.css 與自訂頁樣式只用 token（新測試擋 hex／rgb）；表單、AI、目錄與 17 個自訂頁套用樣板與 D2 元件；最小字級 11→12px、最低對比 3.90→5.04；刪 biz.css 63、custom.css 25 個選擇器；收合區統一為「支援範圍與限制」；16 張截圖。驗證：合併後在 main 跑 pnpm verify 通過（441 個 e2e）。
 <!-- SECTION:FINAL_SUMMARY:END -->

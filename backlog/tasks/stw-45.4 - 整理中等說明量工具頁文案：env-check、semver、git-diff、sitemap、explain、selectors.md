@@ -1,11 +1,11 @@
 ---
 id: STW-45.4
 title: 整理中等說明量工具頁文案：env-check、semver、git-diff、sitemap、explain、selectors
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T18:26:00Z'
-updated_date: '2026-12-19T19:48:00Z'
+updated_date: '2026-12-19T20:25:00Z'
 labels:
   - copy
   - ux-writing
@@ -32,10 +32,16 @@ ordinal: 14137
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 六頁的導言都改成一句陳述句，說明工具的用途
-- [ ] #2 列出的標語式標題都改成名詞或「動詞＋受詞」；原本標語背後的限制改寫成白話，放進「支援範圍與限制」收合區
-- [ ] #3 收合區外的說明，每個區塊最多兩句；上限在主畫面用使用者看得懂的單位，精確定義放在收合區
-- [ ] #4 秘密、螢幕分享、下載前檢查等安全提醒保留，而且每頁只講一次
-- [ ] #5 六頁 TS 的動態字串都檢查過，符合規格
-- [ ] #6 子卡記下每頁改前、改後的說明字數；e2e 同步更新，pnpm verify 通過
+- [x] #1 六頁的導言都改成一句陳述句，說明工具的用途
+- [x] #2 列出的標語式標題都改成名詞或「動詞＋受詞」；原本標語背後的限制改寫成白話，放進「支援範圍與限制」收合區
+- [x] #3 收合區外的說明，每個區塊最多兩句；上限在主畫面用使用者看得懂的單位，精確定義放在收合區
+- [x] #4 秘密、螢幕分享、下載前檢查等安全提醒保留，而且每頁只講一次
+- [x] #5 六頁 TS 的動態字串都檢查過，符合規格
+- [x] #6 子卡記下每頁改前、改後的說明字數；e2e 同步更新，pnpm verify 通過
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+中等說明量 6 頁文案整理：導言陳述句、標題改名詞，標語背後的限制改寫成白話收進收合區，秘密與分享提醒每頁一處，動態字串逐頁重寫。可見說明字數：env-check 1012→14、semver 413→67、git-diff 475→30、sitemap 524→29、explain 661→76、selectors 756→73。route 說明依建議改寫並移除隱私句。驗證：合併後在 main 跑 pnpm verify 通過（441 個 e2e）。
+<!-- SECTION:FINAL_SUMMARY:END -->

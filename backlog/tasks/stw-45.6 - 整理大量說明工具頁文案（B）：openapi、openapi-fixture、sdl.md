@@ -1,11 +1,11 @@
 ---
 id: STW-45.6
 title: 整理大量說明工具頁文案（B）：openapi、openapi-fixture、sdl
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T18:26:00Z'
-updated_date: '2026-12-19T19:48:00Z'
+updated_date: '2026-12-19T20:25:00Z'
 labels:
   - copy
   - ux-writing
@@ -31,11 +31,17 @@ breaking／dangerous 的分類規則、unknown 的意思、匯出內容可能敏
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 三頁的導言都改成一句陳述句，說明工具的用途
-- [ ] #2 三頁的步驟標題與結尾標題都改成名詞或「動詞＋受詞」
-- [ ] #3 收合區外的說明文字總量至少減少一半，每個區塊最多兩句；狀態列不出現 worker 等實作名詞
-- [ ] #4 程式內部名稱（函式名、helper、parser 細節）不出現在畫面上；分類規則、unknown 的意思、匯出內容可能敏感等事實用白話保留
-- [ ] #5 openapi-fixture 的人稱改成「你」
-- [ ] #6 三頁 TS 的動態字串都檢查過，符合規格
-- [ ] #7 子卡記下每頁改前、改後的說明字數；e2e 同步更新，pnpm verify 通過
+- [x] #1 三頁的導言都改成一句陳述句，說明工具的用途
+- [x] #2 三頁的步驟標題與結尾標題都改成名詞或「動詞＋受詞」
+- [x] #3 收合區外的說明文字總量至少減少一半，每個區塊最多兩句；狀態列不出現 worker 等實作名詞
+- [x] #4 程式內部名稱（函式名、helper、parser 細節）不出現在畫面上；分類規則、unknown 的意思、匯出內容可能敏感等事實用白話保留
+- [x] #5 openapi-fixture 的人稱改成「你」
+- [x] #6 三頁 TS 的動態字串都檢查過，符合規格
+- [x] #7 子卡記下每頁改前、改後的說明字數；e2e 同步更新，pnpm verify 通過
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+openapi、openapi-fixture、sdl 文案整理：收合區外說明 974→127、1369→230、1014→129；「您」改「你」；內部術語移除；限制與敏感資料警告移到收合區，分類規則移到結果區收合區。sdl route 說明改用「不相容、有風險」（7685948）。驗證：合併後在 main 跑 pnpm verify 通過（441 個 e2e）。
+<!-- SECTION:FINAL_SUMMARY:END -->

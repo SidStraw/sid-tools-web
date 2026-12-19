@@ -1,11 +1,11 @@
 ---
 id: STW-45.5
 title: 整理大量說明工具頁文案（A）：compose、sql-ddl、palette
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T18:26:00Z'
-updated_date: '2026-12-19T19:48:00Z'
+updated_date: '2026-12-19T20:25:00Z'
 labels:
   - copy
   - ux-writing
@@ -33,11 +33,17 @@ ordinal: 15137
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 三頁的步驟標題與結尾標題都改成名詞或「動詞＋受詞」
-- [ ] #2 收合區外的說明文字總量至少減少一半，每個區塊最多兩句
-- [ ] #3 compose 的 CLI 驗證過程移出產品頁，必要時在收合區留一行連結或來源說明
-- [ ] #4 worker、UTF-16 位移、parser、renderer 等實作細節不出現在收合區外；使用者需要知道的影響（上限、逾時、結果不完整）用白話保留
-- [ ] #5 支援範圍、不支援語法、匯出內容可能敏感等事實都還在頁面上
-- [ ] #6 三頁 TS 的動態字串都檢查過，符合規格
-- [ ] #7 子卡記下每頁改前、改後的說明字數；e2e 同步更新，pnpm verify 通過
+- [x] #1 三頁的步驟標題與結尾標題都改成名詞或「動詞＋受詞」
+- [x] #2 收合區外的說明文字總量至少減少一半，每個區塊最多兩句
+- [x] #3 compose 的 CLI 驗證過程移出產品頁，必要時在收合區留一行連結或來源說明
+- [x] #4 worker、UTF-16 位移、parser、renderer 等實作細節不出現在收合區外；使用者需要知道的影響（上限、逾時、結果不完整）用白話保留
+- [x] #5 支援範圍、不支援語法、匯出內容可能敏感等事實都還在頁面上
+- [x] #6 三頁 TS 的動態字串都檢查過，符合規格
+- [x] #7 子卡記下每頁改前、改後的說明字數；e2e 同步更新，pnpm verify 通過
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+compose、sql-ddl、palette 文案整理：實作細節移到 docs/internals/；收合區外說明 compose 2043→70、sql-ddl 1681→61、palette 1924→86（總量都減半以上）；限制、逾時與敏感資訊警告保留在收合區。驗證：合併後在 main 跑 pnpm verify 通過（441 個 e2e）。
+<!-- SECTION:FINAL_SUMMARY:END -->

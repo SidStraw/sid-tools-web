@@ -67,7 +67,7 @@ export function mount(root: HTMLElement) {
             .filter((i) => i.section === section)
             .map((i) => {
               const state = states[i.id] ?? 'todo';
-              return `<div class="bc-item" data-state="${state}"><label class="bc-check"><input type="checkbox" data-id="${i.id}"${state === 'done' ? ' checked' : ''}${state === 'na' ? ' disabled' : ''}> <span>${escapeHtml(i.text)} ${i.required ? '<span class="bc-tag" data-tone="warn">必做</span>' : '<span class="bc-tag">選做</span>'}</span></label><label class="bc-check"><input type="checkbox" data-na="${i.id}"${state === 'na' ? ' checked' : ''}> 不適用</label><input type="text" data-note="${i.id}" value="${escapeHtml(notes[i.id] ?? '')}" placeholder="備註" aria-label="${escapeHtml(i.text)}的備註"></div>`;
+              return `<div class="bc-item" data-state="${state}"><label class="biz-check"><input type="checkbox" data-id="${i.id}"${state === 'done' ? ' checked' : ''}${state === 'na' ? ' disabled' : ''}> <span>${escapeHtml(i.text)} ${i.required ? '<span class="bc-tag" data-tone="warn">必做</span>' : '<span class="bc-tag">選做</span>'}</span></label><label class="biz-check"><input type="checkbox" data-na="${i.id}"${state === 'na' ? ' checked' : ''}> 不適用</label><input class="ui-input" type="text" data-note="${i.id}" value="${escapeHtml(notes[i.id] ?? '')}" placeholder="備註" aria-label="${escapeHtml(i.text)}的備註"></div>`;
             })
             .join('')}</fieldset>`,
       )
@@ -89,6 +89,7 @@ export function mount(root: HTMLElement) {
         return li;
       }),
     );
+    el(root, '#check-blocking-notice').hidden = r.blocking.length === 0;
   };
 
   const textSummary = () => {

@@ -25,7 +25,7 @@ export function mount(root: HTMLElement) {
     list.innerHTML = replacements
       .map(
         (r, i) =>
-          `<li><span><label class="bc-check"><input type="checkbox" data-from="${escapeHtml(r.from)}"${skip.has(r.from) ? '' : ' checked'} id="s2tw-r${i}"> ${escapeHtml(r.from)} → ${escapeHtml(r.to)}</label></span>${r.review ? '<span class="bc-tag" data-tone="warn">請確認</span>' : ''}<span class="bc-tag">${r.count} 次</span></li>`,
+          `<li><span><label class="biz-check"><input type="checkbox" data-from="${escapeHtml(r.from)}"${skip.has(r.from) ? '' : ' checked'} id="s2tw-r${i}"> ${escapeHtml(r.from)} → ${escapeHtml(r.to)}</label></span>${r.review ? '<span class="bc-tag" data-tone="warn">請確認</span>' : ''}<span class="bc-tag">${r.count} 次</span></li>`,
       )
       .join('');
   };

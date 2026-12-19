@@ -77,7 +77,7 @@ test('complaint mode and pasted complaints change what is sent', async ({ page }
   await expect(page.locator('.ai-text')).toHaveText('完成');
   expect(captured.body?.messages[0]?.content).toContain('3 到 7 個主題群組');
   expect(captured.body?.messages[1]?.content).toContain('顧客乙：包裝破損');
-  await page.locator('.ai-preview summary').click();
+  await page.locator('#ai-preview summary').click();
   await expect(page.locator('#ai-prompt')).toContainText('顧客甲：出貨太慢');
 });
 

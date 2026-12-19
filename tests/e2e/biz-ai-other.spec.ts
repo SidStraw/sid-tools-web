@@ -87,7 +87,7 @@ test('lowseason-occupancy: the price floor follows the cost and commission field
 }) => {
   await page.goto('./biz/lowseason-occupancy/');
   await configureOpenAi(page);
-  await page.locator('.ai-preview summary').click();
+  await page.locator('#ai-preview summary').click();
   await expect(page.locator('#ai-prompt')).toContainText(
     '價格底線（變動成本 ÷ (1 − 佣金率)）：NT$765',
   );
@@ -138,7 +138,7 @@ test('ota-review-reply: an empty review asks for it and nothing is sent', async 
 test('project-kickoff: milestone problems reach the prompt before it is sent', async ({ page }) => {
   await page.goto('./biz/project-kickoff/');
   await configureOpenAi(page);
-  await page.locator('.ai-preview summary').click();
+  await page.locator('#ai-preview summary').click();
   await expect(page.locator('#ai-prompt')).toContainText('2027-03-19 上線：超出結案日 7 天');
   await page.getByLabel('結案日').fill('2027-01-01');
   await page.getByRole('button', { name: '產生內容' }).click();

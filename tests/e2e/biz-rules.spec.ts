@@ -137,9 +137,9 @@ test('rules tools report fixable input errors', async ({ page }) => {
 
 test('regulation tools show their sources and limits', async ({ page }) => {
   await page.goto('./biz/ad-wording-check/');
-  await page.getByText('計算方式與限制').click();
-  await expect(page.locator('.biz-limits')).toContainText('不是法律意見');
-  await expect(page.locator('.biz-limits a', { hasText: '藥事法第 69 條' })).toHaveAttribute(
+  await page.getByText('支援範圍與限制').click();
+  await expect(page.locator('#biz-limits')).toContainText('不是法律意見');
+  await expect(page.locator('#biz-limits a', { hasText: '藥事法第 69 條' })).toHaveAttribute(
     'href',
     'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=L0030001&flno=69',
   );

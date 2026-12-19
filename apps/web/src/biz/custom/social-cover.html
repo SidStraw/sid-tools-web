@@ -1,18 +1,21 @@
-<main class="biz-main" data-biz-tool="social-cover">
-  <nav class="biz-crumbs" aria-label="路徑">
-    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
-    ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
-  </nav>
-  <header class="biz-head">
+<main class="tool-page" data-biz-tool="social-cover">
+  <header class="ui-page-header">
+    <nav class="ui-eyebrow biz-crumbs" aria-label="路徑">
+      <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+      ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
+    </nav>
     <h1>社群封面圖製作</h1>
-    <p>選平台尺寸、輸入標題和品牌名，製作分享圖或封面並標出安全範圍。</p>
+    <p class="ui-page-lede">選平台尺寸、輸入標題和品牌名，製作分享圖或封面並標出安全範圍。</p>
   </header>
   <div class="biz-layout">
-    <section id="workspace" class="biz-panel" aria-label="輸入">
-      <form class="biz-form" id="cover-form" novalidate>
-        <div class="biz-field biz-field-wide">
-          <label for="cover-preset">尺寸</label>
-          <div class="biz-control">
+    <section id="workspace" class="ui-panel" aria-labelledby="biz-input-title">
+      <div class="ui-panel-header">
+        <h2 id="biz-input-title" class="ui-panel-title">輸入資料</h2>
+      </div>
+      <form class="ui-field-grid" id="cover-form" novalidate>
+        <div class="ui-field ui-field--wide">
+          <label class="ui-field-label" for="cover-preset">尺寸</label>
+          <span class="ui-select">
             <select id="cover-preset">
               <option value="og" selected>網站分享圖 Open Graph（1200 × 630）</option>
               <option value="facebook">Facebook 粉專封面（820 × 312）</option>
@@ -22,75 +25,106 @@
               <option value="story">Instagram 限時動態（1080 × 1920）</option>
               <option value="square">正方形貼文（1080 × 1080）</option>
             </select>
+          </span>
+        </div>
+        <div class="ui-field ui-field--wide">
+          <label class="ui-field-label" for="cover-title">主標題</label>
+          <textarea class="ui-textarea" id="cover-title" rows="2">
+聖誕濾掛咖啡禮盒，12 月 25 日前免運</textarea>
+          <span class="ui-field-help">換行會照你輸入的位置斷行；太長時字會自動縮小。</span>
+        </div>
+        <div class="ui-field ui-field--wide">
+          <label class="ui-field-label" for="cover-subtitle">副標題</label>
+          <input
+            class="ui-input"
+            type="text"
+            id="cover-subtitle"
+            value="3 種產地各 4 包｜附手寫卡片"
+          />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="cover-brand">品牌名</label>
+          <input class="ui-input" type="text" id="cover-brand" value="範例咖啡" />
+        </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="cover-theme">配色</label>
+          <span class="ui-select">
+            <select id="cover-theme"></select>
+          </span>
+        </div>
+        <div class="ui-field ui-field--wide">
+          <span class="ui-field-label" id="cover-image-label">背景照片</span>
+          <div class="ui-filepicker">
+            <input
+              type="file"
+              id="cover-image"
+              class="ui-filepicker-input"
+              accept="image/png,image/jpeg,image/webp"
+              aria-labelledby="cover-image-label"
+              aria-describedby="cover-image-help"
+            />
+            <label for="cover-image" class="ui-button ui-button--secondary">選擇照片</label>
+            <span id="cover-image-help" class="ui-filepicker-hint"
+              >選填；有照片時會加深色遮罩讓文字清楚。</span
+            >
+            <button
+              type="button"
+              id="cover-image-clear"
+              class="ui-button ui-button--ghost ui-button--sm"
+              hidden
+            >
+              移除背景照片
+            </button>
           </div>
         </div>
-        <div class="biz-field biz-field-wide">
-          <label for="cover-title">主標題</label>
-          <div class="biz-control">
-            <textarea id="cover-title" rows="2">聖誕濾掛咖啡禮盒，12 月 25 日前免運</textarea>
-          </div>
-          <small>換行會照你輸入的位置斷行；太長時字會自動縮小。</small>
-        </div>
-        <div class="biz-field biz-field-wide">
-          <label for="cover-subtitle">副標題</label>
-          <div class="biz-control">
-            <input type="text" id="cover-subtitle" value="3 種產地各 4 包｜附手寫卡片" />
-          </div>
-        </div>
-        <div class="biz-field">
-          <label for="cover-brand">品牌名</label>
-          <div class="biz-control"><input type="text" id="cover-brand" value="範例咖啡" /></div>
-        </div>
-        <div class="biz-field">
-          <label for="cover-theme">配色</label>
-          <div class="biz-control"><select id="cover-theme"></select></div>
-        </div>
-        <div class="biz-field biz-field-wide">
-          <label for="cover-image">背景照片</label>
-          <input type="file" id="cover-image" accept="image/png,image/jpeg,image/webp" />
-          <small>選填；有照片時會加深色遮罩讓文字清楚。</small>
-          <button type="button" id="cover-image-clear" class="text-button" hidden>
-            移除背景照片
-          </button>
-        </div>
-        <div class="biz-field biz-toggle biz-field-wide">
-          <label
+        <div class="ui-field ui-field--wide">
+          <label class="biz-check"
             ><input type="checkbox" id="cover-guide" checked />
             顯示安全範圍（下載的圖不含虛線）</label
           >
         </div>
       </form>
+      <details class="ui-disclosure" id="biz-limits">
+        <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+        <div class="ui-disclosure-body">
+          <ul>
+            <li>尺寸依各平台說明整理，平台改版時可能調整；上傳後請在手機和電腦各看一次。</li>
+            <li>安全範圍外的內容在部分裝置會被裁掉或被大頭貼遮住，重要文字放在虛線內。</li>
+            <li>文字使用你裝置上的中文字型，不同電腦產生的圖字型可能不同。</li>
+          </ul>
+        </div>
+      </details>
     </section>
-    <section class="biz-panel biz-output" aria-labelledby="cover-result-title">
-      <div class="biz-output-head">
-        <h2 id="cover-result-title">預覽</h2>
-        <span id="cover-status" class="biz-status" role="status" aria-live="polite"></span>
+    <section class="ui-panel biz-output" aria-labelledby="cover-result-title">
+      <div class="ui-panel-header">
+        <h2 id="cover-result-title" class="ui-panel-title">預覽</h2>
+        <div class="ui-panel-actions">
+          <p id="cover-status" class="ui-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
-      <dl class="biz-metrics">
-        <div class="biz-metric biz-metric-main">
-          <dt>輸出尺寸</dt>
-          <dd id="cover-size">1200 × 630</dd>
-        </div>
-        <div class="biz-metric">
-          <dt>安全範圍</dt>
-          <dd id="cover-safe" class="bc-metric-text">正方形裁切時保留中間 630 × 630</dd>
-        </div>
-      </dl>
+      <div class="ui-readout biz-readout">
+        <dl class="ui-readout-stats">
+          <div class="ui-readout-stat biz-metric biz-metric-main">
+            <dt>輸出尺寸</dt>
+            <dd class="ui-readout-value" id="cover-size">1200 × 630</dd>
+          </div>
+          <div class="ui-readout-stat biz-metric">
+            <dt>安全範圍</dt>
+            <dd id="cover-safe" class="ui-readout-value bc-metric-text">
+              正方形裁切時保留中間 630 × 630
+            </dd>
+          </div>
+        </dl>
+      </div>
       <div class="bc-preview">
         <canvas id="cover-canvas" role="img" aria-label="封面預覽"></canvas>
       </div>
-      <div class="bc-actions">
-        <button type="button" class="bc-button" id="cover-png">下載 PNG</button>
-        <button type="button" class="bc-button bc-secondary" id="cover-jpg">下載 JPG</button>
+      <div class="ui-actions">
+        <button type="button" class="ui-button ui-button--primary" id="cover-png">下載 PNG</button>
+        <button type="button" class="ui-button ui-button--secondary" id="cover-jpg">
+          下載 JPG
+        </button>
       </div>
     </section>
   </div>
-  <details class="biz-limits">
-    <summary>說明與限制</summary>
-    <ul>
-      <li>尺寸依各平台說明整理，平台改版時可能調整；上傳後請在手機和電腦各看一次。</li>
-      <li>安全範圍外的內容在部分裝置會被裁掉或被大頭貼遮住，重要文字放在虛線內。</li>
-      <li>文字使用你裝置上的中文字型，不同電腦產生的圖字型可能不同。</li>
-    </ul>
-  </details>
 </main>

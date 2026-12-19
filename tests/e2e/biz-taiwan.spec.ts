@@ -6,7 +6,8 @@ const metric = (page: Page, label: string) =>
     .locator('.biz-metric')
     .filter({ has: page.locator('dt', { hasText: label }) })
     .locator('dd');
-const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
+const field = (page: Page, label: string) =>
+  page.locator('#biz-form').getByLabel(label, { exact: true });
 
 /** Opens a tool and waits until the route module has mounted, so typing is not lost. */
 async function open(page: Page, id: string) {
@@ -23,9 +24,9 @@ test('payroll switches rate tables by month and lists official sources', async (
   await field(page, '月薪資總額').fill('30000');
   await expect(main(page)).toContainText('NT$28,772');
   await expect(page.locator('.biz-notes')).not.toContainText('還沒公告');
-  await page.getByText('計算方式與限制').click();
+  await page.getByText('支援範圍與限制').click();
   await expect(
-    page.locator('.biz-limits a[href="https://www.bli.gov.tw/Files/26671"]'),
+    page.locator('#biz-limits a[href="https://www.bli.gov.tw/Files/26671"]'),
   ).toBeVisible();
 });
 

@@ -15,7 +15,6 @@ interface Cleaned {
 export function mount(root: HTMLElement) {
   const d = new Disposer();
   const input = el<HTMLInputElement>(root, '#meta-files');
-  const drop = el(root, '#meta-drop');
   const results = el(root, '#meta-results');
   const status = el(root, '#meta-status');
   const error = el(root, '#meta-error');
@@ -57,7 +56,7 @@ export function mount(root: HTMLElement) {
                       `<li><span>${escapeHtml(f.label)}：${escapeHtml(f.detail)}</span>${f.provenance ? '<span class="bc-tag" data-tone="warn">來源標記</span>' : ''}<span class="bc-tag">已移除</span></li>`,
                   )
                   .join('')}</ul>`
-              : '<p class="biz-empty">沒有找到中繼資料。</p>'
+              : '<p class="bc-muted">沒有找到中繼資料。</p>'
           }`,
       )
       .join('');
@@ -69,17 +68,6 @@ export function mount(root: HTMLElement) {
 
   d.on(input, 'change', () => {
     if (input.files?.length) void run([...input.files]);
-  });
-  d.on(drop, 'dragover', (e) => {
-    e.preventDefault();
-    drop.classList.add('bc-dragging');
-  });
-  d.on(drop, 'dragleave', () => drop.classList.remove('bc-dragging'));
-  d.on(drop, 'drop', (e) => {
-    e.preventDefault();
-    drop.classList.remove('bc-dragging');
-    const files = [...(e.dataTransfer?.files ?? [])];
-    if (files.length) void run(files);
   });
   d.on(button, 'click', async () => {
     const outName = (name: string) => name.replace(/(\.\w+)?$/, (ext) => `-clean${ext || ''}`);

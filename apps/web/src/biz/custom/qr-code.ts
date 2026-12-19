@@ -52,7 +52,7 @@ export function mount(root: HTMLElement) {
     drawQr(canvas, current.qr, style(), 480, logo?.image);
     canvas.setAttribute('aria-label', `QR Code：${value.slice(0, 80)}`);
     el(root, '#qr-version').innerHTML =
-      `第 ${current.qr.version} 版<small>${current.qr.size} × ${current.qr.size} 格</small>`;
+      `第 ${current.qr.version} 版<small class="ui-readout-unit">${current.qr.size} × ${current.qr.size} 格</small>`;
     el(root, '#qr-level').textContent = logo ? 'H（因為有 Logo）' : ecc;
     el(root, '#qr-length').textContent = `${Array.from(value).length} 字元`;
   };

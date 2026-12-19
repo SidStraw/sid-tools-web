@@ -88,6 +88,9 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
   const run = $<HTMLButtonElement>('#ai-run');
   const stop = $<HTMLButtonElement>('#ai-stop');
   const output = $('#ai-output');
+  const outputPanel = $('#output');
+  const outputTitle = $('#biz-result-title');
+  const copyStatus = $('#ai-copy-status');
   const error = $('#biz-error');
   const status = $('#biz-status');
   const copy = $<HTMLButtonElement>('#biz-copy');
@@ -166,18 +169,28 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
     error.hidden = !message;
   }
 
+  function say(node: HTMLElement, text: string, tone?: 'success' | 'error') {
+    node.textContent = text;
+    if (tone) node.dataset.tone = tone;
+    else delete node.dataset.tone;
+  }
+
   async function start() {
     setError('');
     let prompt;
     try {
       prompt = spec.prompt(values());
     } catch (e) {
-      if (e instanceof InputError) return setError(e.message);
+      if (e instanceof InputError) {
+        say(status, '請修正輸入後重試。', 'error');
+        return setError(e.message);
+      }
       throw e;
     }
     const conn = connection();
     if (!conn.apiKey || !conn.model) {
       panel.open = true;
+      say(status, '請先完成 AI 設定。', 'error');
       setError('請先在 AI 設定填寫金鑰並選擇模型。');
       (conn.apiKey ? model : key).focus();
       return;
@@ -186,13 +199,16 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
     run.hidden = true;
     stop.hidden = false;
     copy.disabled = true;
+    say(copyStatus, '');
+    outputPanel.hidden = false;
+    stop.focus();
     result = '';
     output.replaceChildren();
     const text = document.createElement('div');
     text.className = 'ai-text';
     output.append(text);
     output.setAttribute('aria-busy', 'true');
-    status.textContent = '產生中…';
+    say(status, '產生中…');
     try {
       result = await generate(
         conn,
@@ -202,11 +218,15 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
         },
         controller.signal,
       );
-      status.textContent = result ? '已完成' : '';
-      if (!result) setError('模型沒有回傳內容。請換個模型或調整輸入。');
+      if (result) say(status, '已完成', 'success');
+      else {
+        say(status, '無法產生內容。', 'error');
+        setError('模型沒有回傳內容。請換個模型或調整輸入。');
+      }
     } catch (e) {
-      status.textContent = '';
       result = text.textContent ?? '';
+      const aborted = e instanceof AiError && e.kind === 'aborted';
+      say(status, aborted ? '已停止。' : '無法產生內容。', aborted ? undefined : 'error');
       setError(describeAiError(e));
     } finally {
       controller = undefined;
@@ -214,6 +234,9 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
       stop.hidden = true;
       copy.disabled = !result;
       output.setAttribute('aria-busy', 'false');
+      outputPanel.hidden = !result;
+      // Focus follows the outcome: the result when there is one, otherwise the run button.
+      (result ? outputTitle : run).focus();
     }
   }
 
@@ -221,11 +244,11 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
     readSettings();
     const conn = connection();
     if (!conn.apiKey) {
-      settingsStatus.textContent = '請先填寫金鑰。';
+      say(settingsStatus, '請先填寫金鑰。', 'error');
       key.focus();
       return;
     }
-    settingsStatus.textContent = '載入中…';
+    say(settingsStatus, '載入中…');
     loadButton.disabled = true;
     try {
       const list = await listModels(conn);
@@ -237,10 +260,10 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
           return option;
         }),
       );
-      settingsStatus.textContent = `找到 ${list.length} 個模型，請在「模型」欄選擇。`;
+      say(settingsStatus, `找到 ${list.length} 個模型，請在「模型」欄選擇。`, 'success');
       model.focus();
     } catch (e) {
-      settingsStatus.textContent = describeAiError(e);
+      say(settingsStatus, describeAiError(e), 'error');
     } finally {
       loadButton.disabled = false;
     }
@@ -257,15 +280,15 @@ export function mountAiTool(root: HTMLElement, title: string, spec: AiToolSpec) 
     }
     models.replaceChildren();
     showSettings();
-    settingsStatus.textContent = '已清除金鑰與設定。';
+    say(settingsStatus, '已清除金鑰與設定。', 'success');
   }
 
   async function copyResult() {
     try {
       await navigator.clipboard.writeText(`${title}\n\n${result}`);
-      status.textContent = '已複製';
+      say(copyStatus, '已複製', 'success');
     } catch {
-      status.textContent = '無法複製，請手動選取結果。';
+      say(copyStatus, '無法複製，請手動選取結果。', 'error');
     }
   }
 

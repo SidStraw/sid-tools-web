@@ -15,7 +15,6 @@ interface Converted {
 export function mount(root: HTMLElement) {
   const d = new Disposer();
   const input = el<HTMLInputElement>(root, '#heic-files');
-  const drop = el(root, '#heic-drop');
   const type = el<HTMLSelectElement>(root, '#heic-type');
   const quality = el<HTMLInputElement>(root, '#heic-quality');
   const list = el(root, '#heic-list');
@@ -96,7 +95,7 @@ export function mount(root: HTMLElement) {
         converted.push({ name, blob: response.blob });
         const url = URL.createObjectURL(response.blob);
         urls.push(url);
-        item.innerHTML = `<span>${escapeHtml(name)}</span><span class="bc-tag">${response.width} × ${response.height}</span><span class="bc-tag">${formatBytes(response.blob.size)}</span><a class="text-button" href="${url}" download="${escapeHtml(name)}">下載</a>`;
+        item.innerHTML = `<span>${escapeHtml(name)}</span><span class="bc-tag">${response.width} × ${response.height}</span><span class="bc-tag">${formatBytes(response.blob.size)}</span><a class="ui-button ui-button--ghost ui-button--sm" href="${url}" download="${escapeHtml(name)}">下載</a>`;
       }
       updateCounts();
     }
@@ -105,17 +104,6 @@ export function mount(root: HTMLElement) {
 
   d.on(input, 'change', () => {
     if (input.files?.length) void run([...input.files]);
-  });
-  d.on(drop, 'dragover', (e) => {
-    e.preventDefault();
-    drop.classList.add('bc-dragging');
-  });
-  d.on(drop, 'dragleave', () => drop.classList.remove('bc-dragging'));
-  d.on(drop, 'drop', (e) => {
-    e.preventDefault();
-    drop.classList.remove('bc-dragging');
-    const files = [...(e.dataTransfer?.files ?? [])];
-    if (files.length) void run(files);
   });
   d.on(el(root, '#heic-form'), 'submit', (e) => e.preventDefault());
   d.on(all, 'click', async () => {

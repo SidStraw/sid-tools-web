@@ -1,91 +1,107 @@
-<main class="biz-main" data-biz-tool="wifi-qr">
-  <nav class="biz-crumbs" aria-label="路徑">
-    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
-    ><a data-tool-link href="../../biz/utility/">通用工具</a>
-  </nav>
-  <header class="biz-head">
+<main class="tool-page" data-biz-tool="wifi-qr">
+  <header class="ui-page-header">
+    <nav class="ui-eyebrow biz-crumbs" aria-label="路徑">
+      <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+      ><a data-tool-link href="../../biz/utility/">通用工具</a>
+    </nav>
     <h1>WiFi QR Code 產生</h1>
-    <p>輸入網路名稱和密碼，產生掃描就能連線的 QR Code 與可列印的桌卡。</p>
+    <p class="ui-page-lede">輸入網路名稱和密碼，產生掃描就能連線的 QR Code 與可列印的桌卡。</p>
   </header>
   <div class="biz-layout">
-    <section id="workspace" class="biz-panel" aria-label="輸入">
-      <form class="biz-form" id="wifi-form" novalidate>
-        <div class="biz-field">
-          <label for="wifi-ssid">網路名稱（SSID）</label>
-          <div class="biz-control">
-            <input type="text" id="wifi-ssid" value="Coffee_Guest" autocomplete="off" />
-          </div>
+    <section id="workspace" class="ui-panel" aria-labelledby="biz-input-title">
+      <div class="ui-panel-header">
+        <h2 id="biz-input-title" class="ui-panel-title">輸入資料</h2>
+      </div>
+      <form class="ui-field-grid" id="wifi-form" novalidate>
+        <div class="ui-field">
+          <label class="ui-field-label" for="wifi-ssid">網路名稱（SSID）</label>
+          <input
+            class="ui-input"
+            type="text"
+            id="wifi-ssid"
+            value="Coffee_Guest"
+            autocomplete="off"
+          />
         </div>
-        <div class="biz-field">
-          <label for="wifi-password">密碼</label>
-          <div class="biz-control">
-            <input
-              type="text"
-              id="wifi-password"
-              value="welcome2026"
-              autocomplete="off"
-              spellcheck="false"
-            />
-          </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="wifi-password">密碼</label>
+          <input
+            class="ui-input"
+            type="text"
+            id="wifi-password"
+            value="welcome2026"
+            autocomplete="off"
+            spellcheck="false"
+          />
         </div>
-        <div class="biz-field">
-          <label for="wifi-security">加密方式</label>
-          <div class="biz-control">
+        <div class="ui-field">
+          <label class="ui-field-label" for="wifi-security">加密方式</label>
+          <span class="ui-select">
             <select id="wifi-security">
               <option value="WPA" selected>WPA／WPA2／WPA3</option>
               <option value="WEP">WEP</option>
               <option value="nopass">不需要密碼</option>
             </select>
-          </div>
+          </span>
         </div>
-        <div class="biz-field">
-          <label for="wifi-shop">店名</label>
-          <div class="biz-control"><input type="text" id="wifi-shop" value="範例咖啡" /></div>
-          <small>印在桌卡上，選填。</small>
+        <div class="ui-field">
+          <label class="ui-field-label" for="wifi-shop">店名</label>
+          <input class="ui-input" type="text" id="wifi-shop" value="範例咖啡" />
+          <span class="ui-field-help">印在桌卡上，選填。</span>
         </div>
-        <div class="biz-field biz-toggle">
-          <label><input type="checkbox" id="wifi-hidden" /> 隱藏的網路</label>
+        <div class="ui-field">
+          <label class="biz-check"><input type="checkbox" id="wifi-hidden" /> 隱藏的網路</label>
         </div>
-        <div class="biz-field biz-toggle">
-          <label><input type="checkbox" id="wifi-show" checked /> 桌卡印出名稱和密碼</label>
+        <div class="ui-field">
+          <label class="biz-check"
+            ><input type="checkbox" id="wifi-show" checked /> 桌卡印出名稱和密碼</label
+          >
         </div>
       </form>
-    </section>
-    <section class="biz-panel biz-output" aria-labelledby="wifi-result-title">
-      <div class="biz-output-head">
-        <h2 id="wifi-result-title">桌卡預覽</h2>
-        <span id="wifi-status" class="biz-status" role="status" aria-live="polite"></span>
-      </div>
-      <p id="wifi-error" class="biz-error" role="alert" hidden></p>
-      <dl class="biz-metrics">
-        <div class="biz-metric biz-metric-main">
-          <dt>連線內容</dt>
-          <dd id="wifi-payload" class="bc-metric-text">
-            WIFI:T:WPA;S:Coffee_Guest;P:welcome2026;;
-          </dd>
+      <details class="ui-disclosure" id="biz-limits">
+        <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+        <div class="ui-disclosure-body">
+          <ul>
+            <li>
+              iPhone 和 Android 內建相機都能讀取這種 QR
+              Code；名稱或密碼裡的分號、逗號、冒號、引號和反斜線會自動跳脫。
+            </li>
+            <li>QR Code 裡就是密碼本身，任何拿到圖的人都能連線；換密碼後要重新產生。</li>
+            <li>建議另外設一個訪客網路，不要分享內部網路的密碼。</li>
+          </ul>
         </div>
-      </dl>
+      </details>
+    </section>
+    <section class="ui-panel biz-output" aria-labelledby="wifi-result-title">
+      <div class="ui-panel-header">
+        <h2 id="wifi-result-title" class="ui-panel-title">桌卡預覽</h2>
+        <div class="ui-panel-actions">
+          <p id="wifi-status" class="ui-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <p id="wifi-error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
+      <div class="ui-readout biz-readout">
+        <dl class="ui-readout-stats">
+          <div class="ui-readout-stat biz-metric biz-metric-main">
+            <dt>連線內容</dt>
+            <dd id="wifi-payload" class="ui-readout-value bc-metric-text">
+              WIFI:T:WPA;S:Coffee_Guest;P:welcome2026;;
+            </dd>
+          </div>
+        </dl>
+      </div>
       <div class="bc-wifi-card bc-print" id="wifi-card">
         <h3 id="wifi-card-shop">範例咖啡</h3>
         <p>用手機相機掃描連上 WiFi</p>
         <img id="wifi-card-qr" alt="WiFi QR Code" width="240" height="240" />
         <p id="wifi-card-info">網路：Coffee_Guest<br />密碼：welcome2026</p>
       </div>
-      <div class="bc-actions">
-        <button type="button" class="bc-button" id="wifi-png">下載 PNG</button>
-        <button type="button" class="bc-button bc-secondary" id="wifi-print">列印 A6 桌卡</button>
+      <div class="ui-actions">
+        <button type="button" class="ui-button ui-button--primary" id="wifi-png">下載 PNG</button>
+        <button type="button" class="ui-button ui-button--secondary" id="wifi-print">
+          列印 A6 桌卡
+        </button>
       </div>
     </section>
   </div>
-  <details class="biz-limits">
-    <summary>說明與限制</summary>
-    <ul>
-      <li>
-        iPhone 和 Android 內建相機都能讀取這種 QR
-        Code；名稱或密碼裡的分號、逗號、冒號、引號和反斜線會自動跳脫。
-      </li>
-      <li>QR Code 裡就是密碼本身，任何拿到圖的人都能連線；換密碼後要重新產生。</li>
-      <li>建議另外設一個訪客網路，不要分享內部網路的密碼。</li>
-    </ul>
-  </details>
 </main>

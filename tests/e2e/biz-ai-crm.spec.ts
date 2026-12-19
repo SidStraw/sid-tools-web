@@ -38,7 +38,7 @@ for (const entry of entries) {
     expect(body?.messages[0]?.content).toBe(prompt.system);
     expect(body?.messages[1]?.content).toBe(prompt.user);
     expect(body?.messages[0]?.content).toContain('〔待補：');
-    await page.locator('details', { hasText: '使用前注意' }).first().click();
+    await page.locator('details', { hasText: '支援範圍與限制' }).first().click();
     await expect(page.getByText(spec.limits?.[0] ?? 'missing').first()).toBeVisible();
   });
 }

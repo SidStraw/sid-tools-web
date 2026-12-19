@@ -1,3 +1,4 @@
+import { origin } from '../helpers/origin';
 import { isNavRoute, routes } from '../../apps/web/src/routes';
 import { test, expect } from '@playwright/test';
 import { navigateTool, openToolMenu } from '../helpers/navigation';
@@ -153,7 +154,7 @@ test('SSG navigation remains usable on mobile without JavaScript', async ({ brow
     viewport: { width: 320, height: 700 },
   });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto(`${origin}/`);
   await expect(page.locator('#menu-toggle')).toBeVisible();
   await page.locator('#menu-toggle').click();
   await expect(page.getByRole('navigation', { name: '工具選單' }).getByRole('link')).toHaveCount(

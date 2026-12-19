@@ -1,3 +1,4 @@
+import { origin } from '../helpers/origin';
 import { expect, test } from '@playwright/test';
 import { bizCatalog } from '@sid-tools/biz/catalog';
 import { navigateTool } from '../helpers/navigation';
@@ -57,7 +58,7 @@ test('every business tool page renders its default result without JavaScript', a
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   for (const tool of bizCatalog) {
-    const response = await page.goto(`http://127.0.0.1:4173/biz/${tool.id}/`);
+    const response = await page.goto(`${origin}/biz/${tool.id}/`);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(tool.title);
     await expect(page.locator('.biz-metric-main')).toBeVisible();

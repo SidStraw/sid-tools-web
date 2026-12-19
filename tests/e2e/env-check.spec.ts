@@ -1,3 +1,4 @@
+import { origin } from '../helpers/origin';
 import { navigateTool } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -17,9 +18,7 @@ test('env inputs start masked, support keyboard paste/edit and explicit reveal; 
     const url = new URL(r.url());
     if (
       /^https?:/.test(url.protocol) &&
-      (url.origin !== 'http://127.0.0.1:4173' ||
-        !url.pathname.startsWith('/assets/') ||
-        r.method() !== 'GET')
+      (url.origin !== origin || !url.pathname.startsWith('/assets/') || r.method() !== 'GET')
     )
       requests.push(r.url());
   });

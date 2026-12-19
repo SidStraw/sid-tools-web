@@ -1,3 +1,4 @@
+import { origin } from '../helpers/origin';
 import { isNavRoute, routes } from '../../apps/web/src/routes';
 import { navigateTool, openToolMenu } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
@@ -251,7 +252,7 @@ test('SSG serves full route content without JavaScript', async ({ browser }) => 
     ['biz/finance/', '財務計算工具'],
     ['biz/roas/', '廣告 ROAS 計算'],
   ] as const) {
-    const response = await page.goto(`http://127.0.0.1:4173/${path}`);
+    const response = await page.goto(`${origin}/${path}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toContainText(title);
     await page.locator('#menu-toggle').click();

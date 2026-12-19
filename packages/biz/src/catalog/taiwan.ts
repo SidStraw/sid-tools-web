@@ -1,3 +1,60 @@
 import type { CatalogEntry } from './types';
 
-export const entries: readonly CatalogEntry[] = [];
+export const entries: readonly CatalogEntry[] = [
+  {
+    id: 'payroll-insurance',
+    group: 'hr',
+    module: 'taiwan',
+    title: '勞健保與勞退試算',
+    label: '勞健保試算',
+    summary: '依月薪算出勞保、就保、職災保險、健保和勞退的員工自付額、雇主負擔與員工實領金額。',
+  },
+  {
+    id: 'overtime-pay',
+    group: 'hr',
+    module: 'taiwan',
+    title: '加班費計算',
+    label: '加班費',
+    summary: '依勞基法倍率算出平日、休息日和國定假日出勤的加班費，並檢查每月延長工時上限。',
+  },
+  {
+    id: 'annual-leave',
+    group: 'hr',
+    module: 'taiwan',
+    title: '特休天數計算',
+    label: '特休天數',
+    summary: '依到職日算出特休天數、可休期間、剩餘天數和未休特休折發的工資，週年制和曆年制都適用。',
+  },
+  {
+    id: 'shift-check',
+    group: 'hr',
+    module: 'taiwan',
+    title: '排班勞基法檢查',
+    label: '排班檢查',
+    summary: '貼上班表，檢查每日工時、休息時間、七休一和換班間隔 11 小時，並統計每人工時。',
+  },
+  {
+    id: 'ship-date',
+    group: 'logistics',
+    module: 'taiwan',
+    title: '出貨工作天計算',
+    label: '出貨工作天',
+    summary: '扣掉週末和國定假日，從下單日算出出貨日，也能從希望出貨日反推最晚下單日。',
+  },
+  {
+    id: 'ship-sla',
+    group: 'logistics',
+    module: 'taiwan',
+    title: '出貨時效檢查',
+    label: '出貨時效',
+    summary: '貼上訂單清單，算出每筆的出貨期限，列出逾期和快到期的訂單，並比較各物流商的準時率。',
+  },
+  {
+    id: 'invoice-lottery',
+    group: 'finance',
+    module: 'taiwan',
+    title: '統一發票對獎',
+    label: '發票對獎',
+    summary: '貼上整疊發票號碼，比對財政部公告的中獎號碼，算出中獎張數與獎金。',
+  },
+];

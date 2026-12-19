@@ -96,3 +96,14 @@ test('result tables download as CSV and code blocks copy and download', async ({
   await block.getByRole('button', { name: '下載' }).click();
   expect((await jsonDownload).suggestedFilename()).toBe('product-schema.json');
 });
+
+test('order merge downloads every merged order as a UTF-8 CSV', async ({ page }) => {
+  await page.goto('./biz/order-merge/');
+  const block = page.locator('.biz-code').filter({ hasText: '全部合併後訂單' });
+  const download = page.waitForEvent('download');
+  await block.getByRole('button', { name: '下載' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('merged-orders.csv');
+  const text = (await (await file.createReadStream()).toArray()).join('');
+  expect(text.startsWith('﻿會員,日期,金額,訂單編號,平台\r\n')).toBe(true);
+});

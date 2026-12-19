@@ -6,6 +6,7 @@ import {
   InputError,
   readNumber,
   readText,
+  tableCsv,
   type FieldSpec,
   type ToolSpec,
 } from '../format';
@@ -937,6 +938,25 @@ export const orderMerge: ToolSpec = {
         },
       ],
       notes,
+      code: [
+        {
+          label: '全部合併後訂單（CSV）',
+          text: tableCsv({
+            caption: '',
+            headers: ['會員', '日期', '金額', '訂單編號', '平台'],
+            rows: [...merged]
+              .sort((a, b) => a.date.time - b.date.time)
+              .map((m) => [
+                personOf.get(m)!,
+                formatDay(m.date.dayNumber),
+                String(m.lines[0]),
+                m.id,
+                m.platform,
+              ]),
+          }).replace(/^\uFEFF/, ''),
+          filename: 'merged-orders.csv',
+        },
+      ],
     };
   },
   limits: [

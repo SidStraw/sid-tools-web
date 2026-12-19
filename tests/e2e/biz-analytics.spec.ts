@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../helpers/test';
 import { bizCatalog } from '@sid-tools/biz/catalog';
 
 type Input = { label: string; fill: string } | { label: string; select: string };

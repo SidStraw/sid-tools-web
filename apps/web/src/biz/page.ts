@@ -118,7 +118,15 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
       if (table?.csv) save(table.csv, tableCsv(table), 'text/csv;charset=utf-8');
     } else if (bizDownload !== undefined) {
       const block = current.code?.[Number(bizDownload)];
-      if (block?.filename) save(block.filename, block.text, 'text/plain;charset=utf-8');
+      if (block?.filename) {
+        // A BOM lets Excel open UTF-8 CSV correctly; other files are saved as-is.
+        const csv = block.filename.endsWith('.csv');
+        save(
+          block.filename,
+          csv ? `\uFEFF${block.text}` : block.text,
+          csv ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8',
+        );
+      }
     } else if (bizCopyCode !== undefined) {
       const block = current.code?.[Number(bizCopyCode)];
       if (!block) return;

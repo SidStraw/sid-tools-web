@@ -46,6 +46,7 @@ export default defineConfig({
         command: 'vp check',
         dependsOn: [
           '@sid-tools/core#build',
+          '@sid-tools/biz#build',
           '@sid-tools/markdown-links#build',
           '@sid-tools/dependency-graph#build',
           '@sid-tools/bundle-diff#build',

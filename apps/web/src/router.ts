@@ -1,10 +1,11 @@
 import './style.css';
 import './navigation.css';
+import './biz/biz.css';
 import { setupNavigation } from './navigation';
 const closeNavigation = setupNavigation();
-import { routes, SITE_ORIGIN, type Route } from './routes';
+import { homeRoute, routes, SITE_ORIGIN, type DevRouteId, type Route } from './routes';
 type ToolModule = { html: string; mount: (root: HTMLElement) => () => void };
-const loaders: Record<Route['id'], () => Promise<ToolModule>> = {
+const loaders: Record<DevRouteId, () => Promise<ToolModule>> = {
   'dockerfile-review': () => import('./pages/dockerfile-review'),
   'mock-api': () => import('./pages/mock-api'),
   images: () => import('./pages/images'),
@@ -27,7 +28,6 @@ const loaders: Record<Route['id'], () => Promise<ToolModule>> = {
   'component-docs': () => import('./pages/component-docs'),
   'bundle-diff': () => import('./pages/bundle-diff'),
   'dependency-graph': () => import('./pages/dependency-graph'),
-  ecom: () => import('./pages/ecom'),
 };
 const base = new URL(
   document.querySelector<HTMLMetaElement>('meta[name=app-base]')?.content ?? './',
@@ -42,7 +42,10 @@ const cache = new Map<string, Promise<ToolModule>>();
 function load(route: Route) {
   let pending = cache.get(route.id);
   if (!pending) {
-    pending = loaders[route.id]();
+    pending =
+      route.kind === 'dev'
+        ? loaders[route.id]()
+        : import('./biz/page').then((m) => m.loadBizRoute(route, base));
     cache.set(route.id, pending);
     void pending.catch(() => cache.delete(route.id));
   }
@@ -56,7 +59,7 @@ const findRoute = (url: URL) =>
     : undefined;
 let dispose: (() => void) | undefined,
   transition = 0,
-  current = routes.find((r) => r.id === document.body.dataset.tool) ?? routes[0];
+  current = routes.find((r) => r.id === document.body.dataset.tool) ?? homeRoute;
 let attempt = () => {};
 function updateShell(route: Route) {
   document.body.dataset.tool = route.id;
@@ -72,7 +75,8 @@ function updateShell(route: Route) {
     const target = routes.find((r) => link.dataset.route === r.id);
     if (target) {
       link.href = base + target.path;
-      const active = target.id === route.id;
+      // A business tool page highlights its group in the sidebar.
+      const active = target.id === (route.kind === 'biz-tool' ? `biz-${route.group}` : route.id);
       link.classList.toggle('nav-active', active && Boolean(link.closest('nav')));
       if (active && link.closest('nav')) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

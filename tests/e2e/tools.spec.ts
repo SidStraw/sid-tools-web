@@ -1,3 +1,4 @@
+import { isNavRoute, routes } from '../../apps/web/src/routes';
 import { navigateTool, openToolMenu } from '../helpers/navigation';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -31,7 +32,6 @@ test('all tools are reachable from the menu and nested URLs survive reload on mo
     ['Props 文件', 'component-docs'],
     ['Mock API', 'mock-api'],
     ['Dockerfile 審查', 'dockerfile-review'],
-    ['電商工具目錄', 'ecom'],
   ] as const) {
     await navigateTool(page, label);
     await expect(page).toHaveURL(new RegExp(`/tools/${path}/$`));
@@ -247,13 +247,17 @@ test('SSG serves full route content without JavaScript', async ({ browser }) => 
     ['tools/unused-review/', '未使用程式碼審查'],
     ['tools/component-docs/', 'Props 文件同步檢查'],
     ['tools/mock-api/', 'Mock API 情境服務'],
-    ['tools/ecom/', '電商營運工具目錄'],
+    ['biz/', '商業工具'],
+    ['biz/finance/', '財務計算工具'],
+    ['biz/roas/', '廣告 ROAS 計算'],
   ] as const) {
     const response = await page.goto(`http://127.0.0.1:4173/${path}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toContainText(title);
     await page.locator('#menu-toggle').click();
-    await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(23);
+    await expect(page.getByRole('navigation', { name: '工具選單' }).getByRole('link')).toHaveCount(
+      routes.filter(isNavRoute).length,
+    );
   }
   await context.close();
 });
@@ -374,7 +378,9 @@ test('Cloudflare root routing canonicalizes tools, exposes the sitemap, and retu
     'tools/unused-review/',
     'tools/component-docs/',
     'tools/mock-api/',
-    'tools/ecom/',
+    'biz/',
+    'biz/finance/',
+    'biz/roas/',
   ]) {
     const response = await request.get('/' + path);
     expect(response.status()).toBe(200);
@@ -389,7 +395,10 @@ test('Cloudflare root routing canonicalizes tools, exposes the sitemap, and retu
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  expect(xml.match(/<loc>/g)).toHaveLength(23);
+  expect(xml.match(/<loc>/g)).toHaveLength(routes.length);
+  const moved = await request.get('/tools/ecom/', { maxRedirects: 0 });
+  expect(moved.status()).toBe(301);
+  expect(moved.headers().location).toMatch(/\/biz\/$/);
   expect(xml).not.toContain('github.io');
   expect(await (await request.get('/robots.txt')).text()).toContain(
     'Sitemap: https://tools.sid.tw/sitemap.xml',

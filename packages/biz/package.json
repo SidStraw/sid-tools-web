@@ -1,0 +1,61 @@
+{
+  "name": "@sid-tools/biz",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./catalog": {
+      "types": "./dist/catalog.d.mts",
+      "import": "./dist/catalog.mjs"
+    },
+    "./format": {
+      "types": "./dist/format.d.mts",
+      "import": "./dist/format.mjs"
+    },
+    "./finance": {
+      "types": "./dist/finance.d.mts",
+      "import": "./dist/finance.mjs"
+    },
+    "./analytics": {
+      "types": "./dist/analytics.d.mts",
+      "import": "./dist/analytics.mjs"
+    },
+    "./crm": {
+      "types": "./dist/crm.d.mts",
+      "import": "./dist/crm.mjs"
+    },
+    "./product": {
+      "types": "./dist/product.d.mts",
+      "import": "./dist/product.mjs"
+    },
+    "./marketing": {
+      "types": "./dist/marketing.d.mts",
+      "import": "./dist/marketing.mjs"
+    },
+    "./service": {
+      "types": "./dist/service.d.mts",
+      "import": "./dist/service.mjs"
+    },
+    "./hr": {
+      "types": "./dist/hr.d.mts",
+      "import": "./dist/hr.mjs"
+    },
+    "./utility": {
+      "types": "./dist/utility.d.mts",
+      "import": "./dist/utility.mjs"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test run"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

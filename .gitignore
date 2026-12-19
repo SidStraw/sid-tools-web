@@ -22,3 +22,6 @@ playwright-report/
 /status-cache.json
 # 第三方 skill 的示範影片，skill 執行時用不到
 .agents/skills/ux-writing/*-demo.mp4
+
+# 由 apps/web/vite.config.ts 依商業工具目錄產生
+/apps/web/biz/

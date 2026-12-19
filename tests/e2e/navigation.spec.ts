@@ -1,6 +1,8 @@
+import { isNavRoute, routes } from '../../apps/web/src/routes';
 import { test, expect } from '@playwright/test';
 import { navigateTool, openToolMenu } from '../helpers/navigation';
 
+const navRoutes = routes.filter(isNavRoute);
 test('desktop sidebar groups every tool once and scrolls independently of the tool', async ({
   page,
 }, info) => {
@@ -14,13 +16,13 @@ test('desktop sidebar groups every tool once and scrolls independently of the to
     '程式碼與套件',
     '網站效能與 SEO',
     '部署與排程',
-    '電商營運',
+    '商業工具',
   ]);
   const hrefs = await nav
     .getByRole('link')
     .evaluateAll((links) => links.map((el) => el.getAttribute('href')));
-  expect(hrefs).toHaveLength(23);
-  expect(new Set(hrefs).size).toBe(23);
+  expect(hrefs).toHaveLength(navRoutes.length);
+  expect(new Set(hrefs).size).toBe(navRoutes.length);
   await expect(page.locator('#menu-toggle')).toBeHidden();
   await expect(nav.locator('[aria-current="page"]')).toHaveText('圖片壓縮');
   const header = await page.locator('.site-header').boundingBox();
@@ -70,7 +72,9 @@ test('mobile drawer manages focus, dismissal, scrolling and SPA switching withou
   await page.screenshot({ path: info.outputPath('mobile-open.png') });
   await close.focus();
   await page.keyboard.press('Shift+Tab');
-  await expect(page.getByRole('link', { name: '電商工具目錄', exact: true })).toBeFocused();
+  await expect(
+    page.getByRole('link', { name: navRoutes.at(-1)!.label, exact: true }),
+  ).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(close).toBeFocused();
   await page.keyboard.press('Escape');
@@ -152,7 +156,9 @@ test('SSG navigation remains usable on mobile without JavaScript', async ({ brow
   await page.goto('http://127.0.0.1:4173/');
   await expect(page.locator('#menu-toggle')).toBeVisible();
   await page.locator('#menu-toggle').click();
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(23);
+  await expect(page.getByRole('navigation', { name: '工具選單' }).getByRole('link')).toHaveCount(
+    navRoutes.length,
+  );
   await expect(page.getByRole('navigation').getByRole('heading')).toHaveCount(6);
   await page.getByRole('link', { name: 'Dockerfile 審查', exact: true }).click();
   await expect(page).toHaveURL(/tools\/dockerfile-review\/$/);

@@ -1,0 +1,322 @@
+/* Business tools: one shared layout for every catalog tool. Colors come from
+   the shell tokens so a site-wide redesign only has to change :root. */
+.biz-main {
+  --biz-ink: var(--ink, #1f2d28);
+  --biz-muted: var(--muted, #718078);
+  --biz-line: var(--line, #dfe5db);
+  --biz-surface: var(--paper, #fff);
+  --biz-brand: var(--green, #214f43);
+  --biz-good: #1d6b4f;
+  --biz-warn: #8a5a00;
+  --biz-bad: #a3362a;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  color: var(--biz-ink);
+}
+.biz-crumbs {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--biz-muted);
+}
+.biz-crumbs a:hover {
+  color: var(--biz-brand);
+  text-decoration: underline;
+}
+.biz-head {
+  margin: 12px 0 28px;
+}
+.biz-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.biz-head p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--biz-muted);
+  line-height: 1.6;
+}
+.biz-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.biz-panel {
+  background: var(--biz-surface);
+  border: 1px solid var(--biz-line);
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 0;
+}
+.biz-output {
+  position: sticky;
+  top: 24px;
+}
+.biz-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+.biz-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.biz-field-wide {
+  grid-column: 1 / -1;
+}
+.biz-field > label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.biz-field small {
+  font-size: 13px;
+  color: var(--biz-muted);
+  line-height: 1.5;
+}
+.biz-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--biz-line);
+  border-radius: 10px;
+  background: var(--biz-surface);
+  transition: border-color 0.15s;
+}
+.biz-control:focus-within {
+  border-color: var(--biz-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--biz-brand) 18%, transparent);
+}
+.biz-control input,
+.biz-control select,
+.biz-control textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 10px 12px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  outline: none;
+}
+.biz-control textarea {
+  resize: vertical;
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.biz-unit {
+  padding-right: 12px;
+  font-size: 14px;
+  color: var(--biz-muted);
+  white-space: nowrap;
+}
+.biz-toggle label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 42px;
+}
+.biz-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--biz-brand);
+}
+.biz-actions {
+  margin-top: 20px;
+}
+.biz-output-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.biz-output-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.biz-status {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--biz-muted);
+}
+.biz-error {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--biz-bad) 10%, transparent);
+  color: var(--biz-bad);
+  font-size: 14px;
+}
+.biz-stale {
+  opacity: 0.45;
+}
+.biz-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--biz-line);
+  border: 1px solid var(--biz-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.biz-metric {
+  background: var(--biz-surface);
+  padding: 14px 16px;
+}
+.biz-metric-main {
+  grid-column: 1 / -1;
+}
+.biz-metric dt {
+  font-size: 13px;
+  color: var(--biz-muted);
+}
+.biz-metric dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.biz-metric-main dd {
+  font-size: 32px;
+  letter-spacing: -0.01em;
+}
+.biz-metric dd small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--biz-muted);
+}
+.biz-metric[data-tone='good'] dd {
+  color: var(--biz-good);
+}
+.biz-metric[data-tone='warn'] dd {
+  color: var(--biz-warn);
+}
+.biz-metric[data-tone='bad'] dd {
+  color: var(--biz-bad);
+}
+.biz-notes {
+  margin: 16px 0 0;
+  padding-left: 20px;
+  line-height: 1.6;
+  font-size: 15px;
+}
+.biz-table {
+  margin-top: 16px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.biz-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 8px;
+}
+.biz-limits {
+  margin-top: 24px;
+  border-top: 1px solid var(--biz-line);
+  padding-top: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--biz-muted);
+}
+.biz-limits summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--biz-ink);
+}
+.biz-limits ul {
+  padding-left: 20px;
+}
+.biz-search {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.biz-search input {
+  border: 1px solid var(--biz-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 400;
+}
+.biz-group {
+  margin-bottom: 32px;
+}
+.biz-group h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.biz-group h2 span {
+  color: var(--biz-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+.biz-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.biz-cards a {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--biz-line);
+  border-radius: 12px;
+  background: var(--biz-surface);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.biz-cards a:hover {
+  border-color: var(--biz-brand);
+}
+.biz-cards strong {
+  font-size: 15px;
+}
+.biz-cards span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--biz-muted);
+}
+.biz-empty {
+  color: var(--biz-muted);
+}
+@media (max-width: 860px) {
+  .biz-layout {
+    grid-template-columns: 1fr;
+  }
+  .biz-output {
+    position: static;
+  }
+}
+@media (max-width: 520px) {
+  .biz-main {
+    padding: 20px 16px 48px;
+  }
+  .biz-form,
+  .biz-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .biz-control,
+  .biz-cards a {
+    transition: none;
+  }
+}

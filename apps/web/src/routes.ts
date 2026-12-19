@@ -1,14 +1,15 @@
+import { bizCatalog, bizGroups, type BizGroup } from '@sid-tools/biz/catalog';
 export const toolCategories = {
   design: '圖片與樣式',
   data: 'API 與資料',
   code: '程式碼與套件',
   web: '網站效能與 SEO',
   operations: '部署與排程',
-  ecom: '電商營運',
+  biz: '商業工具',
 } as const;
 export type ToolCategory = keyof typeof toolCategories;
 export const SITE_ORIGIN = 'https://tools.sid.tw';
-export const routes = [
+const devRoutes = [
   {
     id: 'images',
     category: 'design',
@@ -189,20 +190,66 @@ export const routes = [
     title: 'Dockerfile 審查',
     description: '查看 Hadolint 結果與對應來源，比較前後差異並記錄誤判理由。',
   },
-  {
-    id: 'ecom',
-    category: 'ecom',
-    path: 'tools/ecom/',
-    label: '電商工具目錄',
-    title: '電商營運工具目錄',
-    description: '233 個電商營運工具：文案、定價、廣告、會員、客服等，依用途分類，連到原站使用。',
-  },
-] as const satisfies readonly {
+] as const satisfies readonly RouteBase[];
+
+interface RouteBase {
   id: string;
   category: ToolCategory;
   path: string;
   label: string;
   title: string;
   description: string;
-}[];
-export type Route = (typeof routes)[number];
+}
+export type DevRouteId = (typeof devRoutes)[number]['id'];
+export type Route =
+  | ((typeof devRoutes)[number] & { kind: 'dev' })
+  | (RouteBase & { kind: 'biz-index'; group?: undefined })
+  | (RouteBase & { kind: 'biz-group'; group: BizGroup })
+  | (RouteBase & { kind: 'biz-tool'; group: BizGroup });
+
+const bizRoutes: Route[] = [
+  {
+    kind: 'biz-index',
+    id: 'biz',
+    category: 'biz',
+    path: 'biz/',
+    label: '全部商業工具',
+    title: '商業工具',
+    description: `${bizCatalog.length} 個電商與營運試算工具：定價、廣告、會員、庫存、人事等，資料在瀏覽器處理。`,
+  },
+  ...(Object.entries(bizGroups) as [BizGroup, string][])
+    .filter(([group]) => bizCatalog.some((t) => t.group === group))
+    .map(([group, label]): Route => ({
+      kind: 'biz-group',
+      id: `biz-${group}`,
+      group,
+      category: 'biz',
+      path: `biz/${group}/`,
+      label,
+      title: `${label}工具`,
+      description: `${label}類工具：${bizCatalog
+        .filter((t) => t.group === group)
+        .slice(0, 4)
+        .map((t) => t.label)
+        .join('、')}等。`,
+    })),
+  ...bizCatalog.map((t): Route => ({
+    kind: 'biz-tool',
+    id: `biz-tool-${t.id}`,
+    group: t.group,
+    category: 'biz',
+    path: `biz/${t.id}/`,
+    label: t.label,
+    title: t.title,
+    description: t.summary,
+  })),
+];
+
+export const routes: readonly Route[] = [
+  ...devRoutes.map((r) => ({ ...r, kind: 'dev' as const })),
+  ...bizRoutes,
+];
+/** The site root (the image tool), used when no other route matches. */
+export const homeRoute: Route = { ...devRoutes[0], kind: 'dev' };
+/** Routes listed in the sidebar; individual business tools are reached from their group page. */
+export const isNavRoute = (route: Route) => route.kind !== 'biz-tool';

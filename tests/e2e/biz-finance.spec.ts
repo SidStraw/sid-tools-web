@@ -25,6 +25,18 @@ const cases: readonly Case[] = [
     value: '4000',
     after: '月付',
   },
+  // finance/promo.ts
+  { id: 'coupon-roi', before: '74.0%', label: '增量訂單比例', value: '10', after: '-34.0%' },
+  { id: 'promo-stack', before: '-NT$100', label: '商品成本', value: '600', after: 'NT$100' },
+  {
+    id: 'free-shipping-threshold',
+    before: '滿 NT$1,500 免運',
+    label: '自付運費的棄單率',
+    value: '35',
+    after: '全館免運',
+  },
+  { id: 'points-cost', before: '0.60%', label: '兌換率', value: '80', after: '0.80%' },
+  { id: 'line-oa-cost', before: 'NT$6,600', label: '每月群發次數', value: '1', after: 'NT$1,800' },
 ];
 
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);

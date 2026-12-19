@@ -68,4 +68,45 @@ export const entries: readonly CatalogEntry[] = [
     summary:
       '依每月成本與流失率，比較月付、季付、年付方案的回本月數、12 個月顧客價值和年付折扣上限。',
   },
+  // finance/promo.ts
+  {
+    id: 'coupon-roi',
+    group: 'finance',
+    module: 'finance',
+    title: '折扣券回本試算',
+    label: '折扣券回本',
+    summary: '依折扣方式、使用率和增量訂單，算出折扣券的投資報酬率和要多賣幾筆才回本。',
+  },
+  {
+    id: 'promo-stack',
+    group: 'finance',
+    module: 'finance',
+    title: '優惠疊加損益',
+    label: '優惠疊加',
+    summary: '列出所有優惠疊在一起的組合，找出最壞情況每筆賠多少，以及哪些組合會讓訂單轉虧。',
+  },
+  {
+    id: 'free-shipping-threshold',
+    group: 'finance',
+    module: 'finance',
+    title: '免運門檻試算',
+    label: '免運門檻',
+    summary: '依客單價分布、毛利率和運費，比較各免運門檻的每月淨毛利，找出最划算的門檻。',
+  },
+  {
+    id: 'points-cost',
+    group: 'crm',
+    module: 'finance',
+    title: '會員點數成本試算',
+    label: '點數成本',
+    summary: '依點數回饋比例、兌換價值和兌換率，算出等效折扣率、年度點數負債和對毛利的影響。',
+  },
+  {
+    id: 'line-oa-cost',
+    group: 'finance',
+    module: 'finance',
+    title: 'LINE 官方帳號推播成本',
+    label: 'LINE 推播成本',
+    summary: '依好友數和發送次數算出 LINE 官方帳號每月費用、最省的方案和推播帶來的淨利。',
+  },
 ];

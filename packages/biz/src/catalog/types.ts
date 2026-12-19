@@ -8,6 +8,8 @@ export const bizGroups = {
   marketing: '行銷推廣',
   service: '客服售後',
   hr: '人事薪資',
+  restaurant: '餐飲',
+  hospitality: '旅宿',
   utility: '通用工具',
 } as const;
 

@@ -3,6 +3,12 @@ import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import type { ExplainReport } from '@sid-tools/core/explain';
 
+/** Samples sit in a SampleMenu; open it before choosing one. */
+async function loadDemo(page: Page, id: string) {
+  await page.locator('#workspace .ui-menu > summary').click();
+  await page.locator(`#${id}`).click();
+}
+
 const node = (extra: Record<string, unknown> = {}) => ({
   'Node Type': 'Seq Scan',
   'Startup Cost': 0,
@@ -42,7 +48,7 @@ test('synthetic plan has navigable source-grounded tree, per-loop gaps/cost/timi
   page,
 }) => {
   await page.goto('tools/explain/');
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
   await expect(page.locator('#mode')).toContainText('具 ANALYZE rows／loops');
   await expect(page.locator('#mode')).toContainText('2 個節點');
@@ -68,7 +74,7 @@ test('synthetic plan has navigable source-grounded tree, per-loop gaps/cost/timi
     await expect(page.locator(`#node [data-metric="${key}"] dd`)).toHaveText(text);
   await expect(page.locator('.explain-comparison strong')).toHaveText('低估 · 10 倍');
   await expect(page.locator('.explain-derived dd')).toHaveText(['100 rows', '5 ms']);
-  await expect(page.locator('#output')).toContainText('父子 timing／buffers 不相加、不相減');
+  await expect(page.locator('#output')).toContainText('父子節點的時間和 buffers 不能相加或相減');
   await page.locator('#node [data-metric=actual-total-time] button').click();
   await expect(page.locator('#plan')).toBeFocused();
   expect(
@@ -92,7 +98,7 @@ test('EXPLAIN-only, TIMING OFF, partial actuals and never-executed preserve miss
   page,
 }) => {
   await page.goto('tools/explain/');
-  await page.locator('#demo-estimate').click();
+  await loadDemo(page, 'demo-estimate');
   await page.locator('#run').click();
   await expect(page.locator('#mode')).toContainText('只有 EXPLAIN');
   await expect(page.locator('#node [data-metric=actual-total-time] dd')).toContainText('未知');
@@ -105,7 +111,7 @@ test('EXPLAIN-only, TIMING OFF, partial actuals and never-executed preserve miss
   await expect(page.locator('#mode')).toContainText('具 ANALYZE rows／loops');
   await expect(page.locator('#node [data-metric=actual-total-time] dd')).toContainText('未知');
   await expect(page.locator('.explain-derived dd')).toHaveText(['1 rows', '未知／不可計算']);
-  await page.locator('#demo-partial').click();
+  await loadDemo(page, 'demo-partial');
   await page.locator('#run').click();
   await expect(page.locator('#mode')).toContainText('部分實測');
   await expect(page.locator('#outcome')).toContainText('不完整');
@@ -301,7 +307,7 @@ test('input edits/reruns, clear, SPA history and reload reset node selections, s
     document.documentElement.dataset.explainSession = 'same';
   });
   await navigateTool(page, 'EXPLAIN 檢視');
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
   await page.locator('.explain-node-button').filter({ hasText: 'Index Scan' }).click();
@@ -341,7 +347,7 @@ test('input edits/reruns, clear, SPA history and reload reset node selections, s
   await page.locator('#clear').click();
   await expect(page.locator('#plan')).toHaveValue('');
   await expect(page.locator('#output')).toBeHidden();
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
   await navigateTool(page, 'Sitemap 預檢');
   await expect(page).toHaveURL(/tools\/sitemap\/$/);
@@ -349,7 +355,7 @@ test('input edits/reruns, clear, SPA history and reload reset node selections, s
   await expect(page.locator('#plan')).toHaveValue('');
   await expect(page.locator('#output')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.dataset.explainSession)).toBe('same');
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.reload();
   await expect(page.locator('#plan')).toHaveValue('');
 });
@@ -370,7 +376,7 @@ test('rounded displayed zero discloses conditional pre-PG18 row/time bounds besi
     ),
   );
   await expect(page.locator('.explain-comparison strong')).toContainText('actual 顯示為 0');
-  await expect(page.locator('.explain-comparison')).toContainText('不能推論真實總 rows 為零');
+  await expect(page.locator('.explain-comparison')).toContainText('不代表真的沒有資料列');
   await expect(page.locator('.explain-derived dd')).toHaveText(['0 rows', '200 ms']);
   const rows = page.locator('.explain-derived [data-rounding=rows]');
   await expect(rows).toContainText('若為 PG ≤17');
@@ -415,14 +421,14 @@ test('EXPLAIN engine is Run-only lazy and slow completion cannot resurrect clear
     await gate;
     await route.continue();
   });
-  await page.locator('#demo').click();
+  await loadDemo(page, 'demo');
   await page.locator('#run').click();
-  await expect(page.locator('#status')).toHaveText('正在檢視計畫…');
+  await expect(page.locator('#status')).toHaveText('處理中…');
   await page.locator('#clear').click();
   release();
   await expect(page.locator('#plan')).toHaveValue('');
   await expect(page.locator('#output')).toBeHidden();
-  await page.locator('#demo-estimate').click();
+  await loadDemo(page, 'demo-estimate');
   await page.locator('#run').click();
   await expect(page.locator('#mode')).toContainText('只有 EXPLAIN');
 });

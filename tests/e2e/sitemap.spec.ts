@@ -3,6 +3,12 @@ import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import type { SitemapXmlInspection } from '../../apps/web/src/pages/sitemap-xml';
 
+/** Samples sit in a SampleMenu; open it before choosing one. */
+async function loadDemo(page: Page, id: string) {
+  await page.locator('#workspace .ui-menu > summary').click();
+  await page.locator(`#${id}`).click();
+}
+
 const ns = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 const wrap = (content: string) => `<urlset xmlns="${ns}">${content}</urlset>`;
 async function inspect(page: Page, xml: string) {
@@ -27,7 +33,7 @@ test('static Sitemap checks find original duplicate/date/host/missing/invalid en
   page,
 }) => {
   await page.goto('tools/sitemap/');
-  await page.locator('#demo-issues').click();
+  await loadDemo(page, 'demo-issues');
   await page.locator('#run').click();
   await expect(page.locator('#entries .sitemap-entry')).toHaveCount(5);
   for (const code of [
@@ -79,7 +85,7 @@ test('valid XML decodes references, supports namespace prefixes and shows a quer
   page,
 }) => {
   await page.goto('tools/sitemap/');
-  await page.locator('#demo-valid').click();
+  await loadDemo(page, 'demo-valid');
   await page.locator('#run').click();
   await expect(page.locator('#outcome')).toContainText('靜態檢查完成');
   await expect(page.locator('#entries .sitemap-entry')).toHaveCount(4);
@@ -192,9 +198,9 @@ test('index child links are unchecked text only; inspection/download never reque
     )
       requests.push(request.url());
   });
-  await page.locator('#demo-index').click();
+  await loadDemo(page, 'demo-index');
   await page.locator('#run').click();
-  await expect(page.locator('#entries')).toContainText('子檔未檢查');
+  await expect(page.locator('#entries')).toContainText('子 Sitemap 未檢查');
   await expect(page.locator('#outcome')).toContainText('不完整');
   await expect(page.locator('#output a')).toHaveCount(0);
   await page.locator('#entry-filter').selectOption('unchecked');
@@ -265,7 +271,7 @@ test('adapter retains every direct entry and flags namespace/cardinality/nesting
   page,
 }) => {
   await page.goto('tools/sitemap/');
-  await page.locator('#demo-unsupported').click();
+  await loadDemo(page, 'demo-unsupported');
   await page.locator('#run').click();
   const demo = await exported(page);
   expect(demo.complete).toBe(false);
@@ -373,14 +379,14 @@ test('clear/edit/recheck and SPA history invalidate reports/filters/URLs; delaye
     await gate;
     await route.continue();
   });
-  await page.locator('#demo-valid').click();
+  await loadDemo(page, 'demo-valid');
   await page.locator('#run').click();
-  await expect(page.locator('#status')).toHaveText('正在靜態預檢…');
+  await expect(page.locator('#status')).toHaveText('處理中…');
   await page.locator('#clear').click();
   release();
   await expect(page.locator('#output')).toBeHidden();
   await expect(page.locator('#xml')).toHaveValue('');
-  await page.locator('#demo-valid').click();
+  await loadDemo(page, 'demo-valid');
   await page.locator('#run').click();
   await expect(page.locator('.sitemap-entry')).toHaveCount(4);
   await page.evaluate(() => {
@@ -428,7 +434,7 @@ test('clear/edit/recheck and SPA history invalidate reports/filters/URLs; delaye
   await expect(page.locator('#xml')).toHaveValue('');
   await expect(page.locator('#output')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.dataset.sitemapSession)).toBe('same');
-  await page.locator('#demo-valid').click();
+  await loadDemo(page, 'demo-valid');
   await page.reload();
   await expect(page.locator('#xml')).toHaveValue('');
 });

@@ -1,154 +1,166 @@
-<main class="utility-main sitemap-main">
-  <section class="tool-intro">
-    <p class="eyebrow">網站效能與 SEO</p>
+<main class="tool-page sitemap-main">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">網站效能與 SEO</p>
     <h1>Sitemap 預檢</h1>
-    <p class="intro-copy">上線前檢查 Sitemap 格式、重複網址與日期，依路徑樹回到原始條目。</p>
-    <div class="intro-tags"><span>不爬站</span><span>資料不上傳</span></div>
+    <p class="ui-page-lede">檢查 Sitemap XML 的格式、重複網址和日期，並依路徑瀏覽條目。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">貼上 Sitemap</h2>
+      <details class="ui-menu">
+        <summary class="ui-button ui-button--ghost ui-button--sm">載入範例</summary>
+        <div class="ui-menu-list">
+          <button id="demo-valid" type="button" class="ui-menu-item">格式正確</button>
+          <button id="demo-issues" type="button" class="ui-menu-item">有問題的條目</button>
+          <button id="demo-index" type="button" class="ui-menu-item">Sitemap index</button>
+          <button id="demo-unsupported" type="button" class="ui-menu-item">延伸標籤</button>
+        </div>
+      </details>
+    </div>
+    <label class="ui-field">
+      <span class="ui-field-label">Sitemap XML</span>
+      <textarea
+        id="xml"
+        class="ui-textarea ui-textarea--code"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="off"
+        translate="no"
+        aria-describedby="xml-help"
+        placeholder='&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;&#10;  &lt;url&gt;&lt;loc&gt;https://example.test/&lt;/loc&gt;&lt;/url&gt;&#10;&lt;/urlset&gt;'
+      ></textarea>
+      <span id="xml-help" class="ui-field-help"
+        >貼上未壓縮的 XML 文字，最多約 2 MB、10,000 個條目。</span
+      >
+    </label>
+    <details class="ui-disclosure sitemap-guide">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            每份最多 2,000,000 bytes（以 UTF-8 計算輸入框的文字，換行可能和原始檔不同）、10,000
+            個條目、100,000 個 XML 元素、128 層；超過時不產生部分結果。
+          </li>
+          <li>協定本身的上限是 50,000 個條目、52,428,800 bytes。</li>
+          <li>
+            只支援 XML 1.0 和 UTF-8；namespace 必須是
+            <code translate="no">http://www.sitemaps.org/schemas/sitemap/0.9</code>，根元素是
+            <code translate="no">urlset</code> 或 <code translate="no">sitemapindex</code>。
+          </li>
+          <li>拒絕 DOCTYPE 和 entity 宣告（寫在註解或 CDATA 裡也一樣），不載入外部資源。</li>
+          <li>
+            每個條目要有一個 <code translate="no">loc</code>，<code translate="no">lastmod</code>
+            可省略。<code translate="no">urlset</code> 另支援
+            <code translate="no">changefreq</code
+            >（always、hourly、daily、weekly、monthly、yearly、never）和
+            <code translate="no">priority</code>（0 到 1）；index 不接受這兩個欄位。
+          </li>
+          <li>
+            <code translate="no">loc</code> 要是完整的 http 或 https 網址，最多 2,047
+            個字元；不接受帳號密碼、<code translate="no">#</code>
+            片段、空白、反斜線和錯誤的百分比編碼。
+          </li>
+          <li>
+            重複網址依完整字串比對，不合併寫法不同但相等的網址。主機或連接埠和第一個有效網址不同時會提示。
+          </li>
+          <li>
+            <code translate="no">lastmod</code> 支援 W3C Datetime：<code translate="no">YYYY</code
+            >、<code translate="no">YYYY-MM</code>、<code translate="no">YYYY-MM-DD</code
+            >，或日期加上 <code translate="no">Thh:mm</code>、<code translate="no">Thh:mm:ss</code
+            >、<code translate="no">Thh:mm:ss.s</code> 和時區（<code translate="no">Z</code> 或
+            <code translate="no">±hh:mm</code>）；年份
+            0001–9999。只檢查格式和日期，不判斷是不是真的更新日。
+          </li>
+          <li>重複的欄位只取第一個值，結果標為不完整。</li>
+          <li>
+            圖片、影片、新聞、hreflang
+            等延伸標籤，以及未知的元素和屬性，會標為不支援，不會默默略過。
+          </li>
+          <li>XML 語法錯誤只指出整份文件，不顯示瀏覽器的錯誤原文。</li>
+          <li>行號指向條目的開始標籤；每個欄位最多 4,096 個字元。</li>
+          <li>
+            清單每頁 50 筆。路徑樹每層一次顯示 60 個節點，超過 12
+            層的路徑合併成一個節點；查詢參數保留在清單裡。
+          </li>
+          <li>
+            只檢查貼上的 XML：不抓取網址，也不抓取 index 裡的子 Sitemap；不檢查 HTTP
+            狀態、robots、canonical 或 Google 收錄。有列在 Sitemap 不代表已被收錄。
+          </li>
+          <li>
+            網址和查詢參數可能含秘密，分享螢幕或下載前請確認。報告含擷取的網址、欄位和來源位置，不含原始
+            XML。
+          </li>
+        </ul>
+      </div>
+    </details>
+    <div class="ui-actions">
+      <button id="run" type="button" class="ui-button ui-button--primary">檢查 Sitemap</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">貼上 XML，或載入範例。</p>
+    </div>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="workspace" class="utility-panel" aria-label="Sitemap XML 輸入">
-    <div class="panel-heading">
-      <h2>01 ／ 貼上 Sitemap XML</h2>
-      <div class="export-actions">
-        <button id="demo-valid" class="text-button">完整範例</button
-        ><button id="demo-issues" class="text-button">問題範例</button
-        ><button id="demo-index" class="text-button">Index 範例</button
-        ><button id="demo-unsupported" class="text-button">延伸標籤範例</button>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">檢查結果</h2>
+      <div class="ui-panel-actions">
+        <button
+          id="export"
+          type="button"
+          class="ui-button ui-button--secondary ui-button--sm"
+          disabled
+        >
+          下載報告 JSON
+        </button>
       </div>
     </div>
-    <label for="xml">原始 XML</label
-    ><textarea
-      id="xml"
-      spellcheck="false"
-      autocomplete="off"
-      autocapitalize="off"
-      aria-describedby="xml-help"
-      placeholder='&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;&#10;  &lt;url&gt;&lt;loc&gt;https://example.test/&lt;/loc&gt;&lt;/url&gt;&#10;&lt;/urlset&gt;'
-    ></textarea>
-    <p id="xml-help" class="help">
-      貼上未壓縮文字，最多 2,000,000 UTF-8 bytes、10,000 個條目；不是 2 MB 的 UTF-16 字元數。Bytes
-      依輸入框文字量測；瀏覽器可能正規化換行，不等同原始檔案大小。超限不產生部分通過結果。拒絕
-      DOCTYPE／entity 宣告，不載入外部資源。URL 與查詢參數可能含秘密，請留意螢幕分享及下載。
-    </p>
-    <div class="tool-actions">
-      <button id="run" class="button primary">預檢與瀏覽 <span aria-hidden="true">→</span></button
-      ><button id="clear" class="button secondary">清除內容</button
-      ><span id="status" role="status" aria-live="polite">貼上 XML，或先載入合成範例。</span>
-    </div>
-    <p id="error" role="alert" class="notice" hidden></p>
-  </section>
-  <section id="output" class="utility-panel output-panel" aria-label="Sitemap 靜態報告" hidden>
-    <div class="panel-heading">
-      <h2>02 ／ 靜態檢查結果</h2>
-      <button id="export" class="button secondary" disabled>下載靜態報告 JSON</button>
-    </div>
-    <p id="outcome" class="result-notice"></p>
-    <p class="sitemap-boundary">
-      這不是 HTTP 狀態或 Google 收錄檢查。Index
-      子檔只檢查連結文字與欄位，內容一律未檢查；不會自動載入。網址只顯示為文字，不提供點擊開站。
-    </p>
-    <div id="counts" class="sitemap-counts"></div>
+    <div id="counts" class="ui-readout"></div>
+    <p id="outcome" class="ui-notice"></p>
     <div id="diagnostics"></div>
     <div id="browse" hidden>
-      <div class="sitemap-browse-heading">
-        <h2>03 ／ 路徑與原始條目</h2>
-        <p class="help">
-          樹依解析後的 origin／pathname 分組，查詢參數保留在清單；不是網站導覽關係或爬取結果。無效
-          URL 留在清單，不塞入路徑樹。
-        </p>
-      </div>
+      <h3 class="sitemap-subtitle">路徑與條目</h3>
       <div class="sitemap-layout">
-        <aside class="sitemap-tree" aria-label="路徑樹" tabindex="0">
-          <div class="panel-heading">
-            <h3>路徑樹</h3>
-            <button id="reset-tree" class="text-button">所有路徑</button>
+        <section class="sitemap-tree" aria-label="路徑樹">
+          <div class="sitemap-tree-head">
+            <h4 class="sitemap-tree-title">路徑</h4>
+            <button id="reset-tree" type="button" class="ui-button ui-button--ghost ui-button--sm">
+              顯示全部
+            </button>
           </div>
-          <p id="tree-status" class="help">選取節點可篩選清單。</p>
+          <p id="tree-status" class="sitemap-meta"></p>
           <div id="tree"></div>
-        </aside>
-        <section class="sitemap-list" aria-label="過濾條目清單">
-          <div class="sitemap-filters">
-            <div>
-              <label for="search">搜尋 URL／lastmod</label
-              ><input id="search" type="search" autocomplete="off" placeholder="例如 /docs/…" />
-            </div>
-            <div>
-              <label for="entry-filter">條目狀態</label
-              ><select id="entry-filter">
-                <option value="all">全部條目</option>
-                <option value="issues">有診斷的條目</option>
-                <option value="duplicates">重複 URL</option>
-                <option value="invalid">無效條目</option>
-                <option value="unchecked">未檢查子檔</option>
-              </select>
-            </div>
+        </section>
+        <section class="sitemap-list" aria-label="條目清單">
+          <div class="ui-field-grid sitemap-filters">
+            <label class="ui-field">
+              <span class="ui-field-label">搜尋網址或日期</span>
+              <input
+                id="search"
+                class="ui-input"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="/docs/"
+              />
+            </label>
+            <label class="ui-field">
+              <span class="ui-field-label">條目狀態</span>
+              <span class="ui-select"
+                ><select id="entry-filter">
+                  <option value="all">全部條目</option>
+                  <option value="issues">有問題的條目</option>
+                  <option value="duplicates">重複網址</option>
+                  <option value="invalid">無效條目</option>
+                  <option value="unchecked">未檢查的子 Sitemap</option>
+                </select></span
+              >
+            </label>
           </div>
-          <p id="list-status" role="status" aria-live="polite" class="help"></p>
+          <p id="list-status" role="status" aria-live="polite" class="sitemap-meta"></p>
           <div id="entries"></div>
           <div id="entry-pages" class="sitemap-pages"></div>
         </section>
       </div>
     </div>
-  </section>
-  <section class="tool-guide sitemap-guide">
-    <h2>有列在 Sitemap，不代表已收錄。</h2>
-    <p>
-      本頁只檢查貼上的靜態內容，不確認 URL 是否可連線、HTTP
-      狀態、robots、canonical、網站所有權、內容更新時間或 Google 收錄。lastmod
-      格式正確也不代表日期真實。Sitemap index 的子檔必須另行貼上檢查，不會遞迴抓取。
-    </p>
-    <details>
-      <summary>Sitemap 0.9 支援範圍與限制</summary>
-      <ul>
-        <li>
-          只支援 XML 1.0、UTF-8 文字、精確 namespace
-          <code>http://www.sitemaps.org/schemas/sitemap/0.9</code>。根為 <code>urlset</code> 或
-          <code>sitemapindex</code>；直接子元素分別為
-          <code>url</code>／<code>sitemap</code>，欄位也須使用相同 namespace。可用 namespace
-          prefix。拒絕 DOCTYPE／entity 宣告，即使宣告樣式文字位於註解或 CDATA 內；內建 XML
-          字元參照在此安全檢查後才解碼。
-        </li>
-        <li>
-          每條目必須有一個直接 <code>loc</code>。可選 <code>lastmod</code>；urlset 另支援
-          <code>changefreq</code>（always、hourly、daily、weekly、monthly、yearly、never）與
-          <code>priority</code>（0–1 十進位）。Index 不接受
-          changefreq／priority。欄位去除首尾空白，不支援巢狀標記；重複欄位只保留第一值並明示不完整，不挑選有利值。
-        </li>
-        <li>
-          loc 為絕對 HTTP(S) URL，最多 2,047 UTF-16
-          字碼單元。不接受帳密、fragment、空白、反斜線、控制字元或無效百分比編碼。重複依去除首尾空白後的完整
-          loc 字串比較，不自動合併等價 URL；mixed host 依 URL 解析後 host（含非預設
-          port）與第一個合法 URL 比較，scheme 差異不算 host 不同，樹則依 origin 分組。
-        </li>
-        <li>
-          lastmod 支援 W3C Datetime 六種形式：<code>YYYY</code>、<code>YYYY-MM</code>、
-          <code>YYYY-MM-DD</code>，或完整日期加 <code>Thh:mmTZD</code>、
-          <code>Thh:mm:ssTZD</code>、<code>Thh:mm:ss.sTZD</code>。 時間必須帶 Z 或
-          ±HH:MM；秒可省略，秒的小數至少一位且受欄位長度限制。不接受 leap second；年份
-          0001–9999。檢查日曆與格式，不判斷是否為真實更新日。
-        </li>
-        <li>
-          協定上限 50,000 條目、52,428,800 未壓縮 bytes；本頁較小的本機上限是 10,000 條目、2,000,000
-          UTF-8 bytes、100,000 個 XML 元素、128 層。normalized 欄位與 pointer 合計最多 2,000,000
-          UTF-16 字碼單元，每欄位最多
-          4,096。超限拒絕，不將截斷結果視為通過。過長原始字串可在編碼前拒絕，此時 byte
-          數標為未量測。
-        </li>
-        <li>
-          圖片／影片／news／hreflang 等延伸標籤、未知子元素、非 namespace 宣告的屬性、mixed
-          text、processing instruction、重複欄位及巢狀標記皆明示不支援或不完整，不靜默忽略。XML
-          語法錯誤只提供文件層級定位，不回顯瀏覽器解析器原文。
-        </li>
-        <li>
-          來源 pointer 保留原始條目順序；行／欄位為原始文字的 UTF-16
-          位置，定位開啟標籤。缺漏欄位回到其條目。清單每頁 50 筆；樹每層分批顯示 60 節點，超過 12
-          層的剩餘路徑合併成一節點，不丟失清單條目。樹保留重複與 query 變體的條目數。
-        </li>
-      </ul>
-    </details>
-    <p>
-      免登入、不上傳、不永久保存、不建立分享
-      URL。編輯會清空舊結果；清除、重新整理或離開會丟棄內容。下載是你主動儲存靜態報告的例外；報告會含已提取
-      URL、欄位與來源位置，不含原始 XML，也不保證可公開分享。
-    </p>
   </section>
 </main>

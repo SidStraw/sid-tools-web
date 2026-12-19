@@ -1,9 +1,11 @@
 ---
 id: STW-47.5
 title: D5 簡易工具套用新樣板：json-diff、lighthouse、mock-api
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T19:07:00Z'
+updated_date: '2026-12-19T19:48:00Z'
 labels:
   - design
 dependencies:

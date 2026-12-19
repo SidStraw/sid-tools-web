@@ -1,9 +1,11 @@
 ---
 id: STW-47.10
 title: D10 大量說明工具套用新樣板（B）：openapi、openapi-fixture、sdl
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T19:07:00Z'
+updated_date: '2026-12-19T19:48:00Z'
 labels:
   - design
 dependencies:

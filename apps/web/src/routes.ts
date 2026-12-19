@@ -48,7 +48,7 @@ const devRoutes = [
     path: 'tools/semver/',
     label: 'SemVer 範圍',
     title: 'SemVer 範圍比較',
-    description: '對照兩個 npm 版本範圍，逐筆列出哪些版本被納入或排除及原因。資料不上傳。',
+    description: '對照兩個 npm 版本範圍，逐筆列出哪些版本被納入或排除，以及原因。',
   },
   {
     id: 'env-check',
@@ -56,7 +56,7 @@ const devRoutes = [
     path: 'tools/env-check/',
     label: '.env 預檢',
     title: '.env 預檢',
-    description: '比對 .env 與範本，找出缺漏、多餘、重複與空值。預設遮蔽，資料不上傳。',
+    description: '對照範本，找出 .env 缺少、多餘、重複和空白的鍵。',
   },
   {
     id: 'git-diff',
@@ -64,7 +64,7 @@ const devRoutes = [
     path: 'tools/git-diff/',
     label: 'Git diff 檢視',
     title: 'Git diff 檢視',
-    description: '瀏覽 Git unified diff，挑選要分享的檔案與 hunk，下載審查摘錄。資料不上傳。',
+    description: '瀏覽 Git diff 的檔案與 hunk，勾選要分享的部分，下載審查摘錄。',
   },
   {
     id: 'sitemap',
@@ -72,7 +72,7 @@ const devRoutes = [
     path: 'tools/sitemap/',
     label: 'Sitemap 預檢',
     title: 'Sitemap 預檢',
-    description: '檢查 Sitemap XML 結構、重複網址與 lastmod，依路徑樹瀏覽。不爬站。',
+    description: '檢查 Sitemap XML 的格式、重複網址和日期，並依路徑瀏覽條目。',
   },
   {
     id: 'explain',
@@ -80,7 +80,7 @@ const devRoutes = [
     path: 'tools/explain/',
     label: 'EXPLAIN 檢視',
     title: 'PostgreSQL EXPLAIN 計畫檢視',
-    description: '瀏覽 PostgreSQL EXPLAIN JSON 計畫樹，找出估計與實際 rows 落差。不連資料庫。',
+    description: '瀏覽 PostgreSQL EXPLAIN 的計畫樹，找出估計和實際 rows 落差大的節點。',
   },
   {
     id: 'palette',
@@ -96,7 +96,7 @@ const devRoutes = [
     path: 'tools/selectors/',
     label: 'Selector 比較',
     title: 'CSS Selector 特異性比較',
-    description: '比較 CSS selector 特異性，查看在 HTML 結構上的命中。不渲染 HTML。',
+    description: '比較 CSS selector 的特異性，並列出各自命中 HTML 片段裡的哪些元素。',
   },
   {
     id: 'sdl',

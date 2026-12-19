@@ -1,9 +1,11 @@
 ---
 id: STW-47.8
 title: D8 中等說明量工具套用新樣板：env-check、semver、git-diff、sitemap、explain、selectors
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T19:07:00Z'
+updated_date: '2026-12-19T19:48:00Z'
 labels:
   - design
 dependencies:

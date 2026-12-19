@@ -1,9 +1,11 @@
 ---
 id: STW-47.11
 title: D12 商業工具專區接上新 token 與元件
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T19:07:00Z'
+updated_date: '2026-12-19T19:48:00Z'
 labels:
   - design
 dependencies:

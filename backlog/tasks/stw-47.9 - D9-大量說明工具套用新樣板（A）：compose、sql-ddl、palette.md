@@ -1,9 +1,11 @@
 ---
 id: STW-47.9
 title: D9 大量說明工具套用新樣板（A）：compose、sql-ddl、palette
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T19:07:00Z'
+updated_date: '2026-12-19T19:48:00Z'
 labels:
   - design
 dependencies:

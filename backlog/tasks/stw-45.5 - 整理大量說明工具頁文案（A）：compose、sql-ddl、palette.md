@@ -1,9 +1,11 @@
 ---
 id: STW-45.5
 title: 整理大量說明工具頁文案（A）：compose、sql-ddl、palette
-status: Needs Refinement
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T18:26:00Z'
+updated_date: '2026-12-19T19:48:00Z'
 labels:
   - copy
   - ux-writing

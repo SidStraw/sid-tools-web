@@ -41,7 +41,7 @@ const basic = {
 export const fixtureDemos = {
   basic: {
     source: doc(basic),
-    note: '人工合成：required、enum、array uniqueItems 與基本 bounds。Response readOnly id 保留，writeOnly secret 不輸出也不視為 response 必填。改 seed 可影響符合條件的生成值；enum 仍是沿用來源 literals。',
+    note: '必填欄位、enum、不重複陣列和上下限；保留 readOnly 欄位，不輸出 writeOnly 欄位。',
   },
   inline: {
     source: doc(
@@ -53,14 +53,14 @@ export const fixtureDemos = {
       },
       { example: { title: 'Synthetic library copy' } },
     ),
-    note: '人工合成 inline example。先獨立驗證，通過才沿用；改 seed 不覆蓋有效 example。這是使用者確認為測試資料的來源內容，不是匿名化或觀測到的 server 回應。',
+    note: 'inline example 通過驗證就直接使用，改 seed 也不會覆蓋。',
   },
   fallback: {
     source: doc(
       { type: 'integer', minimum: 10, maximum: 20, default: 999 },
       { example: 'Synthetic invalid number' },
     ),
-    note: '人工合成無效 example：字串不符合 integer，保留 rejected provenance 與 warning，再 seeded fallback。Default 999 被忽略，不能當成觀測回應；fallback 通過也不隱藏拒絕原因。',
+    note: 'example 型別不符會被拒絕，改用 seed 產生；default 不會當成 example。',
   },
   schema: {
     source: doc(
@@ -77,14 +77,14 @@ export const fixtureDemos = {
         },
       },
     ),
-    note: '人工合成本機 $ref 與 root schema.example。分開顯示引用使用點與定義，/ 與 ~ 以 ~1／~0 表示，來源按鈕選取原始 UTF-16 範圍。',
+    note: '本機 $ref 和 schema example；可以分別跳到引用處和定義。',
   },
   named: {
     source: doc(
       { type: 'integer', minimum: 1, maximum: 100 },
       { examples: { Zulu: { value: 90 }, Alpha: { value: 10 } } },
     ),
-    note: '人工合成 named examples：未指定名稱時依排序選 Alpha，不依 seed 隨機選。可明確切換 Zulu；有效候選優先於生成。',
+    note: '沒有指定時用名稱排序第一個（Alpha），也可以改選 Zulu。',
   },
   unsupported: {
     source: JSON.stringify(
@@ -117,14 +117,14 @@ export const fixtureDemos = {
       null,
       2,
     ),
-    note: '人工合成拒絕案例：檢查可列出選擇，但 oneOf／format／external／recursive schema 不在支援子集內。檢查 ready 不代表 schema 有效；不 fetch、不猜、不產出可下載 fixture。',
+    note: 'oneOf、format、外部引用和循環引用不在支援範圍，不會產生 fixture。',
   },
   invalid: {
     source: 'openapi: 3.0.3\ninfo: {title: Synthetic, version: "1"}\npaths: &blocked {}\n',
-    note: '人工合成無效 YAML：anchors 不在允許的 YAML 1.2 JSON-compatible grammar。只在按檢查後解析，不把拒絕當成功。',
+    note: 'YAML 用了 anchor，檢查時會被拒絕。',
   },
   version: {
     source: 'openapi: 3.1.0\ninfo: {title: Synthetic, version: "1"}\npaths: {}\n',
-    note: '人工合成 3.1：只支援 OpenAPI 3.0.x，unsupported 無 fixture，不能推論完整 schema 有效性。',
+    note: 'OpenAPI 3.1 不支援，不會產生 fixture。',
   },
 } as const;

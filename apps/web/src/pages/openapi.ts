@@ -8,89 +8,99 @@ import type {
 } from '@sid-tools/core/openapi';
 export { html };
 const categoryLabels: Record<OasCategory, string> = {
-  breaking: 'Breaking · 結構不相容',
-  'non-breaking': 'Non-breaking · 靜態可相容',
-  review: 'Review · 需審查',
-  unknown: 'Unknown · 未知',
+  breaking: '不相容',
+  'non-breaking': '相容',
+  review: '需確認',
+  unknown: '無法判斷',
 };
 const statusLabels: Record<OpenApiComparison['status'], string> = {
-  complete: 'Complete · 靜態子集已覆蓋',
-  unknown: 'Unknown · 判斷不完整',
-  invalid: 'Invalid · 無有效比較',
-  unsupported: 'Unsupported · 不支援版本',
-  limit: 'Limit · 超過處理上限',
+  complete: '比較完成',
+  unknown: '部分無法判斷',
+  invalid: '格式錯誤',
+  unsupported: '版本不支援',
+  limit: '超過上限',
 };
+const sideStatusLabels: Record<OpenApiComparison['before']['status'], string> = {
+  valid: '格式正確',
+  invalid: '格式錯誤',
+  'unsupported-version': '版本不支援',
+  limit: '超過上限',
+};
+const directionLabels: Record<OasFinding['direction'], string> = {
+  request: 'Request',
+  response: 'Response',
+  contract: '合約層級',
+};
+const sideLabels = { before: '目前版本', after: '新版本' } as const;
 const reason = (finding: OasFinding) => {
   const request = finding.direction === 'request';
   const reasons: Record<string, string> = {
-    'operation-removed': '移除 operation，既有呼叫合約不再提供。',
-    'operation-added': '新增 operation，不收緊既有呼叫。',
-    'parameter-added': '新增參數；required 時收緊可接受的 request，optional 不收緊。',
-    'parameter-removed': '移除參數可能改變 server 對既有 request 的行為，需人工審查。',
-    'parameter-required-changed':
-      '參數必填改動；request 新增必填是 breaking，解除必填是 non-breaking。',
-    'request-body-added': '新增 body；required 收緊 request，optional 不收緊。',
-    'request-body-removed': '移除 request body 支援，需審查既有傳入內容的處理。',
-    'request-body-required-changed': 'Request body 必填改動：收緊 breaking，放寬 non-breaking。',
+    'operation-removed': '移除 operation，既有的呼叫無法再使用。',
+    'operation-added': '新增 operation，不影響既有的呼叫。',
+    'parameter-added': '新增參數；必填時會拒絕原本可以的 request，選填則不影響。',
+    'parameter-removed': '移除參數可能改變 server 處理既有 request 的方式，需人工確認。',
+    'parameter-required-changed': '參數改成必填屬於不相容，改成選填屬於相容。',
+    'request-body-added': '新增 request body；必填時不相容，選填則不影響。',
+    'request-body-removed': '不再接受 request body，需確認既有內容的處理方式。',
+    'request-body-required-changed': 'Request body 改成必填屬於不相容，改成選填屬於相容。',
     'schema-type-changed': request
-      ? 'Request 型別變動；number → integer 等收窄接受範圍 breaking，反向放寬 non-breaking；不相關型別替換 breaking。'
-      : 'Response 型別變動；integer → number 等削弱回傳保證 breaking，反向增強 non-breaking；不相關型別替換 breaking。',
+      ? 'Request 型別變動：number 改 integer 這類縮小接受範圍屬於不相容，反向相容；改成無關的型別屬於不相容。'
+      : 'Response 型別變動：integer 改 number 這類減少回傳保證屬於不相容，反向相容；改成無關的型別屬於不相容。',
     'nullable-changed': request
-      ? 'Request 禁止原本允許的 null 是 breaking；允許 null 是 non-breaking。'
-      : 'Response 從保證非 null 改為可回傳 null 是 breaking；反向 non-breaking。',
-    'nullable-enum-interaction': 'Nullable 與 enum 交互影響無法由此子集完整判定，保留 unknown。',
+      ? 'Request 不再接受 null 屬於不相容，開始接受 null 屬於相容。'
+      : 'Response 從不會回傳 null 改成可能回傳 null 屬於不相容，反向相容。',
+    'nullable-enum-interaction': 'nullable 和 enum 一起變動，無法判斷影響。',
     'enum-values-added': request
-      ? 'Enum 新值擴大 request 接受範圍，non-breaking。'
-      : 'Response enum 新值可能影響 exhaustive clients，列 review，不直接保證 breaking。',
+      ? 'Request 的 enum 新增值，可接受的範圍變大，屬於相容。'
+      : 'Response 的 enum 新增值，窮舉處理每個值的 client 可能要更新，需確認。',
     'enum-values-removed': request
-      ? '移除 request enum 值，收窄接受範圍 breaking。'
-      : 'Response enum 值減少，縮小回傳集合，non-breaking。',
+      ? 'Request 的 enum 移除值，可接受的範圍變小，屬於不相容。'
+      : 'Response 的 enum 移除值，回傳的值變少，屬於相容。',
     'enum-introduced': request
-      ? '新增 enum 約束收窄 request，breaking。'
-      : '新增 enum 約束增強 response 保證，non-breaking。',
+      ? 'Request 新增 enum 限制，可接受的範圍變小，屬於不相容。'
+      : 'Response 新增 enum 限制，回傳的保證變多，屬於相容。',
     'enum-removed': request
-      ? '解除 enum 約束放寬 request，non-breaking。'
-      : '解除 response enum 約束可能擴大回傳集合，需審查。',
+      ? 'Request 取消 enum 限制，可接受的範圍變大，屬於相容。'
+      : 'Response 取消 enum 限制，可能回傳新的值，需確認。',
     'required-property-added': request
-      ? 'Request property 新增必填，收窄接受範圍 breaking。'
-      : 'Response property 新增必填，增強回傳保證 non-breaking。',
+      ? 'Request 新增必填欄位，可接受的範圍變小，屬於不相容。'
+      : 'Response 新增必填欄位，回傳的保證變多，屬於相容。',
     'required-property-removed': request
-      ? 'Request property 解除必填，放寬接受範圍 non-breaking。'
-      : 'Response property 解除必填，削弱回傳保證 breaking。',
+      ? 'Request 欄位改成選填，可接受的範圍變大，屬於相容。'
+      : 'Response 欄位改成選填，回傳的保證變少，屬於不相容。',
     'property-added': request
-      ? '新增 request property；required 收緊，optional 不收緊。'
-      : '新增 response property，覆蓋規則內 non-breaking，非 client 執行保證。',
+      ? '新增 request 欄位；必填時不相容，選填則不影響。'
+      : '新增 response 欄位，依規則屬於相容；不代表每個 client 都能處理。',
     'property-removed': request
-      ? '移除 request property 的行為需人工審查。'
-      : '移除 response property，削弱既有回傳合約 breaking。',
-    'response-status-added': '新增 response status，需檢查 consumer 處理方式，列 review。',
+      ? '移除 request 欄位，需人工確認 server 的處理方式。'
+      : '移除 response 欄位，回傳的內容變少，屬於不相容。',
+    'response-status-added': '新增回應狀態碼，需確認 client 是否能處理。',
     'response-status-removed':
-      '移除成功 2XX（或沒有 2XX 時的 default）為 breaking；其他 status 移除需審查。',
+      '移除 2XX 成功回應（沒有 2XX 時為 default）屬於不相容；移除其他狀態碼需確認。',
     'media-added': request
-      ? '新增可接受 request media，non-breaking。'
-      : '新增 response media，需人工審查。',
-    'media-removed': '移除 media 支援是 breaking。',
+      ? '新增可接受的 request media type，屬於相容。'
+      : '新增 response media type，需人工確認。',
+    'media-removed': '移除 media type，屬於不相容。',
     'additional-properties-changed': request
-      ? 'Request additionalProperties 禁止原本允許的額外欄位是 breaking，反向 non-breaking。'
-      : 'Response 放寬額外欄位為 review，收窄為 non-breaking。',
+      ? 'Request 不再接受額外欄位屬於不相容，反向相容。'
+      : 'Response 開始允許額外欄位需確認，不再允許則屬於相容。',
     'direction-flag-changed':
-      'ReadOnly／writeOnly 改動需人工審查；request／response required 分別排除 readOnly／writeOnly。',
-    'deprecated-added': '新增 deprecated 註記，不移除結構；屬 non-breaking 提醒。',
-    'path-variable-renamed': '正規化位置相同的 path variable 重新命名，屬 non-breaking 結構變動。',
-    'schema-ref-unresolved': 'Schema 引用未能本機完整解析；不載入外部資源，不假設相容。',
-    'recursive-schema-unknown': '循環 schema 無法由此有界比較證明完整相容，保留 unknown。',
-    'unassessed-component-change': '未完整評估的 component 改動，不能只因未使用就假設安全。',
-    'extension-changed': 'Extension 的執行語意不在靜態子集內，變動為 unknown。',
-    'schema-constraint-unsupported':
-      '這項 schema facet／constraint 不在已證明的規則內，需人工判讀。',
+      'readOnly 或 writeOnly 變動需人工確認；request 的必填不含 readOnly，response 的必填不含 writeOnly。',
+    'deprecated-added': '標示為 deprecated，結構沒有改變，屬於相容。',
+    'path-variable-renamed': '路徑變數只改名稱、位置相同，屬於相容。',
+    'schema-ref-unresolved': '引用無法在文件內解析；外部引用不會載入，無法判斷。',
+    'recursive-schema-unknown': '循環的 schema 無法完整比較，無法判斷。',
+    'unassessed-component-change': '這個 component 的變動沒有完整比較；沒有被引用也不代表安全。',
+    'extension-changed': 'extension 的效果無法從文件判斷，無法判斷。',
+    'schema-constraint-unsupported': '這個 schema 限制不在比較範圍，需人工判讀。',
   };
   return (
     reasons[finding.rule] ??
     (finding.category === 'unknown'
-      ? '此規則超出可確認的靜態判斷；保留 unknown，查看逐側 issues。'
+      ? '這項變更無法從文件判斷，請看文件檢查的問題。'
       : finding.category === 'review'
-        ? '此合約改動需要人工審查實際 consumer／server 行為，不保證相容。'
-        : '依顯示方向套用固定靜態規則；分類不代表真實 consumer 執行結果。')
+        ? '這項變更需要人工確認 client 和 server 的實際行為。'
+        : '依上方的方向套用分類規則；不代表 client 的實際執行結果。')
   );
 };
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -202,6 +212,7 @@ export function mount(root: HTMLElement) {
       timer = undefined;
     }
     get<HTMLButtonElement>('cancel').disabled = true;
+    get('cancel').hidden = true;
   }
   function release() {
     for (const [url, timeout] of urls) {
@@ -237,14 +248,13 @@ export function mount(root: HTMLElement) {
       'summary',
       'counts',
       'issues',
-      'rules',
       'findings',
       'finding-detail',
       'selection-status',
       'export-status',
     ])
       get(id).replaceChildren();
-    get('status').textContent = '輸入已更新，舊 worker／結果／來源／匯出已丟棄；請重新比較。';
+    get('status').textContent = '輸入已變更，請重新比較。';
   }
   function failure(message: string) {
     stop();
@@ -252,7 +262,7 @@ export function mount(root: HTMLElement) {
     get('output').hidden = true;
     get('error').textContent = message;
     get('error').hidden = false;
-    get('status').textContent = '比較未完成；沒有主執行緒解析 fallback，也沒有相容結論。';
+    get('status').textContent = '比較沒有完成，請看錯誤訊息。';
   }
   function source(
     side: 'before' | 'after',
@@ -263,10 +273,11 @@ export function mount(root: HTMLElement) {
     const button = el(
       'button',
       value
-        ? `${label} · ${side} ${value.pointer || '(root)'} · L${value.line}:${value.column} · ${value.start}–${value.end}`
-        : `${label} · ${side} 無來源範圍`,
-      'text-button oas-source',
+        ? `${label} · ${sideLabels[side]} ${value.pointer || '(root)'} · 第 ${value.line} 行第 ${value.column} 欄`
+        : `${label} · ${sideLabels[side]}沒有來源位置`,
+      'api-source',
     );
+    button.type = 'button';
     button.disabled = !value;
     button.addEventListener(
       'click',
@@ -289,14 +300,14 @@ export function mount(root: HTMLElement) {
   ) {
     host.replaceChildren();
     if (!items.length) {
-      host.append(el('p', empty, 'help'));
+      host.append(el('p', empty, 'api-empty'));
       return;
     }
     let page = 0,
       controller = new AbortController();
     parentSignal.addEventListener('abort', () => controller.abort(), { once: true });
-    const rows = el('div'),
-      pages = el('div', '', 'oas-pages');
+    const rows = el('div', '', 'api-list'),
+      pages = el('div', '', 'api-pages');
     host.append(rows, pages);
     const show = () => {
       controller.abort();
@@ -306,8 +317,9 @@ export function mount(root: HTMLElement) {
       );
       pages.replaceChildren();
       if (items.length > 50) {
-        const previous = el('button', '上一頁', 'text-button'),
-          next = el('button', '下一頁', 'text-button');
+        const previous = el('button', '上一頁', 'ui-button ui-button--ghost ui-button--sm'),
+          next = el('button', '下一頁', 'ui-button ui-button--ghost ui-button--sm');
+        previous.type = next.type = 'button';
         previous.disabled = page === 0;
         next.disabled = (page + 1) * 50 >= items.length;
         previous.addEventListener(
@@ -328,7 +340,7 @@ export function mount(root: HTMLElement) {
         );
         pages.append(
           previous,
-          el('span', `${page + 1}/${Math.ceil(items.length / 50)} 頁 · ${items.length} 筆`),
+          el('span', `第 ${page + 1}/${Math.ceil(items.length / 50)} 頁，共 ${items.length} 筆`),
           next,
         );
       }
@@ -340,50 +352,47 @@ export function mount(root: HTMLElement) {
     detailEvents = new AbortController();
     const signal = detailEvents.signal,
       host = get('finding-detail');
+    const meta = el('p', '', 'api-row-meta');
+    meta.append(
+      el('span', categoryLabels[finding.category], 'api-tag'),
+      el('span', directionLabels[finding.direction]),
+    );
     host.replaceChildren(
-      el(
-        'span',
-        `${finding.direction.toUpperCase()} / ${categoryLabels[finding.category]}`,
-        'oas-badge',
-      ),
-      el('h3', finding.rule),
-      el('p', reason(finding), 'oas-reason'),
+      meta,
+      el('h4', finding.rule, 'api-detail-title'),
+      el('p', reason(finding)),
     );
     host.dataset.id = finding.id;
     host.dataset.rule = finding.rule;
     host.dataset.direction = finding.direction;
     get('selection-status').textContent =
-      `已選取 ${finding.operation ?? '共享／合約層級'} · ${finding.rule}`;
+      `已選取 ${finding.rule}（${finding.operation ?? '合約層級'}）`;
     if (finding.detail)
       host.append(
         el(
           'p',
-          `只顯示集合數量：before ${finding.detail.beforeCount} → after ${finding.detail.afterCount}，不回顯 enum literals。`,
-          'help',
+          `值的數量：目前版本 ${finding.detail.beforeCount} 個 → 新版本 ${finding.detail.afterCount} 個（不顯示實際值）。`,
+          'api-row-text',
         ),
       );
     host.append(
-      el('h4', '使用位置 · 原始 ref use site／直接位置'),
-      source('before', finding.before, '使用點', signal),
-      source('after', finding.after, '使用點', signal),
-      el('h4', '解析後定義 · 實際位置'),
+      el('h4', '引用位置'),
+      source('before', finding.before, '引用處', signal),
+      source('after', finding.after, '引用處', signal),
+      el('h4', '定義位置'),
       source('before', finding.definitionBefore, '定義', signal),
       source('after', finding.definitionAfter, '定義', signal),
-    );
-    host.append(
-      el('h4', `受影響操作 · ${finding.affectedCount} 個（最多列前 20）`),
-      el('p', '來自此規則／方向／共享定義的合併使用點，不是所有真實 client 或傳遞影響。', 'help'),
+      el('h4', `受影響的操作：${finding.affectedCount} 個（最多列出前 20 個）`),
     );
     if (!finding.uses.length)
-      host.append(
-        el('p', finding.operation ?? '此合約層 finding 沒有可列出的 operation 使用點。', 'help'),
-      );
+      host.append(el('p', finding.operation ?? '這筆變更沒有對應的操作。', 'api-row-text'));
     for (const use of finding.uses) {
-      const row = el('div', '', 'oas-use');
+      const row = el('div', '', 'api-use');
+      row.dataset.item = 'use';
       row.append(
-        el('code', use.operation),
-        source('before', use.before, '操作使用點', signal),
-        source('after', use.after, '操作使用點', signal),
+        el('code', use.operation, 'api-code'),
+        source('before', use.before, '操作引用處', signal),
+        source('after', use.after, '操作引用處', signal),
       );
       host.append(row);
     }
@@ -397,7 +406,7 @@ export function mount(root: HTMLElement) {
     listEvents = new AbortController();
     detailEvents.abort();
     get('finding-detail').replaceChildren();
-    get('selection-status').textContent = '選一個規則，查看原因、JSON Pointers 與原始來源。';
+    get('selection-status').textContent = '選一筆變更，查看原因和位置。';
     if (!report) return;
     const category = get<HTMLSelectElement>('category').value,
       direction = get<HTMLSelectElement>('direction').value,
@@ -420,32 +429,38 @@ export function mount(root: HTMLElement) {
       get('findings'),
       filtered,
       (finding, signal) => {
-        const row = el('article', '', 'oas-finding');
+        const row = el('article', '', 'api-row');
+        row.dataset.item = 'finding';
         row.dataset.direction = finding.direction;
         row.dataset.category = finding.category;
         row.dataset.rule = finding.rule;
-        const header = el('div', '', 'oas-finding-meta');
+        const header = el('p', '', 'api-row-meta');
         header.append(
-          el('span', finding.direction.toUpperCase()),
-          el('span', categoryLabels[finding.category]),
+          el('span', categoryLabels[finding.category], 'api-tag'),
+          el('span', directionLabels[finding.direction]),
         );
-        const button = el('button', finding.rule, 'text-button oas-finding-button');
+        const button = el('button', finding.rule, 'api-row-button');
+        button.type = 'button';
         button.dataset.finding = finding.id;
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', () => select(finding), { signal });
         row.append(
           header,
           button,
-          el('p', reason(finding), 'oas-row-reason'),
-          el('code', finding.operation ?? `${finding.affectedCount} 個操作／合約層級`),
+          el('p', reason(finding), 'api-row-text'),
+          el(
+            'code',
+            finding.operation ?? `${finding.affectedCount} 個操作（共用定義）`,
+            'api-code api-row-text',
+          ),
         );
         return row;
       },
       ['invalid', 'unsupported', 'limit'].includes(report.status)
-        ? '沒有有效比較 findings；不可當成沒有變更。'
+        ? '沒有比較結果，不能當成沒有變更。'
         : report.findings.length
-          ? '此篩選沒有 findings；請查看整份狀態與逐側 issues。'
-          : '此子集沒有 findings；仍須查看 status 與逐側 issues，不是相容保證。',
+          ? '沒有符合篩選條件的變更。'
+          : '沒有找到變更；這不代表 client 一定不受影響。',
       listEvents.signal,
     );
     if (filtered[0]) select(filtered[0]);
@@ -455,63 +470,73 @@ export function mount(root: HTMLElement) {
     const current = report;
     get('report-state').textContent = statusLabels[current.status];
     get('report-state').dataset.state = current.status;
-    get('summary').textContent =
+    const summary = get('summary');
+    summary.className =
+      current.status === 'complete' ? 'ui-notice' : 'ui-notice ui-notice--warning';
+    summary.textContent =
       current.status === 'unknown'
-        ? '判斷不完整：unknown finding 計數即使為 0，逐側 issues／引用／比較預算仍可能阻止完整結論。'
+        ? '結果不完整：有項目無法判斷。「無法判斷」的計數即使為 0，文件問題或引用仍可能讓結果不完整。'
         : current.status === 'complete'
-          ? '已覆蓋此靜態子集，不代表 compatible。仍可能有 breaking／review；零 findings 也不是 consumer 安全保證。'
-          : `未產生完整有效比較：${current.status}。沒有 findings 不等於沒有變更或相容。`;
+          ? '支援的項目都比較過了。這不代表相容：仍可能有不相容或需確認的變更。'
+          : `沒有比較結果（${statusLabels[current.status]}）。沒有列出變更不等於沒有變更。`;
     for (const category of Object.keys(categoryLabels) as OasCategory[]) {
-      const card = el('div', '', 'oas-count');
-      card.dataset.category = category;
-      card.append(
-        el('strong', String(current.counts[category])),
-        el('span', categoryLabels[category]),
+      const stat = el('p', '', 'ui-readout-stat');
+      stat.dataset.item = 'count';
+      stat.dataset.category = category;
+      stat.append(
+        el('strong', String(current.counts[category]), 'ui-readout-value'),
+        el('span', categoryLabels[category], 'ui-readout-unit'),
       );
-      get('counts').append(card);
+      get('counts').append(stat);
     }
     for (const side of ['before', 'after'] as const) {
-      const box = el('section');
+      const box = el('section', '', 'api-side');
       box.append(
         el(
-          'h3',
-          `${side === 'before' ? 'Before' : 'After'} · ${current[side].status} · ${current[side].version ?? '版本不可用'} · ${current[side].refs} refs`,
+          'h4',
+          `${sideLabels[side]}：${sideStatusLabels[current[side].status]} · ${current[side].version ?? '無法判斷版本'} · ${current[side].refs} 個 $ref`,
+          'api-side-title',
         ),
-        el('p', 'Valid 僅 parser／root 檢查，不是完整 OAS validation。', 'help'),
       );
+      if (current[side].status === 'valid')
+        box.append(el('p', '格式檢查通過，不代表文件完全符合 OpenAPI 規格。', 'api-row-text'));
       const list = el('div');
       box.append(list);
       paged(
         list,
         current[side].issues,
         (issue, signal) => {
-          const row = el('div', '', 'oas-issue');
+          const row = el('div', '', 'api-row');
+          row.dataset.item = 'issue';
           row.dataset.code = issue.code;
           row.dataset.severity = issue.severity;
-          row.append(
-            el('strong', issue.severity),
-            el('code', issue.code),
-            source(side, issue.location, '問題位置', signal),
+          const meta = el('p', '', 'api-row-meta');
+          meta.append(
+            el('span', issue.severity === 'error' ? '錯誤' : '警告', 'api-tag'),
+            el('code', issue.code, 'api-code'),
           );
+          row.append(meta, source(side, issue.location, '問題位置', signal));
           return row;
         },
-        '沒有已回報 issue；仍只代表已覆蓋的子集。',
+        '沒有發現問題。',
         resultEvents.signal,
       );
       get('issues').append(box);
     }
-    get('rules').replaceChildren(...current.rules.map((rule) => el('li', rule)));
     get('output').hidden = false;
     findings();
     get('status').textContent =
-      `比較完成 · ${statusLabels[current.status]}。worker 已終止；請查看逐側 issues。`;
+      current.status === 'complete'
+        ? `比較完成，找到 ${current.findings.length} 筆變更。`
+        : `比較結束：${statusLabels[current.status]}。`;
+    get('output-title').focus();
   }
   for (const input of [before, after])
     input.addEventListener(
       'input',
       () => {
         reset();
-        get('demo-note').textContent = '自訂輸入，舊案例預期不適用於編輯後的內容。';
+        get('demo-note').hidden = true;
       },
       { signal: events.signal },
     );
@@ -531,7 +556,8 @@ export function mount(root: HTMLElement) {
         before.value = demo.before;
         after.value = demo.after;
         get('demo-note').textContent = demo.note;
-        get('status').textContent = '固定合成案例已載入；按比較才啟動專用 worker。';
+        get('demo-note').hidden = false;
+        get('status').textContent = '已載入範例，按「比較合約」查看結果。';
       },
       { signal: events.signal },
     );
@@ -540,24 +566,25 @@ export function mount(root: HTMLElement) {
     () => {
       reset();
       const token = revision;
-      get('status').textContent = '專用 worker 正在本機比較，最多等待 20 秒；可取消。';
+      get('status').textContent = '比較中…';
       try {
         const current = new Worker(new URL('../openapi.worker.ts', import.meta.url), {
           type: 'module',
         });
         worker = current;
         get<HTMLButtonElement>('cancel').disabled = false;
+        get('cancel').hidden = false;
         timer = setTimeout(() => {
           if (token !== revision || worker !== current) return;
-          failure('比較逾時（20 秒），worker 已終止；未取得完整結論。');
+          failure('比較超過 20 秒仍未完成，已停止。請縮小文件後再試。');
         }, 20000);
         current.onerror = () => {
           if (token !== revision || worker !== current) return;
-          failure('Worker 載入或執行失敗，已終止；不在主執行緒重試解析。');
+          failure('背景處理載入或執行失敗。請重新整理頁面再試。');
         };
         current.onmessageerror = () => {
           if (token !== revision || worker !== current) return;
-          failure('Worker 訊息無法讀取，已終止；沒有可用比較結論。');
+          failure('無法讀取比較結果。請再試一次。');
         };
         current.onmessage = (event: MessageEvent<unknown>) => {
           if (
@@ -568,7 +595,7 @@ export function mount(root: HTMLElement) {
           )
             return;
           if (event.data.kind === 'failure') {
-            failure('Worker 無法完成比較，已終止；未取得完整結論。');
+            failure('無法完成比較。請檢查文件後再試。');
             return;
           }
           if (event.data.kind !== 'result' || !reportMessage(event.data.report)) return;
@@ -578,7 +605,7 @@ export function mount(root: HTMLElement) {
             render();
           } catch {
             reset();
-            failure('無法顯示 worker 結果；沒有可用比較結論。');
+            failure('無法顯示比較結果。請再試一次。');
           }
         };
         current.postMessage({
@@ -588,7 +615,7 @@ export function mount(root: HTMLElement) {
           after: after.value,
         });
       } catch {
-        failure('無法啟動專用 worker；沒有主執行緒 fallback，未完成比較。');
+        failure('無法啟動比較。請重新整理頁面再試。');
       }
     },
     { signal: events.signal },
@@ -597,7 +624,7 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       reset();
-      get('status').textContent = '已取消並終止 worker，沒有完整比較結論；輸入保留，可重新比較。';
+      get('status').textContent = '已取消比較，輸入保留。';
     },
     { signal: events.signal },
   );
@@ -607,8 +634,8 @@ export function mount(root: HTMLElement) {
       reset();
       before.value = '';
       after.value = '';
-      get('demo-note').textContent = '固定案例都是人工合成，不是外部服務或客戶資料。';
-      get('status').textContent = '兩份文件、worker、結果與匯出已清除。';
+      get('demo-note').hidden = true;
+      get('status').textContent = '已清除兩份合約和結果。';
       before.focus();
     },
     { signal: events.signal },
@@ -626,7 +653,7 @@ export function mount(root: HTMLElement) {
       if (!report || !get<HTMLInputElement>('export-confirm').checked) return;
       const current = report,
         token = revision;
-      get('export-status').textContent = '正在準備明確投影摘要…';
+      get('export-status').textContent = '正在準備摘要…';
       void import('@sid-tools/core/openapi')
         .then((core) => {
           if (
@@ -650,16 +677,15 @@ export function mount(root: HTMLElement) {
             link.href = url;
             link.download = 'openapi-static-summary.json';
             link.click();
-            get('export-status').textContent =
-              '已建立縮減摘要；名稱／pointers 仍可能敏感，分享前請檢查。';
+            get('export-status').textContent = '已下載摘要，分享前請檢查名稱和路徑。';
           } catch {
             release();
-            get('export-status').textContent = '無法建立摘要；不退回原始 report 或原始文件匯出。';
+            get('export-status').textContent = '無法建立摘要，沒有匯出任何內容。';
           }
         })
         .catch(() => {
           if (token === revision)
-            get('export-status').textContent = '無法載入摘要工具；沒有匯出原始文件。';
+            get('export-status').textContent = '無法載入下載功能，沒有匯出任何內容。';
         });
     },
     { signal: events.signal },

@@ -1,192 +1,246 @@
-<main class="utility-main sdl-main">
-  <section class="tool-intro">
-    <p class="eyebrow">API 與資料</p>
+<main class="tool-page">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">API 與資料</p>
     <h1>GraphQL Schema 差異</h1>
-    <p class="intro-copy">
-      改 schema 會不會影響既有查詢？比較兩份 SDL，分出 breaking、dangerous 與一般變更。
-    </p>
-    <div class="intro-tags"><span>不連線 API</span><span>不執行 resolver</span></div>
-  </section>
-  <section class="utility-panel" aria-label="兩份 SDL 輸入">
-    <div class="panel-heading">
-      <h2>01 ／ 放進這一次改動</h2>
-      <span class="sdl-side-note">BEFORE → AFTER</span>
-    </div>
-    <div class="sdl-demos" aria-label="人工合成固定範例">
-      <button id="demo" class="text-button">型別與欄位</button
-      ><button id="demo-variance" class="text-button">Input / Output</button
-      ><button id="demo-defaults" class="text-button">Argument / Default</button
-      ><button id="demo-unknown" class="text-button">Directive 未知</button
-      ><button id="demo-ambiguous" class="text-button">來源歸屬不明</button
-      ><button id="demo-invalid" class="text-button">無效 Extension</button>
-    </div>
-    <p id="demo-note" class="help">人工合成範例供核對，不是外部服務或真實客戶 schema。</p>
-    <div class="sdl-inputs">
-      <div>
-        <label for="before">Before · 目前 SDL</label
-        ><textarea
-          id="before"
-          spellcheck="false"
-          wrap="off"
-          autocomplete="off"
-          autocapitalize="off"
-          placeholder="type Query { book: String }"
-          aria-describedby="sdl-limits"
-        ></textarea>
-      </div>
-      <div>
-        <label for="after">After · 擬議 SDL</label
-        ><textarea
-          id="after"
-          spellcheck="false"
-          wrap="off"
-          autocomplete="off"
-          autocapitalize="off"
-          placeholder="type Query { book: String! }"
-          aria-describedby="sdl-limits"
-        ></textarea>
-      </div>
-    </div>
-    <p id="sdl-limits" class="help">
-      每側最多 100,000 UTF-16 字碼單元、10,000 tokens、64 types（含 extensions）、500 members、1,000
-      直接引用；nesting 24、AST depth 64／nodes 6,000、interface depth 16。合計最多 1,000
-      changes，超限整份拒絕，不當成完整的截斷報告。
-    </p>
-    <div class="tool-actions">
-      <button id="run" class="button primary">比較 SDL <span aria-hidden="true">→</span></button
-      ><button id="clear" class="button secondary">清除內容</button
-      ><span id="status" role="status" aria-live="polite">貼入兩份 SDL，或先試一個固定範例。</span>
-    </div>
-    <p id="error" class="notice" role="alert" hidden></p>
-  </section>
-  <section id="output" hidden aria-label="SDL 靜態比較結果">
-    <section class="utility-panel">
-      <div class="panel-heading">
-        <h2>02 ／ 分類，不省略不確定性</h2>
-        <span id="report-state" class="sdl-report-state"></span>
-      </div>
-      <p id="summary" class="result-notice" role="status"></p>
-      <div id="counts" class="sdl-counts"></div>
-      <div class="sdl-rules">
-        <p>
-          <strong>Output 回傳保證</strong><br />String → String!：non-breaking；String! →
-          String：breaking。
-        </p>
-        <p>
-          <strong>Input 可接受範圍</strong><br />String → String!：breaking；反向 non-breaking。新增
-          required input／argument 需考慮 default。
-        </p>
-      </div>
-      <p class="help">
-        既有 nullable input 改 NonNull，即使同時加 default，固定分類器仍列 breaking。既有 default
-        新增為 non-breaking，改動／移除為 dangerous。optional input／argument 新增保守列
-        dangerous。List／NonNull wrappers 依位置遞迴比較，非單看驚嘆號。
-      </p>
-      <div id="issues" class="sdl-issues"></div>
-      <details class="sdl-scope">
-        <summary>這份報告涵蓋什麼，沒有證明什麼</summary>
-        <ul id="scope"></ul>
-        <p class="help">
-          Complete 只代表此靜態子集的分類／來源覆蓋，不等於 operational compatibility。自訂
-          directive applications 即使未變也 unknown；custom scalar、resolver、client
-          usage、授權、資料與執行效果不在此分析內。GraphQL 座標不是 JSON
-          Pointer；引用是直接關係，不是傳遞影響樹。
-        </p>
+    <p class="ui-page-lede">比較兩份 GraphQL SDL，依相容性分類變更，並追查型別之間的引用。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">兩份 Schema</h2>
+      <details class="ui-menu">
+        <summary class="ui-button ui-button--ghost ui-button--sm">載入範例</summary>
+        <div class="ui-menu-list">
+          <button id="demo" type="button" class="ui-menu-item">型別與欄位</button>
+          <button id="demo-variance" type="button" class="ui-menu-item">
+            Input 和 output 方向
+          </button>
+          <button id="demo-defaults" type="button" class="ui-menu-item">Argument 預設值</button>
+          <button id="demo-unknown" type="button" class="ui-menu-item">自訂 directive</button>
+          <button id="demo-ambiguous" type="button" class="ui-menu-item">無法對應位置</button>
+          <button id="demo-invalid" type="button" class="ui-menu-item">無效的 extension</button>
+        </div>
       </details>
-    </section>
-    <section class="utility-panel">
-      <div class="panel-heading">
-        <h2>03 ／ 從變更，走回實際定義</h2>
-        <span class="sdl-side-note">分類 ≠ 確定目標 ≠ 執行影響</span>
+    </div>
+    <div class="ui-field-grid">
+      <label class="ui-field">
+        <span class="ui-field-label">目前版本</span>
+        <textarea
+          id="before"
+          class="ui-textarea api-code-input"
+          spellcheck="false"
+          wrap="off"
+          autocomplete="off"
+          autocapitalize="off"
+          translate="no"
+          aria-describedby="demo-note"
+          placeholder="type Query { book: String }"
+        ></textarea>
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">新版本</span>
+        <textarea
+          id="after"
+          class="ui-textarea api-code-input"
+          spellcheck="false"
+          wrap="off"
+          autocomplete="off"
+          autocapitalize="off"
+          translate="no"
+          aria-describedby="demo-note"
+          placeholder="type Query { book: String! }"
+        ></textarea>
+      </label>
+      <p id="demo-note" class="ui-field-help ui-field--wide" hidden></p>
+    </div>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>分類依 graphql 17.0.2 的規則，只比較 SDL 文字，不連線 API，也不執行 resolver。</li>
+          <li>
+            每份最多約 100 KB（100,000 個 UTF-16 字元）、10,000 個 token、64 個型別（含
+            extension）、500 個成員、1,000 個直接引用。
+          </li>
+          <li>巢狀最多 24 層，語法樹最多 64 層、6,000 個節點，interface 繼承最多 16 層。</li>
+          <li>兩份合計最多 1,000 筆變更。超過任何上限就不比較，不會回傳部分結果。</li>
+          <li>
+            自訂 directive 即使沒有變動，也列為無法判斷；custom scalar、resolver、client
+            查詢、權限、資料和執行效果都不在分析範圍。
+          </li>
+          <li>型別引用只列直接關係，不代表使用量或間接影響。</li>
+          <li>摘要裡的型別和欄位名稱可能含敏感資訊。</li>
+        </ul>
       </div>
-      <div class="sdl-review">
-        <section aria-label="變更清單">
-          <label for="category">分類篩選</label
-          ><select id="category">
-            <option value="all">全部分類</option>
-            <option value="breaking">Breaking · 結構不相容</option>
-            <option value="dangerous">Dangerous · 需審查</option>
-            <option value="non-breaking">Non-breaking · 靜態可相容</option>
-            <option value="unknown">Unknown · 未知影響</option>
-          </select>
-          <div id="changes"></div>
-        </section>
-        <section class="sdl-detail" aria-label="變更原因與來源">
+    </details>
+    <div class="ui-actions">
+      <button id="run" type="button" class="ui-button ui-button--primary">比較 Schema</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">
+        貼上兩份 SDL，或載入範例。
+      </p>
+    </div>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
+  </section>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">比較結果</h2>
+    </div>
+    <div class="ui-readout">
+      <div id="counts" class="ui-readout-stats"></div>
+      <ul class="ui-readout-conditions">
+        <li id="report-state"></li>
+        <li>依 graphql 17.0.2</li>
+      </ul>
+    </div>
+    <p id="summary" class="ui-notice" role="status"></p>
+    <section class="api-section" aria-labelledby="issues-title">
+      <h3 id="issues-title" class="api-section-title">文件檢查</h3>
+      <div id="issues" class="api-sides"></div>
+    </section>
+    <section class="api-section" aria-labelledby="changes-title">
+      <h3 id="changes-title" class="api-section-title">變更清單</h3>
+      <div class="api-filters">
+        <label class="ui-field">
+          <span class="ui-field-label">分類</span>
+          <span class="ui-select">
+            <select id="category">
+              <option value="all">全部分類</option>
+              <option value="breaking">不相容</option>
+              <option value="dangerous">有風險</option>
+              <option value="non-breaking">相容</option>
+              <option value="unknown">無法判斷</option>
+            </select>
+          </span>
+        </label>
+      </div>
+      <div class="api-split">
+        <div id="changes" aria-label="變更清單"></div>
+        <div class="api-detail" aria-label="變更詳情">
           <div id="change-detail"></div>
-        </section>
+        </div>
       </div>
     </section>
-    <section class="utility-panel">
-      <div class="panel-heading">
-        <h2>04 ／ 逐側型別與欄位導覽</h2>
-        <span class="sdl-side-note">歸屬不明，仍可獨立查看座標</span>
-      </div>
-      <div class="sdl-navigation">
-        <section aria-label="來源座標清單">
-          <div class="sdl-nav-controls">
-            <div>
-              <label for="side">檢視側</label
-              ><select id="side">
-                <option value="before">Before</option>
-                <option value="after">After</option>
-              </select>
-            </div>
-            <div>
-              <label for="type-filter">型別</label
-              ><select id="type-filter">
-                <option value="all">所有型別／座標</option>
-              </select>
-            </div>
-          </div>
-          <label for="coordinate-search">篩選座標（型別／欄位／argument）</label
-          ><input
+    <section class="api-section" aria-labelledby="coordinates-title">
+      <h3 id="coordinates-title" class="api-section-title">型別與欄位</h3>
+      <div class="api-filters">
+        <label class="ui-field">
+          <span class="ui-field-label">版本</span>
+          <span class="ui-select">
+            <select id="side">
+              <option value="before">目前版本</option>
+              <option value="after">新版本</option>
+            </select>
+          </span>
+        </label>
+        <label class="ui-field">
+          <span class="ui-field-label">型別</span>
+          <span class="ui-select">
+            <select id="type-filter">
+              <option value="all">全部型別</option>
+            </select>
+          </span>
+        </label>
+        <label class="ui-field">
+          <span class="ui-field-label">搜尋</span>
+          <input
             id="coordinate-search"
+            class="ui-input"
             type="search"
             autocomplete="off"
-            placeholder="例如 Book.title 或 Query.book(id:)"
+            spellcheck="false"
+            placeholder="Book.title 或 Query.book(id:)"
           />
-          <div id="coordinates"></div>
-        </section>
-        <section class="sdl-detail" aria-label="定義與直接型別引用">
-          <p id="selection-status" role="status" aria-live="polite" class="help">
-            選一個座標，查看 signature、實際來源與直接引用。
-          </p>
+        </label>
+      </div>
+      <div class="api-split">
+        <div id="coordinates" aria-label="型別與欄位清單"></div>
+        <div class="api-detail" aria-label="定義與直接引用">
+          <p id="selection-status" class="api-meta" role="status" aria-live="polite"></p>
           <div id="coordinate-detail"></div>
-        </section>
+        </div>
       </div>
     </section>
-    <section class="utility-panel sdl-export">
-      <div>
-        <h2>05 ／ 帶走刻意縮減的報告</h2>
-        <p class="help">
-          僅匯出核心 exportSdlComparison()
-          的明確投影：狀態、分類／codes／IDs、mapping、座標位置／名稱、直接引用、scope／limits。不含原始
-          SDL、signature、reason、description、default／directive arguments
-          或錯誤原文。名稱與座標仍可能敏感，這不是匿名化。
-        </p>
-        <label class="sdl-confirm"
-          ><input id="export-confirm" type="checkbox" />
-          我已檢查名稱／座標，了解匯出仍可能含敏感資訊。</label
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">分類規則</h3></summary>
+      <div class="ui-disclosure-body">
+        <div
+          id="variance-rules"
+          class="ui-table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="分類規則"
         >
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th scope="col">位置</th>
+                <th scope="col">變更</th>
+                <th scope="col">分類</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Output 欄位</td>
+                <td><code translate="no">String</code> → <code translate="no">String!</code></td>
+                <td>相容</td>
+              </tr>
+              <tr>
+                <td>Output 欄位</td>
+                <td><code translate="no">String!</code> → <code translate="no">String</code></td>
+                <td>不相容</td>
+              </tr>
+              <tr>
+                <td>Input 欄位、argument</td>
+                <td><code translate="no">String</code> → <code translate="no">String!</code></td>
+                <td>不相容，即使同時加上預設值</td>
+              </tr>
+              <tr>
+                <td>Input 欄位、argument</td>
+                <td><code translate="no">String!</code> → <code translate="no">String</code></td>
+                <td>相容</td>
+              </tr>
+              <tr>
+                <td>預設值</td>
+                <td>新增</td>
+                <td>相容</td>
+              </tr>
+              <tr>
+                <td>預設值</td>
+                <td>修改或移除</td>
+                <td>有風險</td>
+              </tr>
+              <tr>
+                <td>選填 input 欄位、argument</td>
+                <td>新增</td>
+                <td>有風險</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li>List 和非 null 標記依位置逐層比較，不只看驚嘆號。</li>
+          <li>有風險：可能影響既有查詢，需人工確認。</li>
+          <li>無法判斷：來自自訂 directive，或變更無法對應到確切位置。</li>
+          <li>比較完成只代表 SDL 的分類完整，不代表 client 查詢和執行一定相容。</li>
+        </ul>
       </div>
-      <div>
-        <button id="export" class="button secondary" disabled>下載縮減 JSON</button>
-        <p id="export-status" role="status" class="help"></p>
+    </details>
+    <section class="api-section" aria-labelledby="export-title">
+      <h3 id="export-title" class="api-section-title">下載摘要</h3>
+      <p class="ui-field-help">
+        摘要只含狀態、分類、變更代碼、型別與欄位名稱和位置，不含 SDL、signature、原因說明、預設值和
+        directive 參數。名稱仍可能含敏感資訊。
+      </p>
+      <label class="api-confirm">
+        <input id="export-confirm" type="checkbox" />
+        <span>我已檢查型別和欄位名稱，可以下載</span>
+      </label>
+      <div class="api-downloads">
+        <button id="export" type="button" class="ui-button ui-button--secondary" disabled>
+          下載摘要 JSON
+        </button>
+        <p id="export-status" class="ui-status" role="status"></p>
       </div>
     </section>
-  </section>
-  <section class="tool-guide sdl-guide">
-    <h2>用靜態證據，開始下一步審查。</h2>
-    <p>
-      免登入。SDL 只在目前頁面的記憶體中處理，不上傳、不連線 endpoint、不永久保存、不放入
-      query／hash／分享
-      URL。編輯、清除、重整或離開會丟棄舊結果。只有你主動下載才產生本機檔案；分享前請檢查。
-    </p>
-    <p>
-      分類使用固定 graphql@17.0.2。Breaking 表示這份靜態規則下的結構不相容；dangerous
-      需要人工審查；non-breaking 也不是服務或查詢安全保證；unknown 可能來自 directive
-      或無法確認變更歸屬，報告狀態與 unknown 計數需分開看。候選／無對應不得當成確定來源，reason
-      僅為文字說明，不用它猜連結。
-    </p>
   </section>
 </main>

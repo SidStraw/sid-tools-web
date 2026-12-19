@@ -1,6 +1,13 @@
 import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
+// Samples sit in the SampleMenu; open it before choosing one.
+async function pickDemo(page: Page, id = 'demo') {
+  const menu = page.locator('#workspace details.ui-menu');
+  if (!(await menu.evaluate((node) => (node as HTMLDetailsElement).open)))
+    await menu.locator('summary').click();
+  await page.locator(`#${id}`).click();
+}
 const doc = (schema: unknown, extra: Record<string, unknown> = {}, path = '/test') =>
   JSON.stringify(
     {
@@ -23,7 +30,7 @@ const doc = (schema: unknown, extra: Record<string, unknown> = {}, path = '/test
     2,
   );
 async function inspect(page: Page, id = 'demo') {
-  await page.locator(`#${id}`).click();
+  await pickDemo(page, id);
   await page.locator('#inspect').click();
   await expect(page.locator('#inspection')).toBeVisible();
 }
@@ -177,7 +184,7 @@ test('explicit inspection and actual choices only; dedicated real workers, confi
   await page.goto('tools/openapi-fixture/');
   await expect(page.locator('#route-loading')).toBeHidden();
   expect(workerUrls).toEqual([]);
-  await page.locator('#demo').click();
+  await pickDemo(page);
   expect(workerUrls).toEqual([]);
   await expect(page.locator('#source-confirm')).not.toBeChecked();
   await page.locator('#inspect').click();
@@ -212,7 +219,9 @@ test('explicit inspection and actual choices only; dedicated real workers, confi
   expect(fixture.tags).toHaveLength(3);
   expect(new Set(fixture.tags).size).toBe(3);
   expect(fixture).not.toHaveProperty('secret');
-  await expect(page.locator('.fx-provenance[data-kind=enum]')).toContainText('user-asserted');
+  await expect(page.locator('[data-item=provenance][data-kind=enum]')).toContainText(
+    '沿用文件裡的值',
+  );
   expect(workerUrls.length).toBe(3);
   await expect.poll(() => page.workers().length).toBe(0);
 });
@@ -252,7 +261,7 @@ test('valid inline and sorted named examples keep priority over seed; named expl
   await choose(page);
   await generate(page);
   await expect(page.locator('#fixture')).toHaveText('{"title":"Synthetic library copy"}');
-  await expect(page.locator('.fx-provenance[data-kind=media-example]')).toHaveAttribute(
+  await expect(page.locator('[data-item=provenance][data-kind=media-example]')).toHaveAttribute(
     'data-outcome',
     'used',
   );
@@ -260,7 +269,7 @@ test('valid inline and sorted named examples keep priority over seed; named expl
   await generate(page);
   await expect(page.locator('#fixture')).toHaveText('{"title":"Synthetic library copy"}');
   await page
-    .locator('.fx-provenance[data-kind=media-example] button')
+    .locator('[data-item=provenance][data-kind=media-example] button')
     .filter({ hasText: '定義 ·' })
     .click();
   await expect(page.locator('#source')).toBeFocused();
@@ -278,7 +287,7 @@ test('valid inline and sorted named examples keep priority over seed; named expl
   await expect(page.locator('#output')).toBeHidden();
   await generate(page);
   await expect(page.locator('#fixture')).toHaveText('90');
-  await expect(page.locator('.fx-provenance[data-kind=named-example]')).toContainText(
+  await expect(page.locator('[data-item=provenance][data-kind=named-example]')).toContainText(
     '/examples/Zulu/value',
   );
 });
@@ -292,7 +301,7 @@ test('invalid example fallback retains rejected warnings even validationpassed, 
   await expect(page.locator('#validation-state')).toHaveAttribute('data-state', 'passed');
   expect(Number(await page.locator('#fixture').innerText())).toBeGreaterThanOrEqual(10);
   expect(Number(await page.locator('#fixture').innerText())).toBeLessThanOrEqual(20);
-  await expect(page.locator('.fx-provenance[data-kind=media-example]')).toHaveAttribute(
+  await expect(page.locator('[data-item=provenance][data-kind=media-example]')).toHaveAttribute(
     'data-outcome',
     'rejected',
   );
@@ -302,7 +311,7 @@ test('invalid example fallback retains rejected warnings even validationpassed, 
   await choose(page);
   await generate(page);
   await expect(page.locator('#fixture')).toHaveText('{"title":"Synthetic schema example"}');
-  const row = page.locator('.fx-provenance[data-kind=schema-example]');
+  const row = page.locator('[data-item=provenance][data-kind=schema-example]');
   await expect(row).toContainText('/components/schemas/Book~1copy~0/example');
   await row.locator('button').filter({ hasText: '定義 ·' }).click();
   await expect(page.locator('#source')).toBeFocused();
@@ -318,12 +327,12 @@ test('inspectionready is not supported schema; oneOf/format/external/cycle refus
 }) => {
   await page.goto('tools/openapi-fixture/');
   await inspect(page, 'demo-unsupported');
-  await expect(page.locator('#inspection-state')).toContainText('Inspection ready');
+  await expect(page.locator('#inspection-state')).toContainText('可以選擇回應');
   for (const path of ['/oneOf', '/format', '/external', '/cycle']) {
     await choose(page, path);
     await generate(page);
     await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'unsupported');
-    await expect(page.locator('#fixture')).toContainText('無可用 fixture');
+    await expect(page.locator('#fixture')).toContainText('沒有產生 fixture');
     await expect(page.locator('#export-fixture')).toBeDisabled();
     await expect(page.locator('#export-summary')).toBeDisabled();
   }
@@ -332,13 +341,13 @@ test('inspectionready is not supported schema; oneOf/format/external/cycle refus
     ['demo-version', 'unsupported'],
   ] as const) {
     await inspect(page, id);
-    await expect(page.locator('#inspection-state')).toContainText(`Inspection ${status}`);
+    await expect(page.locator('#inspection-state')).toHaveAttribute('data-state', status);
     await expect(page.locator('#choices')).toBeHidden();
     await expect(page.locator('#output')).toBeHidden();
   }
   await page.locator('#source').fill('['.repeat(5000) + ']'.repeat(5000));
   await page.locator('#inspect').click();
-  await expect(page.locator('#inspection-state')).toContainText('Inspection limit');
+  await expect(page.locator('#inspection-state')).toContainText('超過上限');
   await expect(page.locator('#choices')).toBeHidden();
   await custom(page, doc({ type: 'integer', enum: [1], minimum: 2 }));
   await generate(page);
@@ -433,7 +442,7 @@ test('no remote ref fetch/storage/query/hash/log or HTMLexecution; hostile sourc
   await custom(page, doc({ type: 'string' }, { example: hostile }, '/' + hostile), '/' + hostile);
   await generate(page);
   await expect(page.locator('#fixture')).toContainText(hostile);
-  await expect(page.locator('.fx-main img,.fx-main script,.fx-main iframe')).toHaveCount(0);
+  await expect(page.locator('main img,main script,main iframe')).toHaveCount(0);
   await inspect(page, 'demo-unsupported');
   await choose(page, '/external');
   await generate(page);
@@ -460,7 +469,7 @@ test('worker expectedkind/revision/shape guards, newrequest/source/options/confi
   await page.goto('tools/openapi-fixture/');
   await expect(page.locator('#route-loading')).toBeHidden();
   await fakeWorkers(page);
-  await page.locator('#demo').click();
+  await pickDemo(page);
   await page.locator('#inspect').click();
   await page.locator('#inspect').click();
   expect((await workers(page))[0]?.terminated).toBe(true);
@@ -527,8 +536,8 @@ test('20s timeout/error/messageerror/failure/construct failure honest; actual fa
   await expect(page.locator('#inspection')).toBeHidden();
   for (const [index, method, text] of [
     [1, 'error', '載入或執行失敗'],
-    [2, 'messageError', '訊息無法讀取'],
-    [3, 'reply', '無法完成工作'],
+    [2, 'messageError', '無法讀取'],
+    [3, 'reply', '無法完成處理'],
   ] as const) {
     await page.locator('#inspect').click();
     await page.evaluate(
@@ -576,7 +585,7 @@ test('delayed export import cannot revive edited fixture; helper/download failur
   page.on('download', (item) => downloads.push(item.suggestedFilename()));
   await page.locator('#download-confirm').check();
   await page.locator('#export-fixture').click();
-  await expect(page.locator('#export-status')).toContainText('載入');
+  await expect(page.locator('#export-status')).toContainText('準備');
   await page.locator('#seed').fill('new');
   release();
   await generate(page);
@@ -588,7 +597,7 @@ test('delayed export import cannot revive edited fixture; helper/download failur
     };
   });
   await page.locator('#export-summary').click();
-  await expect(page.locator('#export-status')).toContainText('不退回原始 report');
+  await expect(page.locator('#export-status')).toContainText('沒有匯出任何內容');
   expect(downloads).toEqual([]);
 });
 test('320/390 containment, keyboard source interaction, provenance and selection lists bounded/paginated', async ({
@@ -608,7 +617,7 @@ test('320/390 containment, keyboard source interaction, provenance and selection
     await inspect(page, 'demo-schema');
     await choose(page);
     await generate(page);
-    const source = page.locator('.fx-provenance button').filter({ hasText: '定義 ·' });
+    const source = page.locator('[data-item=provenance] button').filter({ hasText: '定義 ·' });
     await source.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#source')).toBeFocused();
@@ -630,9 +639,9 @@ test('320/390 containment, keyboard source interaction, provenance and selection
     }),
   );
   await generate(page);
-  await expect(page.locator('.fx-provenance')).toHaveCount(50);
+  await expect(page.locator('[data-item=provenance]')).toHaveCount(50);
   await page.locator('#provenance').getByRole('button', { name: '下一頁' }).click();
-  await expect(page.locator('.fx-provenance')).toHaveCount(11);
+  await expect(page.locator('[data-item=provenance]')).toHaveCount(11);
   const paths = Object.fromEntries(
     Array.from({ length: 60 }, (_, i) => [
       `/p${String(i).padStart(2, '0')}`,
@@ -655,7 +664,7 @@ test('320/390 containment, keyboard source interaction, provenance and selection
   await expect(page.locator('#choices')).toBeVisible();
   await page.locator('#method').selectOption('GET');
   await expect(page.locator('#path option')).toHaveCount(51);
-  await page.getByRole('button', { name: 'Path 下一批', exact: true }).click();
+  await page.getByRole('button', { name: '路徑：下一批', exact: true }).click();
   await expect(page.locator('#path option')).toHaveCount(11);
   await page.locator('#path').selectOption('/p59');
   await page.locator('#response-status').selectOption('200');
@@ -702,21 +711,21 @@ test('actual status/JSONmedia identities and response ref navigation; externalVa
   await expect(page.locator('#choices')).toBeVisible();
   await page.locator('#method').selectOption('GET');
   await page.locator('#path').selectOption('/ref');
-  await expect(page.locator('#response-status option')).toHaveText(['請選擇 Status', 'default']);
+  await expect(page.locator('#response-status option')).toHaveText(['請選擇', 'default']);
   await page.locator('#response-status').selectOption('default');
   await expect(page.locator('#media option')).toHaveText([
-    '請選擇 Media',
+    '請選擇',
     'application/vnd.synthetic+json; charset=utf-8',
   ]);
   await page.locator('#media').selectOption('application/vnd.synthetic+json; charset=utf-8');
-  await page.locator('#selection-detail button').filter({ hasText: 'Response 使用點 ·' }).click();
+  await page.locator('#selection-detail button').filter({ hasText: '回應引用處 ·' }).click();
   expect(
     await page.locator('#source').evaluate((node) => {
       const input = node as HTMLTextAreaElement;
       return input.value.slice(input.selectionStart, input.selectionEnd);
     }),
   ).toContain('$ref');
-  await page.locator('#selection-detail button').filter({ hasText: 'Response 定義 ·' }).click();
+  await page.locator('#selection-detail button').filter({ hasText: '回應定義 ·' }).click();
   expect(
     await page.locator('#source').evaluate((node) => {
       const input = node as HTMLTextAreaElement;
@@ -748,5 +757,5 @@ test('actual status/JSONmedia identities and response ref navigation; externalVa
   await page.route('**/assets/openapi-fixture-*.js', (route) => route.abort());
   await page.locator('#download-confirm').check();
   await page.locator('#export-fixture').click();
-  await expect(page.locator('#export-status')).toContainText('不匯出原始 report');
+  await expect(page.locator('#export-status')).toContainText('沒有匯出任何內容');
 });

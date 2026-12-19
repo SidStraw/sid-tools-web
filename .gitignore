@@ -25,3 +25,6 @@ playwright-report/
 
 # 由 apps/web/vite.config.ts 依商業工具目錄產生
 /apps/web/biz/
+
+# Claude Code 平行作業的 worktree
+/.claude/worktrees/

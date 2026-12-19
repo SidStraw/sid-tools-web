@@ -23,9 +23,9 @@ export async function decodePaletteImage(
   };
   aborted();
   if (!file.size || file.size > PALETTE_IMAGE_LIMITS.bytes)
-    throw new Error('請提供非空、最多 8 MB（8,000,000 bytes）的圖片。');
+    throw new Error('圖片是空的或超過 8 MB，請換一張圖片。');
   if (file.type && !['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
-    throw new Error('只支援靜態 PNG、JPEG、WebP；不支援 SVG、GIF 或其他宣告型別。');
+    throw new Error('只支援靜態 PNG、JPEG 和 WebP，不支援 SVG、GIF 或其他格式。');
   const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
     const reader = new FileReader();
     const cleanup = () => {
@@ -43,11 +43,11 @@ export async function decodePaletteImage(
       const result = reader.result;
       cleanup();
       if (result instanceof ArrayBuffer) resolve(result);
-      else reject(new Error('無法讀取本機圖片。'));
+      else reject(new Error('無法讀取這個檔案，請再試一次。'));
     };
     reader.onerror = () => {
       cleanup();
-      reject(new Error('無法讀取本機圖片。'));
+      reject(new Error('無法讀取這個檔案，請再試一次。'));
     };
     reader.onabort = () => {
       cleanup();
@@ -64,9 +64,9 @@ export async function decodePaletteImage(
     info.height > PALETTE_IMAGE_LIMITS.edge ||
     info.width * info.height > PALETTE_IMAGE_LIMITS.pixels
   )
-    throw new Error('圖片超出本頁限制：最長邊 4096 px、最多 4,000,000 像素；不先解碼再縮圖。');
+    throw new Error('圖片太大：最長邊最多 4096 px，總共最多 4,000,000 像素。');
   if (file.type && file.type !== info.format)
-    throw new Error('圖片宣告型別與檔案內容不同；請提供正確的 PNG、JPEG 或 WebP。');
+    throw new Error('檔案類型和內容不符，請確認是 PNG、JPEG 或 WebP。');
   // VP8X canvas metadata alone does not bound a mismatched VP8/VP8L coded frame.
   if (info.format === 'image/webp') {
     const view = new DataView(bytes.buffer);
@@ -88,7 +88,7 @@ export async function decodePaletteImage(
                 ((bytes[data + 9] ?? 0) << 16))
             : 0;
         if (extendedHeaders > 1 || w !== info.width || h !== info.height)
-          throw new Error('WebP 容器尺寸重複或不一致；未開始解碼。');
+          throw new Error('WebP 檔案的尺寸資訊不一致，無法讀取。');
       }
       if (type === 'VP8 ' && length >= 10) {
         width = view.getUint16(data + 6, true) & 0x3fff;
@@ -102,11 +102,11 @@ export async function decodePaletteImage(
       if (type === 'VP8 ' || type === 'VP8L') {
         frames++;
         if (width !== info.width || height !== info.height)
-          throw new Error('WebP coded frame 與容器尺寸不符；未開始解碼。');
+          throw new Error('WebP 的影像尺寸和檔案資訊不符，無法讀取。');
       }
       offset = data + length + (length % 2);
     }
-    if (frames !== 1) throw new Error('只支援單一靜態 coded frame 的 WebP。');
+    if (frames !== 1) throw new Error('只支援單張靜態的 WebP。');
   }
   // Reject multiple JPEG frames rather than relying on which SOF the decoder chooses.
   if (info.format === 'image/jpeg') {
@@ -128,7 +128,7 @@ export async function decodePaletteImage(
       if (offset + 2 > bytes.length) break;
       offset += view.getUint16(offset);
     }
-    if (frames !== 1) throw new Error('不支援多 frame 或不完整的 JPEG 結構。');
+    if (frames !== 1) throw new Error('JPEG 檔案不完整或含多張影像，無法讀取。');
   }
   aborted();
   const url = URL.createObjectURL(new Blob([bytes], { type: info.format }));
@@ -150,10 +150,10 @@ export async function decodePaletteImage(
       };
       const timer = setTimeout(() => {
         image.removeAttribute('src');
-        finish(new Error('圖片解碼超過 10 秒；已停止等待，請換較小的靜態圖片。'));
+        finish(new Error('圖片解碼超過 10 秒，已停止。請換一張較小的圖片。'));
       }, PALETTE_IMAGE_LIMITS.timeoutMs);
       image.onload = () => finish();
-      image.onerror = () => finish(new Error('瀏覽器無法解碼這張圖片；沒有產生色盤。'));
+      image.onerror = () => finish(new Error('瀏覽器無法解碼這張圖片，請換一張再試。'));
       signal.addEventListener('abort', cancel, { once: true });
       image.src = url;
     });
@@ -171,13 +171,13 @@ export async function decodePaletteImage(
         (width === info.height && height === info.width)
       )
     )
-      throw new Error('解碼尺寸與受限的容器尺寸不符；未讀取 pixels。');
+      throw new Error('解碼尺寸和檔案資訊不符，沒有讀取像素。');
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     try {
       const context = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
-      if (!context) throw new Error('瀏覽器未提供可用的 sRGB Canvas。');
+      if (!context) throw new Error('瀏覽器無法建立 sRGB 畫布，請改用其他瀏覽器。');
       context.drawImage(image, 0, 0);
       return {
         width,

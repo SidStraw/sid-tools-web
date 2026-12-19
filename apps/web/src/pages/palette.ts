@@ -8,12 +8,15 @@ type Role = 'foreground' | 'background' | 'accent';
 const roles = [
   ['foreground', '文字', 'text'],
   ['background', '底色', 'surface'],
-  ['accent', '強調', 'accent'],
+  ['accent', '強調色', 'accent'],
 ] as const;
+const noTokens = '尚未勾選任何變數。';
+const idleSource = '還沒有圖片。也可以拖曳到這裡。';
+const idleStatus = '選擇圖片和透明區底色，或載入範例。';
 const defaults = { foreground: '#234f43', background: '#f5f3eb', accent: '#956c2a' } as const;
 const rgbText = (color: RGB) => `rgb(${color.r} ${color.g} ${color.b})`;
 function hexRGB(text: string): RGB {
-  if (!/^#[0-9a-f]{6}$/i.test(text)) throw new Error('請使用 # 加六位 HEX 色碼；alpha 請填 0–1。');
+  if (!/^#[0-9a-f]{6}$/i.test(text)) throw new Error('請輸入 # 加六位 HEX 色碼，例如 #214f43。');
   return {
     r: parseInt(text.slice(1, 3), 16),
     g: parseInt(text.slice(3, 5), 16),
@@ -45,6 +48,11 @@ export function mount(root: HTMLElement) {
     Role,
     { check: HTMLInputElement; name: HTMLInputElement; color: HTMLElement }
   >();
+  function say(text: string, tone?: 'error' | 'success') {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
+  }
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -60,12 +68,12 @@ export function mount(root: HTMLElement) {
     css = '';
     resolved = undefined;
     get<HTMLButtonElement>('export').disabled = true;
-    get('css-output').textContent = '尚未選取 token。';
-    get('token-status').textContent = '尚未選取 token。';
+    get('css-output').textContent = noTokens;
+    get('token-status').textContent = noTokens;
     for (const [role, fields] of tokenInputs) {
       fields.check.checked = false;
       fields.name.value = roles.find(([id]) => id === role)![2];
-      fields.color.textContent = '尚無混色結果';
+      fields.color.textContent = '尚未取色';
     }
   }
   function invalidateImage() {
@@ -86,6 +94,8 @@ export function mount(root: HTMLElement) {
     get('swatches').replaceChildren();
     get('source-meta').textContent = '';
     get('sample-meta').textContent = '';
+    get('readout-stats').replaceChildren();
+    get('readout-conditions').replaceChildren();
     get('contrast-results').replaceChildren();
     get('resolved-colors').replaceChildren();
     get('interface-preview').style.removeProperty('color');
@@ -93,14 +103,14 @@ export function mount(root: HTMLElement) {
     get('accent-preview').style.removeProperty('color');
   }
   function backing(): RGB {
-    if (!value('backing')) throw new Error('請先明確選擇不透明襯底；透明 pixels 不會被忽略。');
+    if (!value('backing')) throw new Error('請先選擇透明區底色。');
     return hexRGB(value('backing') === 'custom' ? value('custom-backing') : value('backing'));
   }
   function rgba(role: Role): RGBA {
     const text = value(`${role}-alpha`),
       alpha = Number(text);
     if (!text.trim() || !Number.isFinite(alpha) || alpha < 0 || alpha > 1)
-      throw new Error('Alpha 需為 0–1 的有限數值，不能留白。');
+      throw new Error('透明度要填 0 到 1 的數字。');
     return { ...hexRGB(value(role)), a: alpha };
   }
   function tokenPreview() {
@@ -108,8 +118,8 @@ export function mount(root: HTMLElement) {
     css = '';
     get<HTMLButtonElement>('export').disabled = true;
     if (!engine || !resolved) {
-      get('css-output').textContent = '配色輸入無效，無可匯出的結果。';
-      get('token-status').textContent = '先修正配色輸入。';
+      get('css-output').textContent = '配色輸入無效，沒有可下載的內容。';
+      get('token-status').textContent = '請先修正配色輸入。';
       return;
     }
     try {
@@ -118,24 +128,22 @@ export function mount(root: HTMLElement) {
           .filter(([, fields]) => fields.check.checked)
           .map(([role, fields]) => ({ name: fields.name.value, color: resolved![role] })),
       );
-      get('css-output').textContent = css || '尚未選取 token。';
-      get('token-status').textContent = css
-        ? '這是完整下載內容。僅代表此混色情境，不是無障礙合格證明。'
-        : '尚未選取 token。';
+      get('css-output').textContent = css || noTokens;
+      get('token-status').textContent = css ? '以下是完整的下載內容。' : noTokens;
       get<HTMLButtonElement>('export').disabled = !css;
     } catch {
-      get('css-output').textContent = '名稱無效或重複，未產生 CSS。';
+      get('css-output').textContent = '名稱無效或重複，沒有產生 CSS。';
       get('token-status').textContent =
-        '請使用不重複的小寫英數 kebab-case，1–64 字元，不含 --、空白或 CSS。';
+        '名稱只能用小寫英文、數字和連字號，1–64 個字元，不加 --，也不能重複。';
     }
   }
   for (const [role, label, name] of roles) {
     const row = el('div', '', 'palette-token-row'),
       check = el('input'),
-      checkLabel = el('label', `${label} · ${name}`),
-      nameLabel = el('label', 'Token 名稱'),
-      nameInput = el('input'),
-      color = el('code', '尚無混色結果');
+      checkLabel = el('label', label),
+      nameLabel = el('label', '變數名稱', 'ui-field-label'),
+      nameInput = el('input', '', 'ui-input ui-input--code'),
+      color = el('code', '尚未取色');
     check.type = 'checkbox';
     check.id = `token-${role}`;
     checkLabel.htmlFor = check.id;
@@ -147,7 +155,7 @@ export function mount(root: HTMLElement) {
     nameInput.autocomplete = 'off';
     nameLabel.htmlFor = nameInput.id;
     const choice = el('div', '', 'palette-token-check'),
-      field = el('div');
+      field = el('div', '', 'ui-field');
     choice.append(check, checkLabel);
     field.append(nameLabel, nameInput);
     row.append(choice, field, color);
@@ -158,15 +166,20 @@ export function mount(root: HTMLElement) {
   }
   function contrastCard(title: string, data: ContrastEvaluation) {
     const card = el('section', '', 'palette-contrast-card');
-    card.dataset.pair = title === '文字 / 底色' ? 'text' : 'accent';
+    card.dataset.pair = title === '文字／底色' ? 'text' : 'accent';
     card.dataset.ratio = String(data.ratio);
-    card.append(el('h3', title), el('strong', `${Number(data.ratio.toPrecision(9))} : 1`));
+    const ratio = el('p', '', 'palette-contrast-ratio');
+    ratio.append(
+      el('span', String(Math.floor(data.ratio * 100) / 100), 'ui-readout-value'),
+      el('span', ': 1', 'ui-readout-unit'),
+    );
+    card.append(el('h4', title, 'palette-contrast-title'), ratio);
     const list = el('ul');
     for (const [key, label] of [
-      ['aaNormal', 'AA 一般 ≥4.5'],
-      ['aaLarge', 'AA 大型 ≥3'],
-      ['aaaNormal', 'AAA 一般 ≥7'],
-      ['aaaLarge', 'AAA 大型 ≥4.5'],
+      ['aaNormal', 'AA 一般文字 ≥ 4.5'],
+      ['aaLarge', 'AA 大型文字 ≥ 3'],
+      ['aaaNormal', 'AAA 一般文字 ≥ 7'],
+      ['aaaLarge', 'AAA 大型文字 ≥ 4.5'],
     ] as const) {
       const item = el('li', `${label} · ${data.passes[key] ? '通過' : '未通過'}`);
       item.dataset.threshold = key;
@@ -196,19 +209,22 @@ export function mount(root: HTMLElement) {
       get('resolved-colors').replaceChildren();
       for (const [role, label] of roles) {
         const text = rgbText(resolved[role]);
-        get('resolved-colors').append(el('dt', `${label} · 混色後`), el('dd', text));
+        get('resolved-colors').append(el('dt', `${label}（混色後）`), el('dd', text));
         tokenInputs.get(role)!.color.textContent = text;
       }
       get('contrast-results').replaceChildren(
-        el('p', 'WCAG 2.x sRGB contrast · 所選混色情境', 'help'),
-        contrastCard('文字 / 底色', text),
-        contrastCard('強調 / 底色', accent),
+        contrastCard('文字／底色', text),
+        contrastCard('強調色／底色', accent),
       );
     } catch {
       get('interface-preview').hidden = true;
       get('resolved-colors').replaceChildren();
       get('contrast-results').replaceChildren(
-        el('p', '色碼或 alpha 無效；請使用六位 HEX 與 0–1 alpha。沒有可判定的對比。', 'notice'),
+        el(
+          'p',
+          '色碼或透明度無效：請輸入 # 加六位 HEX，透明度 0–1。沒有可判定的對比。',
+          'ui-notice ui-notice--warning',
+        ),
       );
       for (const fields of tokenInputs.values()) fields.color.textContent = '輸入無效';
     }
@@ -231,10 +247,26 @@ export function mount(root: HTMLElement) {
     const image = context.createImageData(decoded.width, decoded.height);
     image.data.set(decoded.pixels);
     context.putImageData(image, 0, 0);
-    get('source-meta').textContent =
-      `${decoded.width} × ${decoded.height} px · sRGB Canvas · 襯底 ${rgbText(report.backing)}`;
+    get('source-meta').textContent = `${decoded.width} × ${decoded.height} px`;
     get('sample-meta').textContent =
-      `來源 ${report.pixelCount.toLocaleString('en-US')} pixels ／ 取樣 ${report.sampleCount.toLocaleString('en-US')} ／ 回傳 ${report.colors.length} 個 buckets ／ 省略 ${report.omittedSampleCount.toLocaleString('en-US')} samples。固定 4-bit/channel，頻率不是全圖比例。`;
+      `圖片 ${report.pixelCount.toLocaleString('en-US')} 像素 ／ 取樣 ${report.sampleCount.toLocaleString('en-US')} ／ 列出 ${report.colors.length} 組 ／ 省略 ${report.omittedSampleCount.toLocaleString('en-US')} 個取樣`;
+    const stats = get('readout-stats');
+    stats.replaceChildren();
+    for (const [count, unit] of [
+      [report.colors.length, '組色票'],
+      [report.sampleCount, '個取樣'],
+    ] as const) {
+      const stat = el('div', '', 'ui-readout-stat');
+      stat.append(
+        el('span', count.toLocaleString('en-US'), 'ui-readout-value'),
+        el('span', unit, 'ui-readout-unit'),
+      );
+      stats.append(stat);
+    }
+    get('readout-conditions').replaceChildren(
+      el('li', `底色 ${rgbText(report.backing)}`),
+      el('li', '比例以取樣數計算'),
+    );
     const swatches = get('swatches');
     swatches.replaceChildren();
     for (const color of report.colors) {
@@ -247,7 +279,7 @@ export function mount(root: HTMLElement) {
       button.append(
         chip,
         el('strong', color.hex),
-        el('span', `${Number((color.frequency * 100).toFixed(2))}% · ${color.count} samples`),
+        el('span', `${Number((color.frequency * 100).toFixed(2))}% · ${color.count} 個取樣`),
       );
       button.addEventListener(
         'click',
@@ -256,7 +288,7 @@ export function mount(root: HTMLElement) {
           get<HTMLInputElement>(role).value = color.hex;
           get<HTMLInputElement>(`${role}-alpha`).value = '1';
           updateRoles();
-          status.textContent = `已指定 ${color.hex} 給 ${roles.find(([id]) => id === role)![1]}，alpha=1；請自行檢查對比。`;
+          say(`已把 ${color.hex} 指定給${roles.find(([id]) => id === role)![1]}。`);
         },
         { signal: renderEvents.signal },
       );
@@ -274,7 +306,7 @@ export function mount(root: HTMLElement) {
       get<HTMLInputElement>(role).value = defaults[role];
       get<HTMLInputElement>(`${role}-alpha`).value = '1';
     }
-    status.textContent = '來源已更新，舊 pixels／色盤／token 已清除，請取樣。';
+    say('已選擇圖片，按「取色」開始。');
   }
   fileInput.addEventListener(
     'change',
@@ -282,8 +314,8 @@ export function mount(root: HTMLElement) {
       const files = fileInput.files;
       if (!files?.length) return;
       if (files.length !== 1) {
-        selectSource(undefined, '未接受來源。');
-        error.textContent = '一次只接受一張圖片；未讀取任何檔案。';
+        selectSource(undefined, '沒有選擇圖片。');
+        error.textContent = '一次只能選一張圖片，請重新選擇。';
         error.hidden = false;
         return;
       }
@@ -301,9 +333,7 @@ export function mount(root: HTMLElement) {
       () =>
         selectSource(
           { kind },
-          kind === 'forest'
-            ? '人工合成森林色塊 · 240×160 PNG，非照片量測'
-            : '人工合成透明色塊 · 240×160 PNG，非照片量測',
+          kind === 'forest' ? '範例：森林色塊（240×160 PNG）' : '範例：透明色塊（240×160 PNG）',
         ),
       { signal: events.signal },
     );
@@ -317,15 +347,16 @@ export function mount(root: HTMLElement) {
         selected = source;
       try {
         backing();
-        if (!selected) throw new Error('請選擇一張本機圖片或載入合成範例。');
+        if (!selected) throw new Error('請選擇一張圖片，或載入範例。');
       } catch (issue) {
-        error.textContent = issue instanceof Error ? issue.message : '請確認輸入。';
+        error.textContent = issue instanceof Error ? issue.message : '請檢查輸入。';
         error.hidden = false;
+        say('請修正輸入後重試。', 'error');
         return;
       }
       busy = true;
       get<HTMLButtonElement>('cancel').disabled = false;
-      status.textContent = '正在檢查與解碼本機圖片…';
+      say('讀取圖片中…');
       void (async () => {
         try {
           const [core, adapter] = await Promise.all([
@@ -341,16 +372,17 @@ export function mount(root: HTMLElement) {
           engine = core;
           decoded = image;
           extract();
-          status.textContent = '取樣完成。指定角色、調整 alpha，再明確選取要下載的 token。';
+          say(`取出 ${report?.colors.length ?? 0} 組色票。`, 'success');
+          get('output-title').focus();
         } catch (issue) {
           if (token !== revision || signal.aborted) return;
           decoded = undefined;
           report = undefined;
           output.hidden = true;
           error.textContent =
-            issue instanceof Error ? issue.message : '圖片處理失敗，沒有產生色盤。';
+            issue instanceof Error ? issue.message : '無法讀取這張圖片，請換一張再試。';
           error.hidden = false;
-          status.textContent = '未完成取樣；可換圖重試。';
+          say('沒有完成取色。', 'error');
         } finally {
           if (token === revision) {
             busy = false;
@@ -365,7 +397,7 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       invalidateImage();
-      status.textContent = '已取消，舊讀取不會恢復圖片或色盤。';
+      say('已取消。');
     },
     { signal: events.signal },
   );
@@ -374,19 +406,19 @@ export function mount(root: HTMLElement) {
     get('custom-backing-wrap').hidden = value('backing') !== 'custom';
     if (busy) {
       invalidateImage();
-      status.textContent = '條件已更新，已取消舊讀取；請重新取樣。';
+      say('設定已變更，請重新取色。');
       return;
     }
     if (!decoded) return;
     try {
       error.hidden = true;
       extract();
-      status.textContent = '已依新條件重新取樣；角色保留明確 RGB，沒有自動綁定 bucket。';
+      say('已依新設定重新取色。');
     } catch {
       report = undefined;
       output.hidden = true;
       clearTokens();
-      error.textContent = '請選擇有效襯底及取樣條件，再按取樣。';
+      error.textContent = '請選擇有效的底色和取樣設定，再按「取色」。';
       error.hidden = false;
     }
   }
@@ -405,7 +437,7 @@ export function mount(root: HTMLElement) {
         get<HTMLInputElement>(`${role}-alpha`).value = '1';
       }
       updateRoles();
-      status.textContent = '黑／白參考：兩組皆 21:1；不代表整站無障礙合格。';
+      say('已套用黑白參考，兩組對比都是 21:1。');
     },
     { signal: events.signal },
   );
@@ -415,7 +447,7 @@ export function mount(root: HTMLElement) {
       invalidateImage();
       source = undefined;
       fileInput.value = '';
-      get('source-name').textContent = '圖片、pixels、角色選取與 token 已清除。';
+      get('source-name').textContent = idleSource;
       get<HTMLSelectElement>('backing').value = '';
       get('custom-backing-wrap').hidden = true;
       get<HTMLInputElement>('custom-backing').value = '#ffffff';
@@ -426,7 +458,7 @@ export function mount(root: HTMLElement) {
         get<HTMLInputElement>(role).value = defaults[role];
         get<HTMLInputElement>(`${role}-alpha`).value = '1';
       }
-      status.textContent = '已清除；襯底回到未選，沒有保存來源或結果。';
+      say(idleStatus);
     },
     { signal: events.signal },
   );
@@ -440,7 +472,7 @@ export function mount(root: HTMLElement) {
       link.href = downloadUrl;
       link.download = 'selected-color-tokens.css';
       link.click();
-      status.textContent = '已下載明確選取的 opaque CSS tokens；不含圖片／檔名，亦非無障礙證明。';
+      say('已下載 CSS。');
     },
     { signal: events.signal },
   );

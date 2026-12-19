@@ -376,6 +376,17 @@ WCAG 2.x 公式，全部是不透明色。`tests/design-tokens.test.ts` 讀取 `
 
 `<button class="ui-chip" aria-pressed="false">`：膠囊形、高 32px（800px 以下 40px）、`border-strong` 框、14px／500 `ink-2`。hover `hover` 底；active `border` 底；`aria-pressed="true"` 時 `accent` 底白字（hover `accent-hover`）；停用 `sunken` 底、`ink-3` 字。給商業工具專區的篩選用。
 
+### Navigation
+
+外殼出現在每一頁，所以最安靜：
+
+- **側欄**（1101px 以上）：寬 240px、`sunken` 底、右側 1px `border`，上方 wordmark，下面是分組選單，選單區獨立捲動。
+- **分組標題**：12px／500 `ink-3`，維持 `<h2>`（停用 JavaScript 時用標題跳讀）。
+- **NavItem**：高 36px（1100px 以下 44px）、14px `ink-2`、圓角 6px；hover `hover` 底加 `ink` 字；目前頁面 `accent-subtle` 底、`accent` 字、600 字重，沒有左側色條。焦點框畫在連結內側（offset -2px），避免被捲動區裁掉。
+- **頂端列與抽屜**（1100px 以下）：頂端列高 60px，右側「工具選單」按鈕（44px 高、`border-strong` 框）。抽屜寬 `min(320px, 100% - 40px)`、`sunken` 底、`--shadow-overlay`，遮罩 `--color-backdrop`；開啟時 200ms 從左滑入，`prefers-reduced-motion: reduce` 時直接出現。關閉按鈕 44×44px，用 SVG 圖示。開啟時焦點移到目前頁面，Esc 關閉並把焦點還給選單按鈕，Tab 在抽屜內循環。
+- **頁尾**：一行，`sid tools` 加隱私聲明與流量統計說明，12px `ink-3`（品牌 `ink-2`／600），上方一條 `border`。這是全站唯一一次隱私聲明（文案見 `docs/tool-page-copy.md`）。
+- **瀏覽器外觀**：`<meta name="theme-color" content="#f7f8f7">`（等於 `canvas`）、`<meta name="color-scheme" content="light">` 加 `:root { color-scheme: light }`；文字選取用 `accent-subtle` 底。
+
 ## Do's and Don'ts
 
 ### Do:

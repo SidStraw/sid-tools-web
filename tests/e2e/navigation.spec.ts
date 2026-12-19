@@ -221,3 +221,56 @@ test('the shell states privacy once, in a footer without a tagline', async ({ pa
     expect(shellText.match(/瀏覽器處理|裝置處理|資料不上傳/g)).toHaveLength(1);
   }
 });
+
+test('the shell matches the page canvas and marks the current tool with a tint, not a side bar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('tools/cron/');
+  await expect(page.locator('#route-loading')).toBeHidden();
+  const shell = await page.evaluate(() => {
+    const probe = (name: string) => {
+      const el = document.createElement('span');
+      el.style.color = `var(--color-${name})`;
+      document.body.append(el);
+      const value = getComputedStyle(el).color;
+      el.remove();
+      return value;
+    };
+    const active = getComputedStyle(document.querySelector('.tool-nav [aria-current="page"]')!);
+    const footer = document.querySelector<HTMLElement>('.site-footer')!;
+    const heading = getComputedStyle(document.querySelector('.nav-group h2')!);
+    return {
+      themeColor: document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content,
+      colorSchemeMeta: document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content,
+      colorScheme: getComputedStyle(document.documentElement).colorScheme,
+      body: getComputedStyle(document.body).backgroundColor,
+      canvas: probe('canvas'),
+      activeBg: active.backgroundColor,
+      activeWeight: active.fontWeight,
+      activeShadow: active.boxShadow,
+      activeBorder: active.borderLeftWidth,
+      subtle: probe('accent-subtle'),
+      footerSize: parseFloat(getComputedStyle(footer).fontSize),
+      footerLines: Math.round(
+        footer.querySelector('p')!.getBoundingClientRect().height /
+          parseFloat(getComputedStyle(footer.querySelector('p')!).lineHeight),
+      ),
+      headingSize: parseFloat(heading.fontSize),
+    };
+  });
+  expect(shell.themeColor).toBe('#f7f8f7');
+  expect(shell.colorSchemeMeta).toBe('light');
+  expect(shell.colorScheme).toBe('light');
+  expect(shell.body).toBe(shell.canvas);
+  expect(shell.activeBg).toBe(shell.subtle);
+  expect(shell.activeWeight).toBe('600');
+  expect(shell.activeShadow).toBe('none');
+  expect(shell.activeBorder).toBe('0px');
+  expect(shell.footerSize).toBeGreaterThanOrEqual(12);
+  expect(shell.headingSize).toBeGreaterThanOrEqual(12);
+  expect(shell.footerLines).toBe(1);
+  const footerBox = await page.locator('.site-footer p').boundingBox();
+  const brandBox = await page.locator('.footer-brand').boundingBox();
+  expect(Math.abs(footerBox!.y - brandBox!.y)).toBeLessThan(4);
+});

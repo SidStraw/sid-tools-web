@@ -25,6 +25,8 @@
   --color-accent-subtle: #e6f0ec;
   --color-on-accent: #ffffff;
   --color-focus: #2b7a60;
+  /* Logotype only (the dot in the s· mark); never text or UI state. */
+  --color-brand-dot: #bdd389;
 
   /* Semantic */
   --color-success: #1c6b43;

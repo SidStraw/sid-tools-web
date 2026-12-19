@@ -1,6 +1,6 @@
 import { origin } from '../helpers/origin';
 import { navigateTool } from '../helpers/navigation';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import type { GitDiffExport } from '@sid-tools/core/git-diff';
 

@@ -1,5 +1,5 @@
 import { navigateTool } from '../helpers/navigation';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 async function inspect(page: Page, html: string, selectors: string) {
   await page.locator('#html-source').fill(html);
   await page.locator('#css-source').fill(selectors);

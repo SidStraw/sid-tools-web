@@ -1,5 +1,5 @@
 import { navigateTool } from '../helpers/navigation';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { unusedFixture } from '../helpers/unused-fixture';

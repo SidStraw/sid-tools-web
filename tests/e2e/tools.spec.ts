@@ -1,7 +1,7 @@
 import { origin } from '../helpers/origin';
 import { isNavRoute, routes } from '../../apps/web/src/routes';
 import { navigateTool, openToolMenu } from '../helpers/navigation';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 const sample = (name: string) =>

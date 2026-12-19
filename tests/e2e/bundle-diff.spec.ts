@@ -1,5 +1,5 @@
 import { navigateTool } from '../helpers/navigation';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { buildBundlePair } from '../helpers/bundle-build';
 
 test('real build pair compares privately with source drilldown, incompatibility, export, invalidation and SPA cleanup', async ({

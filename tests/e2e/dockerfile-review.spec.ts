@@ -1,5 +1,5 @@
 import { navigateTool } from '../helpers/navigation';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { readFileSync } from 'node:fs';
 import { parseDockerReport, createDockerReport } from '@sid-tools/core/dockerfile-review';
 const upload = (value: unknown) => ({

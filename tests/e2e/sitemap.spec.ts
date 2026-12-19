@@ -1,5 +1,5 @@
 import { navigateTool } from '../helpers/navigation';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import type { SitemapXmlInspection } from '../../apps/web/src/pages/sitemap-xml';
 

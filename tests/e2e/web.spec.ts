@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Download } from '@playwright/test';
+import { test, expect, type Page, type Download } from '../helpers/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { unzipSync } from 'fflate';

@@ -1,5 +1,5 @@
 import { navigateTool } from '../helpers/navigation';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import type { SemverComparison } from '@sid-tools/core/semver';
 

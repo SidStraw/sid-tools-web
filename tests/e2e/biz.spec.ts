@@ -1,5 +1,5 @@
 import { origin } from '../helpers/origin';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../helpers/test';
 import { bizCatalog } from '@sid-tools/biz/catalog';
 import { navigateTool } from '../helpers/navigation';
 

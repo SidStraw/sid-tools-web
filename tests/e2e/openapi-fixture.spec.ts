@@ -1,5 +1,5 @@
 import { navigateTool } from '../helpers/navigation';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 const doc = (schema: unknown, extra: Record<string, unknown> = {}, path = '/test') =>
   JSON.stringify(

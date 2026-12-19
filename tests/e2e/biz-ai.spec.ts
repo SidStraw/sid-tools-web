@@ -39,7 +39,7 @@ test('OpenAI: preview matches the request, output streams, copy and stop work', 
   await page.goto('./biz/product-copy/');
   await configureOpenAi(page);
   await page.getByLabel('商品名稱').fill('測試保溫杯');
-  await page.locator('.ai-preview summary').click();
+  await page.locator('#ai-preview summary').click();
   await expect(page.locator('#ai-prompt')).toContainText('商品名稱：測試保溫杯');
   let body: { model: string; messages: { role: string; content: string }[] } | undefined;
   let auth = '';

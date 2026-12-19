@@ -1,93 +1,123 @@
-<main class="biz-main" data-biz-tool="qr-code">
-  <nav class="biz-crumbs" aria-label="路徑">
-    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
-    ><a data-tool-link href="../../biz/utility/">通用工具</a>
-  </nav>
-  <header class="biz-head">
+<main class="tool-page" data-biz-tool="qr-code">
+  <header class="ui-page-header">
+    <nav class="ui-eyebrow biz-crumbs" aria-label="路徑">
+      <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+      ><a data-tool-link href="../../biz/utility/">通用工具</a>
+    </nav>
     <h1>QR Code 產生</h1>
-    <p>把網址或文字做成 QR Code，可以換顏色、放 Logo，下載 PNG 或 SVG。</p>
+    <p class="ui-page-lede">把網址或文字做成 QR Code，可以換顏色、放 Logo，下載 PNG 或 SVG。</p>
   </header>
   <div class="biz-layout">
-    <section id="workspace" class="biz-panel" aria-label="輸入">
-      <form class="biz-form" id="qr-form" novalidate>
-        <div class="biz-field biz-field-wide">
-          <label for="qr-text">網址或文字</label>
-          <div class="biz-control">
-            <textarea id="qr-text" rows="3" spellcheck="false">
+    <section id="workspace" class="ui-panel" aria-labelledby="biz-input-title">
+      <div class="ui-panel-header">
+        <h2 id="biz-input-title" class="ui-panel-title">輸入資料</h2>
+      </div>
+      <form class="ui-field-grid" id="qr-form" novalidate>
+        <div class="ui-field ui-field--wide">
+          <label class="ui-field-label" for="qr-text">網址或文字</label>
+          <textarea class="ui-textarea" id="qr-text" rows="3" spellcheck="false">
 https://example.com/products/coffee</textarea>
-          </div>
         </div>
-        <div class="biz-field">
-          <label for="qr-ecc">容錯等級</label>
-          <div class="biz-control">
+        <div class="ui-field">
+          <label class="ui-field-label" for="qr-ecc">容錯等級</label>
+          <span class="ui-select">
             <select id="qr-ecc">
               <option value="L">L（可修復約 7%）</option>
               <option value="M" selected>M（可修復約 15%）</option>
               <option value="Q">Q（可修復約 25%）</option>
               <option value="H">H（可修復約 30%）</option>
             </select>
-          </div>
-          <small>放 Logo 時會自動改用 H。</small>
+          </span>
+          <span class="ui-field-help">放 Logo 時會自動改用 H。</span>
         </div>
-        <div class="biz-field">
-          <label for="qr-size">PNG 尺寸</label>
-          <div class="biz-control">
+        <div class="ui-field">
+          <label class="ui-field-label" for="qr-size">PNG 尺寸</label>
+          <span class="ui-select">
             <select id="qr-size">
               <option value="512">512 × 512</option>
               <option value="1024" selected>1024 × 1024</option>
               <option value="2048">2048 × 2048</option>
             </select>
-          </div>
+          </span>
         </div>
-        <div class="biz-field">
-          <label for="qr-fg">圖案顏色</label>
+        <div class="ui-field">
+          <label class="ui-field-label" for="qr-fg">圖案顏色</label>
           <div class="bc-control-color"><input type="color" id="qr-fg" value="#111111" /></div>
         </div>
-        <div class="biz-field">
-          <label for="qr-bg">底色</label>
+        <div class="ui-field">
+          <label class="ui-field-label" for="qr-bg">底色</label>
           <div class="bc-control-color"><input type="color" id="qr-bg" value="#ffffff" /></div>
         </div>
-        <div class="biz-field biz-field-wide">
-          <label for="qr-logo">Logo 圖片</label>
-          <input type="file" id="qr-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
-          <small>選填，2 MB 以內，建議用正方形圖片。</small>
-          <button type="button" id="qr-logo-clear" class="text-button" hidden>移除 Logo</button>
+        <div class="ui-field ui-field--wide">
+          <span class="ui-field-label" id="qr-logo-label">Logo 圖片</span>
+          <div class="ui-filepicker">
+            <input
+              type="file"
+              id="qr-logo"
+              class="ui-filepicker-input"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              aria-labelledby="qr-logo-label"
+              aria-describedby="qr-logo-help"
+            />
+            <label for="qr-logo" class="ui-button ui-button--secondary">選擇圖片</label>
+            <span id="qr-logo-help" class="ui-filepicker-hint"
+              >選填，2 MB 以內，建議用正方形圖片。</span
+            >
+            <button
+              type="button"
+              id="qr-logo-clear"
+              class="ui-button ui-button--ghost ui-button--sm"
+              hidden
+            >
+              移除 Logo
+            </button>
+          </div>
         </div>
       </form>
+      <details class="ui-disclosure" id="biz-limits">
+        <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+        <div class="ui-disclosure-body">
+          <ul>
+            <li>
+              這是靜態 QR Code，內容直接寫在圖案裡，不會轉址，也不會過期；印出後內容就不能改。
+            </li>
+            <li>圖案和底色的對比太低時，部分手機掃不到；深色圖案配淺色底最穩定。</li>
+            <li>印刷前請用兩支以上的手機實際掃描確認。</li>
+          </ul>
+        </div>
+      </details>
     </section>
-    <section class="biz-panel biz-output" aria-labelledby="qr-result-title">
-      <div class="biz-output-head">
-        <h2 id="qr-result-title">結果</h2>
-        <span id="qr-status" class="biz-status" role="status" aria-live="polite"></span>
+    <section class="ui-panel biz-output" aria-labelledby="qr-result-title">
+      <div class="ui-panel-header">
+        <h2 id="qr-result-title" class="ui-panel-title">結果</h2>
+        <div class="ui-panel-actions">
+          <p id="qr-status" class="ui-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
-      <p id="qr-error" class="biz-error" role="alert" hidden></p>
-      <dl class="biz-metrics">
-        <div class="biz-metric biz-metric-main">
-          <dt>QR Code 版本</dt>
-          <dd id="qr-version">第 3 版<small>29 × 29 格</small></dd>
-        </div>
-        <div class="biz-metric">
-          <dt>容錯等級</dt>
-          <dd id="qr-level">M</dd>
-        </div>
-        <div class="biz-metric">
-          <dt>內容長度</dt>
-          <dd id="qr-length">35 字元</dd>
-        </div>
-      </dl>
+      <p id="qr-error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
+      <div class="ui-readout biz-readout">
+        <dl class="ui-readout-stats">
+          <div class="ui-readout-stat biz-metric biz-metric-main">
+            <dt>QR Code 版本</dt>
+            <dd class="ui-readout-value" id="qr-version">
+              第 3 版<small class="ui-readout-unit">29 × 29 格</small>
+            </dd>
+          </div>
+          <div class="ui-readout-stat biz-metric">
+            <dt>容錯等級</dt>
+            <dd class="ui-readout-value" id="qr-level">M</dd>
+          </div>
+          <div class="ui-readout-stat biz-metric">
+            <dt>內容長度</dt>
+            <dd class="ui-readout-value" id="qr-length">35 字元</dd>
+          </div>
+        </dl>
+      </div>
       <div class="bc-preview" id="qr-preview" aria-label="QR Code 預覽"></div>
-      <div class="bc-actions">
-        <button type="button" class="bc-button" id="qr-png">下載 PNG</button>
-        <button type="button" class="bc-button bc-secondary" id="qr-svg">下載 SVG</button>
+      <div class="ui-actions">
+        <button type="button" class="ui-button ui-button--primary" id="qr-png">下載 PNG</button>
+        <button type="button" class="ui-button ui-button--secondary" id="qr-svg">下載 SVG</button>
       </div>
     </section>
   </div>
-  <details class="biz-limits">
-    <summary>說明與限制</summary>
-    <ul>
-      <li>這是靜態 QR Code，內容直接寫在圖案裡，不會轉址，也不會過期；印出後內容就不能改。</li>
-      <li>圖案和底色的對比太低時，部分手機掃不到；深色圖案配淺色底最穩定。</li>
-      <li>印刷前請用兩支以上的手機實際掃描確認。</li>
-    </ul>
-  </details>
 </main>

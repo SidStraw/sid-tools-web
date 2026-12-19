@@ -1,19 +1,21 @@
-<main class="biz-main" data-biz-tool="lucky-draw">
-  <nav class="biz-crumbs" aria-label="路徑">
-    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
-    ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
-  </nav>
-  <header class="biz-head">
+<main class="tool-page" data-biz-tool="lucky-draw">
+  <header class="ui-page-header">
+    <nav class="ui-eyebrow biz-crumbs" aria-label="路徑">
+      <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+      ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
+    </nav>
     <h1>名單抽獎</h1>
-    <p>貼上留言或報名名單，用不可預測的亂數抽出不重複的得獎者。</p>
+    <p class="ui-page-lede">貼上留言或報名名單，用不可預測的亂數抽出不重複的得獎者。</p>
   </header>
   <div class="biz-layout">
-    <section id="workspace" class="biz-panel" aria-label="輸入">
-      <form class="biz-form" id="draw-form" novalidate>
-        <div class="biz-field biz-field-wide">
-          <label for="draw-list">參加名單</label>
-          <div class="biz-control">
-            <textarea id="draw-list" rows="10" spellcheck="false">
+    <section id="workspace" class="ui-panel" aria-labelledby="biz-input-title">
+      <div class="ui-panel-header">
+        <h2 id="biz-input-title" class="ui-panel-title">輸入資料</h2>
+      </div>
+      <form class="ui-field-grid" id="draw-form" novalidate>
+        <div class="ui-field ui-field--wide">
+          <label class="ui-field-label" for="draw-list">參加名單</label>
+          <textarea class="ui-textarea" id="draw-list" rows="10" spellcheck="false">
 @amy.chen
 小美
 Ben Wu
@@ -23,80 +25,92 @@ Cathy
 ＢＥＮ ＷＵ
 志明
 春嬌</textarea>
-          </div>
-          <small>一行一位，最多 20,000 行。可以直接貼上留言者名單。</small>
+          <span class="ui-field-help">一行一位，最多 20,000 行。可以直接貼上留言者名單。</span>
         </div>
-        <div class="biz-field">
-          <label for="draw-mode">重複的名字</label>
-          <div class="biz-control">
+        <div class="ui-field">
+          <label class="ui-field-label" for="draw-mode">重複的名字</label>
+          <span class="ui-select">
             <select id="draw-mode">
               <option value="unique" selected>每人只算一次</option>
               <option value="weighted">出現幾次就有幾張籤</option>
               <option value="raw">每一行都當成不同的人</option>
             </select>
-          </div>
-          <small>比對時不分全半形、大小寫和開頭的 @。</small>
+          </span>
+          <span class="ui-field-help">比對時不分全半形、大小寫和開頭的 @。</span>
         </div>
-        <div class="biz-field">
-          <label for="draw-count">抽出人數</label>
-          <div class="biz-control">
-            <input type="text" id="draw-count" value="2" inputmode="numeric" autocomplete="off" />
-            <span class="biz-unit">位</span>
-          </div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="draw-count">抽出人數</label>
+          <span class="biz-affix"
+            ><input
+              class="ui-input"
+              type="text"
+              id="draw-count"
+              value="2"
+              inputmode="numeric"
+              autocomplete="off"
+            />
+            <span class="biz-unit">位</span></span
+          >
         </div>
-        <div class="biz-field biz-field-wide">
-          <label for="draw-title">活動名稱</label>
-          <div class="biz-control"><input type="text" id="draw-title" value="聖誕留言抽獎" /></div>
-          <small>顯示在得獎結果圖上。</small>
+        <div class="ui-field ui-field--wide">
+          <label class="ui-field-label" for="draw-title">活動名稱</label>
+          <input class="ui-input" type="text" id="draw-title" value="聖誕留言抽獎" />
+          <span class="ui-field-help">顯示在得獎結果圖上。</span>
         </div>
       </form>
-      <div class="bc-actions">
-        <button type="button" class="bc-button" id="draw-run">開始抽獎</button>
+      <details class="ui-disclosure" id="biz-limits">
+        <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+        <div class="ui-disclosure-body">
+          <ul>
+            <li>
+              亂數來自瀏覽器的
+              crypto.getRandomValues，並用拒絕取樣避免取餘數造成的機率偏差；每抽出一位就把他從籤筒移除，不會重複得獎。
+            </li>
+            <li>
+              抽獎動畫只是顯示效果，結果在按下按鈕的當下就已決定；系統設定減少動態效果時會直接顯示結果。
+            </li>
+            <li>建議公開抽獎過程並保存結果圖；平台留言名單請先依活動辦法排除不符資格的帳號。</li>
+          </ul>
+        </div>
+      </details>
+      <div class="ui-actions">
+        <button type="button" class="ui-button ui-button--primary" id="draw-run">開始抽獎</button>
       </div>
     </section>
-    <section class="biz-panel biz-output" aria-labelledby="draw-result-title">
-      <div class="biz-output-head">
-        <h2 id="draw-result-title">得獎名單</h2>
-        <span id="draw-status" class="biz-status" role="status" aria-live="polite"></span>
+    <section class="ui-panel biz-output" aria-labelledby="draw-result-title">
+      <div class="ui-panel-header">
+        <h2 id="draw-result-title" class="ui-panel-title">得獎名單</h2>
+        <div class="ui-panel-actions">
+          <p id="draw-status" class="ui-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
-      <p id="draw-error" class="biz-error" role="alert" hidden></p>
-      <dl class="biz-metrics">
-        <div class="biz-metric biz-metric-main">
-          <dt>參加人數</dt>
-          <dd id="draw-entrants">7 位</dd>
-        </div>
-        <div class="biz-metric">
-          <dt>籤數</dt>
-          <dd id="draw-tickets">7 張</dd>
-        </div>
-        <div class="biz-metric">
-          <dt>合併的重複名字</dt>
-          <dd id="draw-merged">2 行</dd>
-        </div>
-      </dl>
+      <p id="draw-error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
+      <div class="ui-readout biz-readout">
+        <dl class="ui-readout-stats">
+          <div class="ui-readout-stat biz-metric biz-metric-main">
+            <dt>參加人數</dt>
+            <dd class="ui-readout-value" id="draw-entrants">7 位</dd>
+          </div>
+          <div class="ui-readout-stat biz-metric">
+            <dt>籤數</dt>
+            <dd class="ui-readout-value" id="draw-tickets">7 張</dd>
+          </div>
+          <div class="ui-readout-stat biz-metric">
+            <dt>合併的重複名字</dt>
+            <dd class="ui-readout-value" id="draw-merged">2 行</dd>
+          </div>
+        </dl>
+      </div>
       <div class="bc-reel" id="draw-reel" aria-hidden="true"></div>
       <ol class="bc-winners" id="draw-winners"></ol>
-      <div class="bc-actions">
-        <button type="button" class="bc-button bc-secondary" id="draw-copy" disabled>
+      <div class="ui-actions">
+        <button type="button" class="ui-button ui-button--secondary" id="draw-copy" disabled>
           複製得獎名單
         </button>
-        <button type="button" class="bc-button bc-secondary" id="draw-image" disabled>
+        <button type="button" class="ui-button ui-button--secondary" id="draw-image" disabled>
           下載結果圖
         </button>
       </div>
     </section>
   </div>
-  <details class="biz-limits">
-    <summary>說明與限制</summary>
-    <ul>
-      <li>
-        亂數來自瀏覽器的
-        crypto.getRandomValues，並用拒絕取樣避免取餘數造成的機率偏差；每抽出一位就把他從籤筒移除，不會重複得獎。
-      </li>
-      <li>
-        抽獎動畫只是顯示效果，結果在按下按鈕的當下就已決定；系統設定減少動態效果時會直接顯示結果。
-      </li>
-      <li>建議公開抽獎過程並保存結果圖；平台留言名單請先依活動辦法排除不符資格的帳號。</li>
-    </ul>
-  </details>
 </main>

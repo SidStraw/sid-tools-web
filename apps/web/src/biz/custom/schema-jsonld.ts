@@ -16,25 +16,29 @@ function fieldMarkup(f: SchemaField, value: string) {
   const id = `schema-f-${f.key}`;
   const label = `${escapeHtml(f.label)}${f.required ? '' : '（選填）'}`;
   const placeholder = f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : '';
-  const hint = f.hint ? `<small id="${id}-hint">${escapeHtml(f.hint)}</small>` : '';
+  const hint = f.hint
+    ? `<span id="${id}-hint" class="ui-field-help">${escapeHtml(f.hint)}</span>`
+    : '';
   const describedBy = f.hint ? ` aria-describedby="${id}-hint"` : '';
   let control: string;
   if (f.kind === 'textarea') {
-    control = `<textarea id="${id}" name="${f.key}" rows="5"${placeholder}${describedBy}>${escapeHtml(value)}</textarea>`;
+    control = `<textarea class="ui-textarea" id="${id}" name="${f.key}" rows="5"${placeholder}${describedBy}>${escapeHtml(value)}</textarea>`;
   } else if (f.kind === 'select') {
-    control = `<select id="${id}" name="${f.key}"${describedBy}>${(f.options ?? [])
+    control = `<span class="ui-select"><select id="${id}" name="${f.key}"${describedBy}>${(
+      f.options ?? []
+    )
       .map(
         (o) =>
           `<option value="${escapeHtml(o.value)}"${o.value === value ? ' selected' : ''}>${escapeHtml(o.label)}</option>`,
       )
-      .join('')}</select>`;
+      .join('')}</select></span>`;
   } else {
     const mode =
       f.kind === 'number' ? ' inputmode="decimal"' : f.kind === 'url' ? ' inputmode="url"' : '';
-    control = `<input type="text" id="${id}" name="${f.key}" value="${escapeHtml(value)}"${mode}${placeholder}${describedBy} autocomplete="off">`;
+    control = `<input class="ui-input" type="text" id="${id}" name="${f.key}" value="${escapeHtml(value)}"${mode}${placeholder}${describedBy} autocomplete="off">`;
   }
-  const wide = f.kind === 'textarea' ? ' biz-field-wide' : '';
-  return `<div class="biz-field${wide}"><label for="${id}">${label}</label><div class="biz-control">${control}</div>${hint}</div>`;
+  const wide = f.kind === 'textarea' ? ' ui-field--wide' : '';
+  return `<div class="ui-field${wide}"><label class="ui-field-label" for="${id}">${label}</label>${control}${hint}</div>`;
 }
 
 export function mount(root: HTMLElement) {

@@ -1,98 +1,128 @@
-<main class="biz-main" data-biz-tool="line-avatar">
-  <nav class="biz-crumbs" aria-label="路徑">
-    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
-    ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
-  </nav>
-  <header class="biz-head">
+<main class="tool-page" data-biz-tool="line-avatar">
+  <header class="ui-page-header">
+    <nav class="ui-eyebrow biz-crumbs" aria-label="路徑">
+      <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+      ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
+    </nav>
     <h1>LINE 大頭貼製作</h1>
-    <p>用文字、Emoji、照片和背景色製作圓形裁切也不會切到重點的大頭貼。</p>
+    <p class="ui-page-lede">用文字、Emoji、照片和背景色製作圓形裁切也不會切到重點的大頭貼。</p>
   </header>
   <div class="biz-layout">
-    <section id="workspace" class="biz-panel" aria-label="輸入">
-      <form class="biz-form" id="avatar-form" novalidate>
-        <div class="biz-field">
-          <label for="avatar-text">主要文字</label>
-          <div class="biz-control"><input type="text" id="avatar-text" value="範例咖啡" /></div>
-          <small>2 到 4 個字最清楚。</small>
+    <section id="workspace" class="ui-panel" aria-labelledby="biz-input-title">
+      <div class="ui-panel-header">
+        <h2 id="biz-input-title" class="ui-panel-title">輸入資料</h2>
+      </div>
+      <form class="ui-field-grid" id="avatar-form" novalidate>
+        <div class="ui-field">
+          <label class="ui-field-label" for="avatar-text">主要文字</label>
+          <input class="ui-input" type="text" id="avatar-text" value="範例咖啡" />
+          <span class="ui-field-help">2 到 4 個字最清楚。</span>
         </div>
-        <div class="biz-field">
-          <label for="avatar-emoji">Emoji 或小字</label>
-          <div class="biz-control"><input type="text" id="avatar-emoji" value="☕" /></div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="avatar-emoji">Emoji 或小字</label>
+          <input class="ui-input" type="text" id="avatar-emoji" value="☕" />
         </div>
-        <div class="biz-field">
-          <label for="avatar-theme">配色</label>
-          <div class="biz-control"><select id="avatar-theme"></select></div>
+        <div class="ui-field">
+          <label class="ui-field-label" for="avatar-theme">配色</label>
+          <span class="ui-select">
+            <select id="avatar-theme"></select>
+          </span>
         </div>
-        <div class="biz-field">
-          <label for="avatar-size">輸出尺寸</label>
-          <div class="biz-control">
+        <div class="ui-field">
+          <label class="ui-field-label" for="avatar-size">輸出尺寸</label>
+          <span class="ui-select">
             <select id="avatar-size">
               <option value="640" selected>640 × 640（建議）</option>
               <option value="1080">1080 × 1080（高解析）</option>
               <option value="480">480 × 480</option>
             </select>
-          </div>
+          </span>
         </div>
-        <div class="biz-field">
-          <label for="avatar-layout">版面</label>
-          <div class="biz-control">
+        <div class="ui-field">
+          <label class="ui-field-label" for="avatar-layout">版面</label>
+          <span class="ui-select">
             <select id="avatar-layout">
               <option value="stack" selected>Emoji 在上、文字在下</option>
               <option value="text">只放文字</option>
               <option value="emoji">只放 Emoji</option>
             </select>
-          </div>
+          </span>
         </div>
-        <div class="biz-field">
-          <label for="avatar-type">檔案格式</label>
-          <div class="biz-control">
+        <div class="ui-field">
+          <label class="ui-field-label" for="avatar-type">檔案格式</label>
+          <span class="ui-select">
             <select id="avatar-type">
               <option value="image/png" selected>PNG（文字和 Logo 較清楚）</option>
               <option value="image/jpeg">JPG（照片檔案較小）</option>
             </select>
+          </span>
+        </div>
+        <div class="ui-field ui-field--wide">
+          <span class="ui-field-label" id="avatar-photo-label">背景照片</span>
+          <div class="ui-filepicker">
+            <input
+              type="file"
+              id="avatar-photo"
+              class="ui-filepicker-input"
+              accept="image/png,image/jpeg,image/webp"
+              aria-labelledby="avatar-photo-label"
+              aria-describedby="avatar-photo-help"
+            />
+            <label for="avatar-photo" class="ui-button ui-button--secondary">選擇照片</label>
+            <span id="avatar-photo-help" class="ui-filepicker-hint"
+              >選填；照片會裁成正方形並加深色遮罩。</span
+            >
+            <button
+              type="button"
+              id="avatar-photo-clear"
+              class="ui-button ui-button--ghost ui-button--sm"
+              hidden
+            >
+              移除背景照片
+            </button>
           </div>
         </div>
-        <div class="biz-field biz-field-wide">
-          <label for="avatar-photo">背景照片</label>
-          <input type="file" id="avatar-photo" accept="image/png,image/jpeg,image/webp" />
-          <small>選填；照片會裁成正方形並加深色遮罩。</small>
-          <button type="button" id="avatar-photo-clear" class="text-button" hidden>
-            移除背景照片
-          </button>
-        </div>
-        <div class="biz-field biz-toggle biz-field-wide">
-          <label
+        <div class="ui-field ui-field--wide">
+          <label class="biz-check"
             ><input type="checkbox" id="avatar-guide" checked />
             顯示圓形裁切範圍（下載的圖不含虛線）</label
           >
         </div>
       </form>
-    </section>
-    <section class="biz-panel biz-output" aria-labelledby="avatar-result-title">
-      <div class="biz-output-head">
-        <h2 id="avatar-result-title">預覽</h2>
-        <span id="avatar-status" class="biz-status" role="status" aria-live="polite"></span>
-      </div>
-      <dl class="biz-metrics">
-        <div class="biz-metric biz-metric-main">
-          <dt>輸出尺寸</dt>
-          <dd id="avatar-size-label">640 × 640</dd>
+      <details class="ui-disclosure" id="biz-limits">
+        <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+        <div class="ui-disclosure-body">
+          <ul>
+            <li>LINE 大頭貼會裁成圓形，重要的文字和圖案放在中間 80% 的範圍內。</li>
+            <li>有文字或 Logo 時用 PNG 比較不會糊；照片背景用 JPG 檔案較小。</li>
+            <li>Emoji 的樣式依你的裝置而定，iPhone、Android、Windows 畫出來會不一樣。</li>
+          </ul>
         </div>
-      </dl>
+      </details>
+    </section>
+    <section class="ui-panel biz-output" aria-labelledby="avatar-result-title">
+      <div class="ui-panel-header">
+        <h2 id="avatar-result-title" class="ui-panel-title">預覽</h2>
+        <div class="ui-panel-actions">
+          <p id="avatar-status" class="ui-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="ui-readout biz-readout">
+        <dl class="ui-readout-stats">
+          <div class="ui-readout-stat biz-metric biz-metric-main">
+            <dt>輸出尺寸</dt>
+            <dd class="ui-readout-value" id="avatar-size-label">640 × 640</dd>
+          </div>
+        </dl>
+      </div>
       <div class="bc-preview">
         <canvas id="avatar-canvas" role="img" aria-label="大頭貼預覽"></canvas>
       </div>
-      <div class="bc-actions">
-        <button type="button" class="bc-button" id="avatar-download">下載大頭貼</button>
+      <div class="ui-actions">
+        <button type="button" class="ui-button ui-button--primary" id="avatar-download">
+          下載大頭貼
+        </button>
       </div>
     </section>
   </div>
-  <details class="biz-limits">
-    <summary>說明與限制</summary>
-    <ul>
-      <li>LINE 大頭貼會裁成圓形，重要的文字和圖案放在中間 80% 的範圍內。</li>
-      <li>有文字或 Logo 時用 PNG 比較不會糊；照片背景用 JPG 檔案較小。</li>
-      <li>Emoji 的樣式依你的裝置而定，iPhone、Android、Windows 畫出來會不一樣。</li>
-    </ul>
-  </details>
 </main>

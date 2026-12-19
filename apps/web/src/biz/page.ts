@@ -6,6 +6,7 @@ import {
   renderIndex,
   renderResult,
   renderTool,
+  resultConditions,
   resultText,
   type Href,
 } from './render';
@@ -65,6 +66,12 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
   const result = root.querySelector<HTMLElement>('#biz-result')!;
   const error = root.querySelector<HTMLElement>('#biz-error')!;
   const status = root.querySelector<HTMLElement>('#biz-status')!;
+  const say = (text: string, tone?: 'success' | 'error') => {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
+  };
+  const conditions = resultConditions(spec);
   let latest = evaluate(spec, defaultValues(spec.fields));
   let timer: ReturnType<typeof setTimeout> | undefined;
   const read = () =>
@@ -76,7 +83,7 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
     );
   const update = () => {
     latest = evaluate(spec, read());
-    status.textContent = '';
+    say('');
     if (latest.error !== undefined) {
       error.textContent = latest.error;
       error.hidden = false;
@@ -85,7 +92,7 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
     }
     error.hidden = true;
     result.classList.remove('biz-stale');
-    result.innerHTML = renderResult(latest.result);
+    result.innerHTML = renderResult(latest.result, conditions);
   };
   const schedule = () => {
     clearTimeout(timer);
@@ -132,9 +139,9 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
       if (!block) return;
       try {
         await navigator.clipboard.writeText(block.text);
-        status.textContent = '已複製';
+        say('已複製', 'success');
       } catch {
-        status.textContent = '無法複製，請手動選取內容。';
+        say('無法複製，請手動選取內容。', 'error');
       }
     }
   };
@@ -143,9 +150,9 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
     if (!latest.result) return;
     try {
       await navigator.clipboard.writeText(resultText(title, latest.result));
-      status.textContent = '已複製';
+      say('已複製', 'success');
     } catch {
-      status.textContent = '無法複製，請手動選取結果。';
+      say('無法複製，請手動選取結果。', 'error');
     }
   };
   const resetButton = root.querySelector<HTMLButtonElement>('#biz-reset')!;

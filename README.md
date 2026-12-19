@@ -2,9 +2,9 @@
 
 **[開啟工具：tools.sid.tw](https://tools.sid.tw/)**
 
-二十二個開發工具與一個電商營運工具目錄，共用同一個 **SSG + SPA**，選單切換不重載整頁。開發工具免登入，資料在瀏覽器處理；部分工具使用專案內 CLI 產生報告或啟動本機服務。
+二十二個開發工具與商業工具專區，共用同一個 **SSG + SPA**，選單切換不重載整頁。開發工具免登入，資料在瀏覽器處理；部分工具使用專案內 CLI 產生報告或啟動本機服務。
 
-桌面使用固定左側分類選單，分成圖片與樣式、API 與資料、程式碼與套件、網站效能與 SEO、部署與排程、電商營運；1100px 以下改為漢堡選單抽屜。抽屜可用關閉按鈕、遮罩或 Escape 收起，選取工具後自動收合。導覽保留 SSG 連結，停用 JavaScript 仍可用原生展開選單切換頁面。
+桌面使用固定左側分類選單，分成圖片與樣式、API 與資料、程式碼與套件、網站效能與 SEO、部署與排程、商業工具；1100px 以下改為漢堡選單抽屜。抽屜可用關閉按鈕、遮罩或 Escape 收起，選取工具後自動收合。導覽保留 SSG 連結，停用 JavaScript 仍可用原生展開選單切換頁面。
 
 | 工具                                                             | 功能                                                   |
 | ---------------------------------------------------------------- | ------------------------------------------------------ |
@@ -30,9 +30,14 @@
 | [Props 文件](https://tools.sid.tw/tools/component-docs/)         | Props 宣告與文件同步                                   |
 | [Mock API](https://tools.sid.tw/tools/mock-api/)                 | 本機固定回應、錯誤與延遲情境                           |
 | [Dockerfile 審查](https://tools.sid.tw/tools/dockerfile-review/) | Hadolint 原始規則、來源、比較與註記                    |
-| [電商工具目錄](https://tools.sid.tw/tools/ecom/)                 | 外部站 233 個電商營運工具，9 類篩選與搜尋              |
 
-電商工具目錄收錄 [電商營運工具箱](https://ecom.atmarketing.tw/) 首頁的工具名稱、說明與分類（`apps/web/src/ecom-data.ts`，擷取於 2026-12-09），連結在原站新分頁開啟，使用需在原站登入。原站增減工具時需重新擷取。
+## 商業工具專區
+
+[`/biz/`](https://tools.sid.tw/biz/) 收錄電商與營運用的試算、檢查和文案工具，依財務計算、數據分析、會員經營、商品管理、物流出貨、行銷推廣、客服售後、人事薪資、餐飲、旅宿、通用工具分類；側欄只列分類頁，各工具從分類頁進入。舊網址 `/tools/ecom/` 以 301 轉到 `/biz/`。
+
+- **試算與檢查工具**：規格在 `packages/biz`（欄位、計算函式、結果），由 `apps/web/src/biz/` 的共用框架產生 SSG 頁面並即時重算，資料留在瀏覽器。有時效性的費率、法規與台灣日曆資料附官方來源與查核日期。
+- **AI 工具**：由使用者自帶 API key，瀏覽器直接呼叫 OpenAI、OpenAI 相容 API、Anthropic 或 Google Gemini，不經過本站；金鑰只存在使用者的瀏覽器，送出前可以預覽完整內容。
+- 新增工具的方式與檔案歸屬見 [`docs/biz-tools.md`](docs/biz-tools.md)；功能範圍研究見 `research/ecom-toolbox-review-2026-12-20/`。工具名稱、文案、程式碼與提示詞皆為本專案自行撰寫。
 
 採用 [SidStraw/mono-starter](https://github.com/SidStraw/mono-starter) commit `c6d6f32854f6a8fd9f5d6cd4076475e4e9170af0` 初始化，沿用 TypeScript、Vite+、pnpm workspace、嚴格檢查、跨平台 CI、Renovate 與選用 Pi 診斷。保留本專案既有 Backlog 與研究，沒有複製範本任務。
 
@@ -90,7 +95,7 @@ mise exec -- node apps/markdown-links/dist/cli.mjs --help
 
 ## SSG、SPA 與按需載入
 
-`src/routes.ts` 定義二十二個網址，`src/pages/*.html` 是共用的工具畫面來源。Vite 的 `tool-ssg` 插件在建置時由 `scripts/ssg.ts` 產生各網址的完整 HTML、標題、描述、選單與共用 SPA 入口。直接開啟或重整深層網址不需要 Pages 的 SPA fallback；停用 JavaScript 仍能閱讀說明與切換連結。
+`src/routes.ts` 定義開發工具網址，並依 `@sid-tools/biz/catalog` 自動加入商業工具的分類頁與工具頁；`src/pages/*.html` 是開發工具的畫面來源，商業工具由 `src/biz/render.ts` 產生。Vite 的 `tool-ssg` 插件在建置時由 `scripts/ssg.ts` 產生各網址的完整 HTML、標題、描述、選單與共用 SPA 入口。直接開啟或重整深層網址不需要 Pages 的 SPA fallback；停用 JavaScript 仍能閱讀說明與切換連結。
 
 `src/router.ts` 使用 History API，選單與上一頁／下一頁在同一份 document 切換。畫面與控制程式按工具動態載入並快取；Worker 在按下執行後建立，Lighthouse、JSON 與 Cron 計算模組再按需載入。首頁不載入 Cron parser 等其他工具套件。切換時停止 Worker／ZIP、釋放 Blob URL 並丟棄使用者輸入；已載入的程式碼可重用，輸入不快取。
 
@@ -213,7 +218,7 @@ mise exec -- pnpm deploy
 
 Cloudflare Pages 原生 Git 整合沿用既有 GitHub OAuth 授權，連接 `SidStraw/sid-tools-web` 的 `main`；建置命令 `pnpm build`、輸出目錄 `apps/web/dist`，root directory 為 repo 根目錄。自動部署不需要另建使用者 API Token。手動部署使用既有 Wrangler OAuth 與 `wrangler pages deploy`。GitHub Actions 的 [Verify](.github/workflows/ci.yml) 保留 Linux／macOS 完整驗收；GitHub Pages 的 artifact、部署 job 與遠端 Pages 設定停用。原生 Git 整合遠端狀態及本次驗收證據見 [Cloudflare 遷移紀錄](docs/validation/cloudflare/README.md)。
 
-目前本機建置在網域根路徑產生二十二個 SSG HTML（新增工具仍需另行部署），Cloudflare 使用 trailing-slash 正規化；未知網址與不存在的 JS chunk 回真正的 404，不以首頁 200 回應。各頁 canonical、sitemap 與 robots 指向 `tools.sid.tw`。正式 `pages.dev` 網址透過 Cloudflare Bulk Redirect 以 301 導向正式網域，保留路徑與查詢參數；預覽網址使用 Pages 預設 `X-Robots-Tag: noindex`，避免多個可收錄的公開入口。
+目前本機建置在網域根路徑為每個 route 產生 SSG HTML（新增工具仍需另行部署），Cloudflare 使用 trailing-slash 正規化；未知網址與不存在的 JS chunk 回真正的 404，不以首頁 200 回應。各頁 canonical、sitemap 與 robots 指向 `tools.sid.tw`。正式 `pages.dev` 網址透過 Cloudflare Bulk Redirect 以 301 導向正式網域，保留路徑與查詢參數；預覽網址使用 Pages 預設 `X-Robots-Tag: noindex`，避免多個可收錄的公開入口。
 
 `sid.tw` 帳號既有 Cloudflare Web Analytics 自動安裝涵蓋子網域；沿用「排除歐盟訪客」偏好，不新增重複 beacon。CSP 僅允許官方 beacon script 與指定 RUM 端點；本機無 beacon，測試仍檢查輸入不上傳。正式站頁面瀏覽與效能會送出基本統計，工具輸入、檔案、處理結果留在瀏覽器。
 

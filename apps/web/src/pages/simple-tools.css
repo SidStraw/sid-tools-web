@@ -1,0 +1,54 @@
+/*
+ * cron、json-diff、lighthouse、mock-api：共用元件沒有涵蓋的結果區版面。
+ * 頁面樣式在 components.css 之前載入；要覆寫 ui-* 規則時多加一個 class。只用 tokens.css 的值。
+ */
+.ui-textarea.compact-textarea {
+  min-height: 96px;
+}
+.result-heading {
+  margin: var(--space-6) 0 0;
+  font: var(--weight-semibold) var(--text-body) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink);
+}
+.ui-notice > .result-notice-list {
+  margin-top: var(--space-1);
+  padding-left: 1.25em;
+}
+#result > .ui-disclosure {
+  margin-top: var(--space-6);
+}
+#result > .ui-disclosure > .ui-table-scroll {
+  margin: 0 0 var(--space-4);
+}
+.code-block {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+  color: var(--color-ink);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-mono);
+  white-space: pre;
+}
+.code-block:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+#mock-endpoint,
+#mock-fixture {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#mock-endpoint:empty {
+  display: none;
+}
+#mock-fixture {
+  max-height: 28rem;
+  margin-top: var(--space-4);
+  overflow: auto;
+}
+#mock-controls .ui-readout {
+  margin-bottom: var(--space-4);
+}

@@ -154,7 +154,7 @@ components:
 
 # Design System: sid tools
 
-> 2026-12-20 依 `research/design-audit-2026-12-20/README.md`「設計方向」改寫（STW-47.1），取代同日記錄的「苔綠工作台」現況系統。token 定義在 `apps/web/src/tokens.css`，對比由 `tests/design-tokens.test.ts` 驗算。尚未遷移的工具頁仍使用 `style.css` 的舊規則，依 STW-47.5 起的卡片分批改成這份系統，最後由 STW-47.12 刪除舊規則。North Star 是依 `PRODUCT.md` 推斷，還沒有經過使用者確認。
+> 2026-12-20 依 `research/design-audit-2026-12-20/README.md`「設計方向」改寫（STW-47.1），取代同日記錄的「苔綠工作台」現況系統。token 定義在 `apps/web/src/tokens.css`，對比由 `tests/design-tokens.test.ts` 驗算。所有工具頁已依 STW-47.5 起的卡片改成這份系統，舊的 `style.css` 已在 STW-47.12 拆分並刪除（檔案結構見「樣式檔案結構」）。North Star 是依 `PRODUCT.md` 推斷，還沒有經過使用者確認。
 
 ## Overview
 
@@ -247,7 +247,7 @@ WCAG 2.x 公式，全部是不透明色。`tests/design-tokens.test.ts` 讀取 `
 
 **The Ink Floor Rule.** 文字只能用 `ink`、`ink-2`、`ink-3`、`accent` 和四個語意色。比 `ink-3` 淡的顏色不准寫字；次要資訊靠位置、字級和字重區分，不靠變淡。
 
-**The Token-Only Rule.** hex 色值只出現在 `tokens.css`。元件和頁面一律用 `var(--color-*)`。
+**The Token-Only Rule.** hex 色值只出現在 `tokens.css`。元件和頁面一律用 `var(--color-*)`。唯一例外是不經過 Vite 的 `public/404.css`：它在 `:root` 重複宣告用到的 token，`tests/design-tokens.test.ts` 逐一比對必須與 `tokens.css` 相同。
 
 ## Typography
 
@@ -313,6 +313,26 @@ WCAG 2.x 公式，全部是不透明色。`tests/design-tokens.test.ts` 讀取 `
 - 抽屜：`transform` 滑入 200ms（`--duration-drawer`）。
 - `prefers-reduced-motion: reduce` 時，`tokens.css` 把兩個時間都改成 0ms。
 - 不做頁面載入動畫；結果出現時把焦點移到結果標題，不靠動畫提示。
+
+## 樣式檔案結構
+
+全部樣式表由 `apps/web/src/router.ts` 靜態匯入，打包成同一份 CSS，SSG 輸出的首屏和路由切換都不會先出現無樣式畫面。匯入順序就是層疊順序：
+
+| 順序 | 檔案             | 內容                                                                                                                                                                     |
+| ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | `tokens.css`     | 顏色、字級、間距、圓角、時間等 token；全站唯一可以寫 hex 的檔案                                                                                                          |
+| 2    | `base.css`       | 元素重設與文件預設值（字型、選取色、焦點框、`fieldset` 重設、`.sr-only`）                                                                                                |
+| 3    | `pages/*.css`    | 各工具少量覆寫：只放共用元件沒有涵蓋的結果區版面，依工具群組分檔（`review-tools`、`palette`、`api-contracts`、`schema-tools`、`report-tools`、`simple-tools`、`images`） |
+| 4    | `navigation.css` | 共用外殼：wordmark、側欄、手機抽屜、路由載入列、頁尾                                                                                                                     |
+| 5    | `components.css` | `ui-` 共用元件與工具頁樣板                                                                                                                                               |
+| 6    | `biz/biz.css`    | 商業工具專區；自訂頁的 `biz/custom/lib/custom.css` 由自訂頁模組匯入                                                                                                      |
+
+工具頁樣式在 `components.css` 之前載入，要覆寫 `ui-*` 規則時多加一個 class 提高權重。新頁面先用共用元件，真的不夠才在對應的 `pages/*.css` 加版面規則。
+
+防退化檢查：
+
+- `tests/design-tokens.test.ts`：token 對比組合；`tokens.css` 以外的每個 CSS 檔都不能出現 hex、`rgb()` 或 `hsl()`。
+- `tests/e2e/design-floor.spec.ts`：首頁、cron、bundle-diff、git-diff、compose、ROAS、QR Code 在 1440px 與 390px 顯示結果後，逐一量測可見文字，字級不得小於 12px、對比不得低於 4.5:1，頁面不得水平溢出。
 
 ## Components
 

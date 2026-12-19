@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vite-plus/test';
 
 const tokensCss = readFileSync(new URL('../apps/web/src/tokens.css', import.meta.url), 'utf8');
@@ -58,7 +58,47 @@ test.each(['surface', 'canvas', 'sunken'])('control border on --color-%s reaches
   expect(contrast(color('border-strong'), color(bg))).toBeGreaterThanOrEqual(3);
 });
 
-test('components.css takes every color from tokens', () => {
-  const css = readFileSync(new URL('../apps/web/src/components.css', import.meta.url), 'utf8');
-  expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+const webRoot = new URL('../apps/web/', import.meta.url);
+const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const literalColor = /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i;
+/** Custom property declarations of the first :root block, whitespace-normalized. */
+function rootDeclarations(css: string) {
+  const block = /:root\s*\{([^}]*)\}/.exec(stripComments(css))?.[1] ?? '';
+  return new Map(
+    [...block.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)].map((m) => [
+      m[1]!,
+      m[2]!.replace(/\s+/g, ' ').trim(),
+    ]),
+  );
+}
+const cssFiles = [
+  ...readdirSync(new URL('src/', webRoot), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.css') && file !== 'tokens.css')
+    .map((file) => `src/${file.replaceAll('\\', '/')}`),
+  ...readdirSync(new URL('public/', webRoot))
+    .filter((file) => file.endsWith('.css') && file !== '404.css')
+    .map((file) => `public/${file}`),
+].sort();
+
+test('stylesheets other than tokens.css exist and are scanned', () => {
+  expect(cssFiles).toEqual(
+    expect.arrayContaining(['src/base.css', 'src/components.css', 'src/navigation.css']),
+  );
+});
+
+test.each(cssFiles)('%s takes every color from tokens.css', (file) => {
+  const css = stripComments(readFileSync(new URL(file, webRoot), 'utf8'));
+  const offending = css.split('\n').filter((line) => literalColor.test(line));
+  expect(offending).toEqual([]);
+});
+
+// 404.html is served without Vite, so 404.css declares the tokens it needs; they must match.
+test('404.css only repeats tokens.css values and uses var() everywhere else', () => {
+  const css = readFileSync(new URL('public/404.css', webRoot), 'utf8');
+  const declared = rootDeclarations(css);
+  const source = rootDeclarations(tokensCss);
+  expect(declared.size).toBeGreaterThan(0);
+  for (const [name, value] of declared) expect([name, value]).toEqual([name, source.get(name)]);
+  const rest = stripComments(css).replace(/:root\s*\{[^}]*\}/, '');
+  expect(rest.split('\n').filter((line) => literalColor.test(line))).toEqual([]);
 });

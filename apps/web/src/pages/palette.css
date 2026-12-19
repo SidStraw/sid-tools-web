@@ -1,0 +1,270 @@
+/*
+ * palette（圖片配色）：結果面板只用分隔線和凹槽底色分段。
+ * 頁面樣式在 components.css 之前載入；要覆寫 ui-* 規則時多加一個 class。只用 tokens.css 的值。
+ */
+.palette-sample-grid {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+.palette-source-figure {
+  min-width: 0;
+  margin: 0;
+}
+.palette-source-figure canvas {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.palette-source-figure figcaption {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+.palette-swatch-area {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.palette-narrow {
+  max-width: 280px;
+}
+.palette-meta {
+  margin: 0;
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
+}
+.palette-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-2);
+}
+.palette-swatch {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.palette-swatch:hover {
+  border-color: var(--color-border-strong);
+}
+.palette-swatch strong {
+  font: var(--weight-medium) var(--text-body) / var(--leading-label) var(--font-mono);
+}
+.palette-swatch > span:last-child {
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+.palette-chip {
+  display: block;
+  height: 48px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.palette-section {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+}
+.palette-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.palette-section-title {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-subsection) / var(--leading-section) var(--font-sans);
+  color: var(--color-ink);
+}
+.palette-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+.palette-preview-rail {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.palette-interface {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+.palette-interface p {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+.palette-interface .palette-preview-title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-title);
+}
+.palette-interface .palette-preview-accent {
+  font-weight: var(--weight-medium);
+}
+.palette-resolved {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-2);
+}
+.palette-resolved dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.palette-controls {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.palette-role {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+.palette-role legend {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font: var(--weight-semibold) var(--text-label) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink);
+}
+.palette-contrasts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.palette-contrasts > .ui-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.palette-contrast-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+}
+.palette-contrast-title {
+  margin: 0;
+  font: var(--weight-medium) var(--text-label) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink-2);
+}
+.palette-contrast-ratio {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: 0;
+}
+.palette-contrast-card ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--weight-regular) var(--text-body) / var(--leading-label) var(--font-sans);
+}
+.palette-contrast-card li[data-pass='true'] {
+  color: var(--color-success);
+}
+.palette-contrast-card li[data-pass='false'] {
+  color: var(--color-warning);
+}
+.palette-token-choices {
+  display: grid;
+}
+.palette-token-row {
+  display: grid;
+  grid-template-columns: 120px minmax(160px, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.palette-token-row:first-child {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.palette-token-row code {
+  padding-bottom: var(--space-2);
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-mono);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+.palette-token-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+}
+.palette-token-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.palette-token-check label {
+  font: var(--weight-medium) var(--text-label) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.palette-css {
+  max-height: 320px;
+  margin: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-mono);
+  color: var(--color-ink);
+}
+.palette-css:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+@media (max-width: 800px) {
+  .palette-sample-grid,
+  .palette-workbench,
+  .palette-contrasts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .palette-source-figure canvas {
+    max-height: 220px;
+  }
+  .palette-token-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .palette-token-check {
+    min-height: var(--control-lg);
+  }
+}

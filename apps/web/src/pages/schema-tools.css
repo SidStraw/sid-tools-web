@@ -1,0 +1,327 @@
+/*
+ * compose（Compose 預檢）與 sql-ddl（SQL 關聯圖）：結果面板只用分隔線分段，不放第二層卡片。
+ * 頁面樣式在 components.css 之前載入；要覆寫 ui-* 規則時多加一個 class。只用 tokens.css 的值。
+ */
+:is(.cmp-main, .ddl-main) .ui-textarea {
+  min-height: 280px;
+}
+:is(.cmp-main, .ddl-main) #summary {
+  margin: var(--space-4) 0 0;
+}
+.cmp-section,
+.ddl-section {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+}
+.cmp-section-title,
+.ddl-section-title {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-subsection) / var(--leading-section) var(--font-sans);
+  color: var(--color-ink);
+}
+.cmp-group-title,
+.ddl-detail-label {
+  margin: 0;
+  font: var(--weight-medium) var(--text-label) / var(--leading-label) var(--font-sans);
+  color: var(--color-ink-2);
+}
+.cmp-narrow,
+.ddl-narrow {
+  max-width: 360px;
+}
+.cmp-meta,
+.cmp-empty,
+.ddl-meta,
+.ddl-empty {
+  margin: 0;
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+.cmp-meta:empty,
+.ddl-meta:empty {
+  display: none;
+}
+.cmp-graph,
+.cmp-inventory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+.cmp-track,
+.cmp-inventory > section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.cmp-row,
+.ddl-row {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+:is(.cmp-rows, .ddl-rows) > :is(.cmp-row, .ddl-row):first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+:is(.cmp-row, .ddl-row, .ddl-detail, .ddl-key) p,
+.ddl-row h4 {
+  margin: 0;
+}
+.cmp-row-meta,
+.ddl-row-meta,
+.ddl-binding {
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-3);
+}
+.cmp-row-title,
+.ddl-row-title,
+.ddl-table-name,
+.ddl-detail-title {
+  font: var(--weight-medium) var(--text-body) / var(--leading-label) var(--font-mono);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.cmp-row-detail,
+.ddl-detail-text,
+.ddl-relation-text {
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+.ddl-relation-text,
+.ddl-mono {
+  font-family: var(--font-mono);
+}
+.cmp-reference:is([data-status='missing'], [data-status='unresolved']) .cmp-row-meta,
+.cmp-diagnostic[data-severity='warning'] .cmp-row-meta,
+.ddl-diagnostic .ddl-row-meta,
+.ddl-detail:not([data-binding='resolved-local']) .ddl-binding,
+.cmp-uncertain {
+  color: var(--color-warning);
+}
+.cmp-diagnostic[data-severity='error'] .cmp-row-meta,
+.ddl-diagnostic[data-severity='invalid'] .ddl-row-meta {
+  color: var(--color-danger);
+}
+.cmp-uncertain {
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+}
+.cmp-nested {
+  padding-left: var(--space-4);
+}
+.cmp-source,
+.ddl-source {
+  justify-self: start;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-mono);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.cmp-source:hover,
+.ddl-source:hover {
+  color: var(--color-accent-hover);
+}
+.cmp-source:disabled,
+.ddl-source:disabled {
+  color: var(--color-ink-3);
+  text-decoration: none;
+  opacity: 1;
+}
+.cmp-source:focus-visible,
+.ddl-source:focus-visible {
+  border-radius: var(--radius-sm);
+}
+.ddl-relationship-button {
+  font-size: var(--text-body);
+  line-height: var(--leading-label);
+}
+.cmp-pages,
+.ddl-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-2);
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-2);
+}
+.cmp-pages:empty,
+.ddl-pages:empty {
+  display: none;
+}
+.cmp-confirm,
+.ddl-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: var(--measure-prose);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+:is(.cmp-confirm, .ddl-confirm) input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 4px 0 0;
+  accent-color: var(--color-accent);
+}
+.cmp-export-actions,
+.ddl-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* SQL 關聯圖 */
+.ddl-graph-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-4) 0 var(--space-2);
+}
+.ddl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-2);
+}
+.ddl-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ddl-legend i {
+  width: 24px;
+  border-top: 2px solid var(--color-accent);
+}
+.ddl-legend .ddl-dashed {
+  border-top-style: dashed;
+  border-top-color: var(--color-warning);
+}
+.ddl-graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.ddl-graph-toolbar .ddl-meta {
+  margin-left: var(--space-2);
+  font-size: var(--text-meta);
+}
+.ddl-graph {
+  max-height: 720px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+}
+.ddl-graph:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.ddl-graph svg {
+  display: block;
+  max-width: none;
+}
+.ddl-graph svg [role='button'] {
+  cursor: pointer;
+}
+.ddl-graph svg [role='button']:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ddl-graph + .ddl-meta {
+  margin-top: var(--space-2);
+}
+.ddl-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+.ddl-key .ddl-mono {
+  font: var(--weight-medium) var(--text-body) / var(--leading-label) var(--font-mono);
+  color: var(--color-ink);
+}
+.ddl-columns .ddl-rows {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.ddl-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  font: var(--weight-regular) var(--text-body) / var(--leading-label) var(--font-mono);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.ddl-column strong {
+  font-weight: var(--weight-semibold);
+}
+.ddl-column-flags {
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-2);
+}
+.ddl-column-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+.ddl-relations-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+.ddl-detail {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+}
+.ddl-detail .ddl-source {
+  justify-self: start;
+}
+@media (max-width: 800px) {
+  .cmp-graph,
+  .cmp-inventory,
+  .ddl-relations-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ddl-column {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ddl-column-links {
+    grid-column: 1 / -1;
+  }
+  .ddl-graph {
+    max-height: 540px;
+  }
+}

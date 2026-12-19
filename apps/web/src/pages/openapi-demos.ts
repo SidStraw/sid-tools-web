@@ -29,7 +29,7 @@ export const openapiDemos = {
   directional: {
     before: json(base({ '/books': operation(schema(false)) })),
     after: json(base({ '/books': operation(schema(true)) })),
-    note: '人工合成：request 新增 required、number → integer、nullable true → false 收緊可接受輸入，breaking；response 相同變動增強保證，non-breaking。Enum 新值在 request 為 non-breaking，在 response 為 review，非保證 breaking。',
+    note: 'Request 新增必填、number 改 integer、取消 nullable 屬於不相容；同樣的變更在 response 屬於相容。',
   },
   shared: {
     before: json(
@@ -50,7 +50,7 @@ export const openapiDemos = {
         },
       ),
     ),
-    note: '內部引用：同一個含 / 與 ~ 的 component 同時用於 request／response。保留真正 $ref 使用點與 resolved definition 的 required 位置；JSON Pointer 分別以 ~1／~0 跳脫，不猜原始範圍。',
+    note: '同一個共用定義同時用在 request 和 response，名稱含有 / 和 ~。',
   },
   unknown: {
     before: json(
@@ -87,7 +87,7 @@ export const openapiDemos = {
         { Node: { type: 'object', properties: { child: { $ref: '#/components/schemas/Node' } } } },
       ),
     ),
-    note: '兩份相同也 unknown：external refs 絕不載入，recursive schema 不猜測完整相容。請看逐側 issues，不只看 findings 計數。',
+    note: '外部 $ref 不會載入、循環 schema 無法判斷，所以兩份相同也會列為無法判斷。',
   },
   equivalent: {
     before: json(
@@ -95,22 +95,22 @@ export const openapiDemos = {
     ),
     after:
       'paths:\n  /health:\n    get:\n      responses:\n        "200":\n          description: Synthetic\ninfo: {version: "1", title: Synthetic contract}\nopenapi: 3.0.3\n',
-    note: 'JSON／YAML 順序等價：mapping 順序及格式不構成合約變更。Complete／0 findings 仍只表示已覆蓋的靜態子集，不是 consumer safety。',
+    note: '內容相同、只有格式和順序不同，不算變更。',
   },
   unsupported: {
     before: json(base({})),
     after: json({ ...base({}), openapi: '3.1.0' }),
-    note: '版本界線：只支援 3.0.x；3.1／Swagger 2 顯示 unsupported，不以零筆 findings 宣告無變更。',
+    note: 'OpenAPI 3.1 不支援，不會產生比較結果。',
   },
   invalid: {
     before: json(base({})),
     after:
       'openapi: 3.0.3\ninfo: {title: Synthetic, version: "1"}\npaths: &paths {}\ncopy: *paths\n',
-    note: '無效 YAML：anchors／aliases 不在接受語法內，在建立文件前拒絕。不把 parser 拒絕當成乾淨零差異。',
+    note: 'YAML 用了 anchor 和 alias，會被拒絕。',
   },
   deep: {
     before: json(base({})),
     after: '['.repeat(5000) + ']'.repeat(5000),
-    note: '合成深度攻擊：5,000 層 flow collections 應在 Composer 前被限額拒絕；比較隔離在可終止 worker，不主執行緒重試。',
+    note: '5,000 層巢狀超過上限，會被拒絕。',
   },
 } as const;

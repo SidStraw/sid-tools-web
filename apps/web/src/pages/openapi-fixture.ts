@@ -9,6 +9,37 @@ import type {
   OpenApiFixtureReport,
 } from '@sid-tools/core/openapi-fixture';
 export { html };
+const reportLabels: Record<OpenApiFixtureReport['status'], string> = {
+  ready: '已產生',
+  'confirmation-required': '需要確認',
+  invalid: '文件格式錯誤',
+  unsupported: '不支援',
+  limit: '超過上限',
+  'no-valid-fixture': '找不到有效的值',
+};
+const inspectionLabels: Record<FixtureInspection['status'], string> = {
+  ready: '可以選擇回應',
+  invalid: '文件格式錯誤',
+  unsupported: '不支援',
+  limit: '超過上限',
+};
+const validationLabels: Record<OpenApiFixtureReport['validation']['status'], string> = {
+  passed: '驗證通過',
+  failed: '驗證失敗',
+  'not-run': '未驗證',
+};
+const kindLabels: Record<OpenApiFixtureReport['provenance'][number]['kind'], string> = {
+  'media-example': 'Media example',
+  'named-example': '具名 example',
+  'schema-example': 'Schema example',
+  generated: '用 seed 產生',
+  enum: 'Enum',
+};
+const outcomeLabels: Record<OpenApiFixtureReport['provenance'][number]['outcome'], string> = {
+  used: '已使用',
+  rejected: '未通過驗證',
+  attempted: '已嘗試',
+};
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const location = (value: unknown): value is FixtureLocation =>
@@ -138,6 +169,7 @@ export function mount(root: HTMLElement) {
       worker = undefined;
     }
     get<HTMLButtonElement>('cancel').disabled = true;
+    get('cancel').hidden = true;
   }
   function release() {
     for (const [url, timeout] of urls) {
@@ -175,13 +207,13 @@ export function mount(root: HTMLElement) {
       'validation-issues',
       'report-issues',
       'provenance',
-      'supported-scope',
       'source-status',
       'export-status',
       'result-note',
     ])
       get(id).replaceChildren();
-    get('status').textContent = '選項已更新，舊產物／下載／工作已丟棄；請重新產生。';
+    for (const id of ['fixture-size', 'provenance-count']) get(id).textContent = '0';
+    get('status').textContent = '選項已變更，請重新產生 fixture。';
   }
   function resetSource() {
     invalidate();
@@ -204,16 +236,18 @@ export function mount(root: HTMLElement) {
       'selection-pages',
     ])
       get(id).replaceChildren();
-    get('status').textContent = '文件已變動；檢查、測試資料確認、產物與舊工作已清除。';
+    get('selection-count').textContent = '';
+    get('status').textContent = '文件已變更，請重新檢查。';
   }
   function sourceButton(value: FixtureLocation | null, label: string, signal: AbortSignal) {
     const button = el(
       'button',
       value
-        ? `${label} · ${value.pointer || '(root)'} · L${value.line}:${value.column} · ${value.start}–${value.end}`
-        : `${label} · 無來源範圍`,
-      'text-button fx-source',
+        ? `${label} · ${value.pointer || '(root)'} · 第 ${value.line} 行第 ${value.column} 欄`
+        : `${label} · 沒有來源位置`,
+      'api-source',
     );
+    button.type = 'button';
     button.disabled = !value || value.end > source.value.length;
     button.addEventListener(
       'click',
@@ -221,8 +255,7 @@ export function mount(root: HTMLElement) {
         if (!value) return;
         source.focus();
         source.setSelectionRange(value.start, value.end);
-        get('source-status').textContent =
-          `已選取 ${value.pointer || '(root)'}，原始 UTF-16 ${value.start}–${value.end}。`;
+        get('source-status').textContent = `已在文件中選取 ${value.pointer || '(root)'}。`;
       },
       { signal },
     );
@@ -237,14 +270,14 @@ export function mount(root: HTMLElement) {
   ) {
     host.replaceChildren();
     if (!items.length) {
-      host.append(el('p', empty, 'help'));
+      if (empty) host.append(el('p', empty, 'api-empty'));
       return;
     }
     let page = 0,
       rowsEvents = new AbortController();
     signal.addEventListener('abort', () => rowsEvents.abort(), { once: true });
-    const rows = el('div'),
-      nav = el('div', '', 'fx-pages');
+    const rows = el('div', '', 'api-list'),
+      nav = el('div', '', 'api-pages');
     host.append(rows, nav);
     function show() {
       rowsEvents.abort();
@@ -254,8 +287,9 @@ export function mount(root: HTMLElement) {
       );
       nav.replaceChildren();
       if (items.length > 50) {
-        const previous = el('button', '上一頁', 'text-button'),
-          next = el('button', '下一頁', 'text-button');
+        const previous = el('button', '上一頁', 'ui-button ui-button--ghost ui-button--sm'),
+          next = el('button', '下一頁', 'ui-button ui-button--ghost ui-button--sm');
+        previous.type = next.type = 'button';
         previous.disabled = page === 0;
         next.disabled = (page + 1) * 50 >= items.length;
         previous.addEventListener(
@@ -276,31 +310,40 @@ export function mount(root: HTMLElement) {
         );
         nav.append(
           previous,
-          el('span', `${page + 1}/${Math.ceil(items.length / 50)} 頁 · ${items.length} 筆`),
+          el('span', `第 ${page + 1}/${Math.ceil(items.length / 50)} 頁，共 ${items.length} 筆`),
           next,
         );
       }
     }
     show();
   }
-  function showIssues(id: string, items: FixtureIssue[], signal: AbortSignal) {
+  function showIssues(
+    id: string,
+    items: FixtureIssue[],
+    signal: AbortSignal,
+    empty = '沒有問題。',
+  ) {
     paged(
       get(id),
       items,
       (issue, rowSignal) => {
-        const row = el('article', '', 'fx-issue');
+        const row = el('article', '', 'api-row');
+        row.dataset.item = 'issue';
         row.dataset.code = issue.code;
         row.dataset.severity = issue.severity;
-        row.append(
-          el('strong', issue.severity),
-          el('code', issue.code),
-          el('p', `Instance pointer · ${issue.instancePointer ?? '不適用'}`, 'help'),
-          sourceButton(issue.location, '問題來源', rowSignal),
+        const meta = el('p', '', 'api-row-meta');
+        meta.append(
+          el('span', issue.severity === 'error' ? '錯誤' : '警告', 'api-tag'),
+          el('code', issue.code, 'api-code'),
         );
+        row.append(meta);
+        if (issue.instancePointer !== null)
+          row.append(el('p', `資料位置 ${issue.instancePointer || '(root)'}`, 'api-row-text'));
+        row.append(sourceButton(issue.location, '文件位置', rowSignal));
         return row;
       },
       signal,
-      '沒有已回報 issue；不代表完整 OAS 驗證。',
+      empty,
     );
   }
   function options(): OpenApiFixtureOptions | undefined {
@@ -329,20 +372,16 @@ export function mount(root: HTMLElement) {
       page = Math.min(pages.get(id) ?? 0, Math.max(0, Math.ceil(values.length / 50) - 1));
     pages.set(id, page);
     input.replaceChildren(
-      new Option(
-        id === 'example' ? '工具策略 · 排序第一個（若有）' : `請選擇 ${label}`,
-        '',
-        true,
-        true,
-      ),
+      new Option(id === 'example' ? '預設（名稱排序第一個）' : '請選擇', '', true, true),
       ...values.slice(page * 50, (page + 1) * 50).map((value) => new Option(value, value)),
     );
     input.disabled = !values.length;
     input.value = values.slice(page * 50, (page + 1) * 50).includes(remember) ? remember : '';
     if (values.length > 50) {
-      const nav = el('div', '', 'fx-page-group'),
-        prev = el('button', `${label} 上一批`, 'text-button'),
-        next = el('button', `${label} 下一批`, 'text-button');
+      const nav = el('div', '', 'api-page-group'),
+        prev = el('button', `${label}：上一批`, 'ui-button ui-button--ghost ui-button--sm'),
+        next = el('button', `${label}：下一批`, 'ui-button ui-button--ghost ui-button--sm');
+      prev.type = next.type = 'button';
       prev.disabled = page === 0;
       next.disabled = (page + 1) * 50 >= values.length;
       for (const [button, delta] of [
@@ -362,7 +401,10 @@ export function mount(root: HTMLElement) {
         );
       nav.append(
         prev,
-        el('span', `${label} ${page + 1}/${Math.ceil(values.length / 50)} · ${values.length} 個`),
+        el(
+          'span',
+          `${label}：第 ${page + 1}/${Math.ceil(values.length / 50)} 批，共 ${values.length} 個`,
+        ),
         next,
       );
       get('selection-pages').append(nav);
@@ -391,12 +433,12 @@ export function mount(root: HTMLElement) {
       signal,
     );
     const byMethod = all.filter((item) => item.method === select('method').value);
-    fill('path', unique(byMethod.map((item) => item.path)), 'Path', select('path').value, signal);
+    fill('path', unique(byMethod.map((item) => item.path)), '路徑', select('path').value, signal);
     const byPath = byMethod.filter((item) => item.path === select('path').value);
     fill(
       'response-status',
       unique(byPath.map((item) => item.status)),
-      'Status',
+      '狀態碼',
       select('response-status').value,
       signal,
     );
@@ -404,7 +446,7 @@ export function mount(root: HTMLElement) {
     fill(
       'media',
       unique(byStatus.map((item) => item.mediaType)),
-      'Media',
+      'Media type',
       select('media').value,
       signal,
     );
@@ -422,86 +464,100 @@ export function mount(root: HTMLElement) {
     if (current)
       detail.append(
         el('h3', `${current.method} ${current.path} → ${current.status} · ${current.mediaType}`),
-        sourceButton(current.location, '選定 media', signal),
-        sourceButton(current.responseUse, 'Response 使用點', signal),
-        sourceButton(current.responseDefinition, 'Response 定義', signal),
+        sourceButton(current.location, 'Media 位置', signal),
+        sourceButton(current.responseUse, '回應引用處', signal),
+        sourceButton(current.responseDefinition, '回應定義', signal),
       );
-    else detail.append(el('p', '尚未完整選擇；不套用猜測或第一個回應。', 'help'));
+    else detail.append(el('p', '依序選擇 method、路徑、狀態碼和 media type。', 'api-empty'));
   }
   function showInspection() {
     if (!inspection) return;
     get('inspection').hidden = false;
-    get('inspection-state').textContent =
-      `Inspection ${inspection.status} · ${inspection.selections.length} 個實際 JSON 回應。Ready 只是列出選擇，不代表 schema 有效或完整 OAS conformance。`;
-    showIssues('inspection-issues', inspection.issues, inspectionEvents.signal);
+    const state = get('inspection-state');
+    state.dataset.state = inspection.status;
+    state.className = inspection.status === 'ready' ? 'ui-notice' : 'ui-notice ui-notice--warning';
+    state.textContent =
+      inspection.status === 'ready'
+        ? `${inspectionLabels.ready}：找到 ${inspection.selections.length} 個 JSON 回應。`
+        : `${inspectionLabels[inspection.status]}：沒有可以選擇的回應，請看下方的問題。`;
+    showIssues('inspection-issues', inspection.issues, inspectionEvents.signal, '');
     get('choices').hidden = inspection.status !== 'ready' || !inspection.selections.length;
-    get('selection-count').textContent =
-      `${inspection.selections.length} SELECTIONS / ACTUAL IDENTITIES`;
+    get('selection-count').textContent = `${inspection.selections.length} 個回應`;
     choices();
-    get('status').textContent = '檢查完成，worker 已終止。請明確選擇 method／path／status／media。';
+    get('status').textContent =
+      inspection.status === 'ready' && inspection.selections.length
+        ? '檢查完成，請選擇回應。'
+        : '檢查完成，請看問題清單。';
   }
   function showReport() {
     if (!report) return;
     const current = report;
     get('output').hidden = false;
     get('report-state').dataset.state = current.status;
-    get('report-state').textContent = current.status;
+    get('report-state').textContent = reportLabels[current.status];
     get('validation-state').dataset.state = current.validation.status;
-    get('validation-state').textContent =
-      `Validation ${current.validation.status} · 獨立 traversal，只驗證支援子集。`;
+    get('validation-state').textContent = validationLabels[current.validation.status];
+    get('seed-state').textContent = current.options ? `Seed ${current.options.seed}` : 'Seed —';
+    get('provenance-count').textContent = String(current.provenance.length);
     const ready =
       current.status === 'ready' &&
       current.validation.status === 'passed' &&
       current.fixtureJson !== null;
-    get('fixture').textContent = ready
-      ? current.fixtureJson
-      : '無可用 fixture；不以空物件或成功預設值替代。';
-    get('fixture-size').textContent = ready
-      ? `${current.fixtureJson!.length} UTF-16 UNITS`
-      : 'NO FIXTURE';
-    get('result-note').textContent = ready
-      ? 'Ready + passed：此 fixture 通過支援子集的獨立驗證，不代表完整規格或真實 API 行為。來源 literals 是您確認為測試資料，不是自動匿名化。'
+    get('fixture').textContent = ready ? current.fixtureJson : '沒有產生 fixture。';
+    get('fixture-size').textContent = ready ? String(current.fixtureJson!.length) : '0';
+    const note = get('result-note');
+    note.className = ready ? 'ui-notice ui-notice--success' : 'ui-notice ui-notice--warning';
+    note.textContent = ready
+      ? '通過驗證：fixture 符合支援的 schema 規則，但不代表實際 API 的行為。'
       : current.status === 'confirmation-required'
-        ? 'Confirmation required：請確認來源文件、examples、defaults、enums 僅含測試資料。未確認不產出 fixture／下載。'
-        : `${current.status}：沒有已建立的有效 fixture，無可下載產物。No-valid-fixture 不是 schema 無解證明；請查看來源與診斷。`;
+        ? '請先勾選「文件裡的 example、default 和 enum 都是測試資料」，才會產生 fixture。'
+        : current.status === 'no-valid-fixture'
+          ? '找不到符合 schema 的值，沒有產生 fixture。這不代表 schema 沒有解。'
+          : `沒有產生 fixture（${reportLabels[current.status]}）。請看下方的問題和值的來源。`;
     showIssues('validation-issues', current.validation.issues, reportEvents.signal);
     showIssues('report-issues', current.issues, reportEvents.signal);
-    get('supported-scope').replaceChildren(...current.supportedScope.map((rule) => el('li', rule)));
     paged(
       get('provenance'),
       current.provenance,
       (row, signal) => {
-        const card = el('article', '', 'fx-provenance');
+        const card = el('article', '', 'api-row');
+        card.dataset.item = 'provenance';
         card.dataset.kind = row.kind;
         card.dataset.outcome = row.outcome;
+        const meta = el('p', '', 'api-row-meta');
+        meta.append(
+          el('span', kindLabels[row.kind], 'api-tag'),
+          el('span', outcomeLabels[row.outcome]),
+          el('code', row.instancePointer || '(root)', 'api-code'),
+        );
         card.append(
-          el('div', `${row.kind} / ${row.outcome}`, 'fx-provenance-label'),
-          el('code', `Instance pointer · ${row.instancePointer || '(root)'}`),
+          meta,
           el(
             'p',
             row.kind === 'generated'
-              ? '本機 seeded generation；attempted 不等於已通過驗證。'
-              : '沿用／嘗試來源值：user-asserted test data，不是匿名化或 server observed。',
-            'help',
+              ? '用 seed 產生；「已嘗試」不代表通過驗證。'
+              : '沿用文件裡的值，沒有匿名化。',
+            'api-row-text',
           ),
-          sourceButton(row.use, '使用點', signal),
+          sourceButton(row.use, '引用處', signal),
           sourceButton(row.definition, '定義', signal),
         );
         return card;
       },
       reportEvents.signal,
-      '沒有來源嘗試記錄；不表示存在可用 fixture。',
+      '沒有值的來源紀錄。',
     );
     downloads();
-    get('status').textContent =
-      `產生完成 · ${current.status} / validation ${current.validation.status}，worker 已終止。`;
+    get('status').textContent = ready
+      ? '已產生 fixture，並通過驗證。'
+      : `沒有產生 fixture：${reportLabels[current.status]}。`;
+    get('output-title').focus();
   }
   function fail(message: string) {
     stop();
     get('error').textContent = message;
     get('error').hidden = false;
-    get('status').textContent =
-      '工作未完成；沒有主執行緒 parser／generator fallback，沒有有效性結論。';
+    get('status').textContent = '沒有完成，請看錯誤訊息。';
   }
   function request(kind: 'inspect' | 'generate') {
     if (kind === 'inspect') resetSource();
@@ -509,29 +565,30 @@ export function mount(root: HTMLElement) {
     const requestedOptions = kind === 'generate' ? options() : undefined;
     if (kind === 'generate' && !requestedOptions) return;
     const id = revision;
-    get('status').textContent = `專用 worker 本機 ${kind}，最多等待 20 秒；可取消。`;
+    get('status').textContent = kind === 'inspect' ? '檢查中…' : '產生中…';
     try {
       const active = new Worker(new URL('../openapi-fixture.worker.ts', import.meta.url), {
         type: 'module',
       });
       worker = active;
       get<HTMLButtonElement>('cancel').disabled = false;
+      get('cancel').hidden = false;
       timer = setTimeout(() => {
         if (id !== revision || worker !== active) return;
-        fail('工作逾時（20 秒），worker 已終止；沒有可用結論。');
+        fail('超過 20 秒仍未完成，已停止。請縮小文件後再試。');
       }, 20000);
       active.onerror = () => {
         if (id === revision && worker === active)
-          fail('Worker 載入或執行失敗，已終止；不在主執行緒重試。');
+          fail('背景處理載入或執行失敗。請重新整理頁面再試。');
       };
       active.onmessageerror = () => {
-        if (id === revision && worker === active) fail('Worker 訊息無法讀取，已終止；不回退解析。');
+        if (id === revision && worker === active) fail('無法讀取處理結果。請再試一次。');
       };
       active.onmessage = (event: MessageEvent<unknown>) => {
         const data = event.data;
         if (id !== revision || worker !== active || !object(data) || data.id !== id) return;
         if (data.kind === 'failure' && data.request === kind) {
-          fail('Worker 無法完成工作，已終止；沒有可用結論。');
+          fail('無法完成處理。請檢查文件後再試。');
           return;
         }
         if (kind === 'inspect' && data.kind === 'inspection' && inspectionReply(data.result)) {
@@ -563,14 +620,14 @@ export function mount(root: HTMLElement) {
           : { kind, id, source: source.value, options: requestedOptions },
       );
     } catch {
-      fail('無法啟動專用 worker；沒有主執行緒 fallback。');
+      fail('無法啟動背景處理。請重新整理頁面再試。');
     }
   }
   source.addEventListener(
     'input',
     () => {
       resetSource();
-      get('demo-note').textContent = '自訂來源；案例預期不適用於修改後的文件。';
+      get('demo-note').hidden = true;
     },
     { signal: events.signal },
   );
@@ -590,7 +647,8 @@ export function mount(root: HTMLElement) {
         resetSource();
         source.value = demo.source;
         get('demo-note').textContent = demo.note;
-        get('status').textContent = '人工合成案例已載入；按檢查才解析。';
+        get('demo-note').hidden = false;
+        get('status').textContent = '已載入範例，按「檢查文件」繼續。';
       },
       { signal: events.signal },
     );
@@ -614,7 +672,7 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       invalidate();
-      get('status').textContent = '已取消並終止 worker，沒有完整結論；輸入與有效檢查保留。';
+      get('status').textContent = '已取消，輸入和檢查結果都保留。';
     },
     { signal: events.signal },
   );
@@ -625,8 +683,8 @@ export function mount(root: HTMLElement) {
       source.value = '';
       get<HTMLInputElement>('seed').value = 'fixture-study';
       get<HTMLInputElement>('array-length').value = '';
-      get('demo-note').textContent = '固定案例皆人工合成。載入、輸入或選項變動不會自動解析。';
-      get('status').textContent = '來源、選擇、確認、產物、worker 與下載已清除。';
+      get('demo-note').hidden = true;
+      get('status').textContent = '已清除文件、選項和結果。';
       source.focus();
     },
     { signal: events.signal },
@@ -653,7 +711,7 @@ export function mount(root: HTMLElement) {
           !get<HTMLInputElement>('source-confirm').checked
         )
           return;
-        get('export-status').textContent = '正在載入公開匯出 helper，準備縮減投影…';
+        get('export-status').textContent = '正在準備下載…';
         void import('@sid-tools/core/openapi-fixture')
           .then((core) => {
             if (
@@ -685,17 +743,16 @@ export function mount(root: HTMLElement) {
               link.click();
               get('export-status').textContent =
                 type === 'fixture'
-                  ? '已建立含實際值的 fixture；請檢查敏感內容後再分享。'
-                  : '已建立精簡摘要；seed／名稱／pointers 仍可能敏感，不是匿名化。';
+                  ? '已下載 fixture，分享前請檢查敏感內容。'
+                  : '已下載摘要，seed、名稱和位置仍可能含敏感資訊。';
             } catch {
               release();
-              get('export-status').textContent =
-                '無法建立下載；不退回原始 report／來源／未驗證 fixture。';
+              get('export-status').textContent = '無法建立下載，沒有匯出任何內容。';
             }
           })
           .catch(() => {
             if (id === revision)
-              get('export-status').textContent = '無法載入公開 helper；不匯出原始 report／來源。';
+              get('export-status').textContent = '無法載入下載功能，沒有匯出任何內容。';
           });
       },
       { signal: events.signal },

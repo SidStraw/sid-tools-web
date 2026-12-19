@@ -1,6 +1,13 @@
 import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
+// Samples sit in the SampleMenu; open it before choosing one.
+async function pickDemo(page: Page, id = 'demo') {
+  const menu = page.locator('#workspace details.ui-menu');
+  if (!(await menu.evaluate((node) => (node as HTMLDetailsElement).open)))
+    await menu.locator('summary').click();
+  await page.locator(`#${id}`).click();
+}
 const doc = (paths: unknown = {}, schemas?: unknown) =>
   JSON.stringify(
     {
@@ -29,12 +36,12 @@ async function compare(page: Page, before: string, after: string) {
   await expect(page.locator('#output')).toBeVisible();
 }
 async function demo(page: Page, id = 'demo') {
-  await page.locator(`#${id}`).click();
+  await pickDemo(page, id);
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
 }
 const finding = (page: Page, rule: string, direction: string) =>
-  page.locator(`.oas-finding[data-rule="${rule}"][data-direction="${direction}"]`);
+  page.locator(`[data-item=finding][data-rule="${rule}"][data-direction="${direction}"]`);
 for (const position of ['paths', 'responses'] as const) {
   test(`actual worker keeps changed ${position} extensions unknown in issues and exported status`, async ({
     page,
@@ -52,7 +59,7 @@ for (const position of ['paths', 'responses'] as const) {
     expect(actualWorkers).toHaveLength(1);
     expect(actualWorkers[0]).toMatch(/openapi\.worker-/);
     await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'unknown');
-    await expect(page.locator('.oas-count[data-category=unknown] strong')).toHaveText('0');
+    await expect(page.locator('[data-item=count][data-category=unknown] strong')).toHaveText('0');
     await expect(page.locator('#summary')).toContainText('計數即使為 0');
     const pointer = position === 'paths' ? '/paths/x-policy' : '/paths/~1x/get/responses/x-policy';
     for (const side of [0, 1]) {
@@ -153,7 +160,7 @@ test('Run-only dedicated module worker executes actual comparison; direction and
   await page.goto('tools/openapi/');
   await expect(page.locator('#route-loading')).toBeHidden();
   expect(actualWorkers).toEqual([]);
-  await page.locator('#demo').click();
+  await pickDemo(page);
   expect(actualWorkers).toEqual([]);
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
@@ -193,15 +200,15 @@ test('Run-only dedicated module worker executes actual comparison; direction and
     'review',
   );
   await finding(page, 'enum-values-added', 'response').getByRole('button').click();
-  await expect(page.locator('#finding-detail')).toContainText('exhaustive clients');
-  await expect(page.locator('#finding-detail')).toContainText('before 1 → after 2');
-  await expect(page.locator('#status')).toContainText('worker 已終止');
+  await expect(page.locator('#finding-detail')).toContainText('窮舉處理每個值的 client');
+  await expect(page.locator('#finding-detail')).toContainText('目前版本 1 個 → 新版本 2 個');
+  await expect(page.locator('#status')).toContainText('比較完成');
   await expect.poll(() => page.workers().length).toBe(0);
   await page.locator('#direction').selectOption('response');
   await page.locator('#category').selectOption('review');
-  await expect(page.locator('.oas-finding')).toHaveCount(1);
+  await expect(page.locator('[data-item=finding]')).toHaveCount(1);
   await page.locator('#operation-search').fill('not-present');
-  await expect(page.locator('.oas-finding')).toHaveCount(0);
+  await expect(page.locator('[data-item=finding]')).toHaveCount(0);
 });
 test('reverse request/response rules, required parameters, endpoint removal and response statuses retain explicit category/reason', async ({
   page,
@@ -284,7 +291,7 @@ test('shared local ref pointer escaping/use-sites/definitions select original ra
   );
   const definition = page
     .locator('#finding-detail > button')
-    .filter({ hasText: '定義 · after /components/schemas/Book~1item~0/required' });
+    .filter({ hasText: '定義 · 新版本 /components/schemas/Book~1item~0/required' });
   await definition.click();
   await expect(page.locator('#after')).toBeFocused();
   expect(
@@ -296,7 +303,7 @@ test('shared local ref pointer escaping/use-sites/definitions select original ra
   await page
     .locator('#finding-detail > button')
     .filter({
-      hasText: '使用點 · after /paths/~1books/post/requestBody/content/application~1json/schema ·',
+      hasText: '引用處 · 新版本 /paths/~1books/post/requestBody/content/application~1json/schema ·',
     })
     .click();
   expect(
@@ -317,8 +324,8 @@ test('shared local ref pointer escaping/use-sites/definitions select original ra
     doc(paths, { Shared: { type: 'string', nullable: true } }),
   );
   await expect(finding(page, 'nullable-changed', 'response')).toHaveCount(1);
-  await expect(page.locator('#finding-detail')).toContainText('25 個（最多列前 20）');
-  await expect(page.locator('.oas-use')).toHaveCount(20);
+  await expect(page.locator('#finding-detail')).toContainText('25 個（最多列出前 20 個）');
+  await expect(page.locator('[data-item=use]')).toHaveCount(20);
 });
 test('unknown issues/status remain visible even unknown count0; external and recursive refs never imply equality safety', async ({
   page,
@@ -335,7 +342,7 @@ test('unknown issues/status remain visible even unknown count0; external and rec
   });
   await compare(page, text, text);
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'unknown');
-  await expect(page.locator('.oas-count[data-category=unknown] strong')).toHaveText('0');
+  await expect(page.locator('[data-item=count][data-category=unknown] strong')).toHaveText('0');
   await expect(page.locator('#issues')).toContainText('schema-facet-unsupported');
   await expect(page.locator('#summary')).toContainText('計數即使為 0');
   const many = doc({
@@ -353,9 +360,13 @@ test('unknown issues/status remain visible even unknown count0; external and rec
     },
   });
   await compare(page, many, many);
-  expect(await page.locator('#issues > section').first().locator('.oas-issue').count()).toBe(50);
+  expect(await page.locator('#issues > section').first().locator('[data-item=issue]').count()).toBe(
+    50,
+  );
   await page.locator('#issues > section').first().getByRole('button', { name: '下一頁' }).click();
-  await expect(page.locator('#issues > section').first().locator('.oas-issue')).toHaveCount(10);
+  await expect(page.locator('#issues > section').first().locator('[data-item=issue]')).toHaveCount(
+    10,
+  );
 });
 test('JSON/YAML/reordering equivalent, invalid/unsupported/deep limit distinct from nochange; root valid not full validation', async ({
   page,
@@ -363,9 +374,9 @@ test('JSON/YAML/reordering equivalent, invalid/unsupported/deep limit distinct f
   await page.goto('tools/openapi/');
   await demo(page, 'demo-equivalent');
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'complete');
-  await expect(page.locator('.oas-finding')).toHaveCount(0);
-  await expect(page.locator('#summary')).toContainText('不代表 compatible');
-  await expect(page.locator('#issues')).toContainText('不是完整 OAS validation');
+  await expect(page.locator('[data-item=finding]')).toHaveCount(0);
+  await expect(page.locator('#summary')).toContainText('這不代表相容');
+  await expect(page.locator('#issues')).toContainText('不代表文件完全符合 OpenAPI 規格');
   for (const [id, state] of [
     ['demo-unsupported', 'unsupported'],
     ['demo-invalid', 'invalid'],
@@ -374,7 +385,7 @@ test('JSON/YAML/reordering equivalent, invalid/unsupported/deep limit distinct f
     await demo(page, id);
     await expect(page.locator('#report-state')).toHaveAttribute('data-state', state);
     await expect(page.locator('#summary')).toContainText('不等於沒有變更');
-    await expect(page.locator('.oas-finding')).toHaveCount(0);
+    await expect(page.locator('[data-item=finding]')).toHaveCount(0);
   }
   await compare(page, doc(), '{');
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'invalid');
@@ -453,7 +464,7 @@ test('explicit projected download excludes literals/source/values, structural ID
       },
     }),
   );
-  await expect(page.locator('.oas-finding-button')).toHaveAttribute(
+  await expect(page.locator('.api-row-button')).toHaveAttribute(
     'data-finding',
     projection.findings[0]!.id,
   );
@@ -511,7 +522,7 @@ test('hostile names/pointers remain literal, no refs fetch/network/storage/query
   await compare(page, doc(paths), doc());
   await expect(page.locator('#findings')).toContainText('<img');
   await expect(page.locator('#finding-detail')).toContainText('<img');
-  await expect(page.locator('.oas-main img, .oas-main iframe, .oas-main script')).toHaveCount(0);
+  await expect(page.locator('main img, main iframe, main script')).toHaveCount(0);
   expect(
     await page.evaluate(() => (window as unknown as { __oasSentinel?: number }).__oasSentinel),
   ).toBeUndefined();
@@ -534,7 +545,7 @@ test('worker per-run module options, newrun/edit/clear/cancel/dispose terminate 
   await page.goto('tools/openapi/');
   await expect(page.locator('#route-loading')).toBeHidden();
   await fakeWorkers(page);
-  await page.locator('#demo').click();
+  await pickDemo(page);
   await page.locator('#run').click();
   expect((await workers(page))[0]?.options.type).toBe('module');
   await page.locator('#run').click();
@@ -568,7 +579,7 @@ test('worker per-run module options, newrun/edit/clear/cancel/dispose terminate 
   await page.locator('#clear').click();
   expect((await workers(page))[4]?.terminated).toBe(true);
   await expect(page.locator('#before')).toHaveValue('');
-  await page.locator('#demo').click();
+  await pickDemo(page);
   await page.locator('#run').click();
   await navigateTool(page, 'GraphQL 差異');
   await expect(page.locator('#demo-variance')).toBeAttached();
@@ -589,7 +600,7 @@ test('20second worker timeout and worker error/messageerror/failure are honest, 
   await expect(page.locator('#route-loading')).toBeHidden();
   await page.clock.install();
   await fakeWorkers(page);
-  await page.locator('#demo').click();
+  await pickDemo(page);
   await page.locator('#run').click();
   await page.clock.fastForward(20001);
   await expect(page.locator('#error')).toContainText('20 秒');
@@ -601,7 +612,7 @@ test('20second worker timeout and worker error/messageerror/failure are honest, 
   await expect(page.locator('#output')).toBeHidden();
   for (const [index, method, text] of [
     [1, 'error', '載入或執行失敗'],
-    [2, 'messageError', '訊息無法讀取'],
+    [2, 'messageError', '無法讀取'],
     [3, 'reply', '無法完成比較'],
   ] as const) {
     await page.locator('#run').click();
@@ -626,16 +637,16 @@ test('20second worker timeout and worker error/messageerror/failure are honest, 
   });
   await page.locator('#run').click();
   await expect(page.locator('#error')).toContainText('無法啟動');
-  await expect(page.locator('#status')).toContainText('沒有主執行緒解析 fallback');
+  await expect(page.locator('#status')).toContainText('比較沒有完成');
 });
 test('actual failed worker script load does not parse on main thread; export helper failure never falls back to raw JSON', async ({
   page,
 }) => {
   await page.goto('tools/openapi/');
   await page.route('**/assets/openapi.worker-*.js', (route) => route.abort());
-  await page.locator('#demo').click();
+  await pickDemo(page);
   await page.locator('#run').click();
-  await expect(page.locator('#error')).toContainText('Worker 載入或執行失敗');
+  await expect(page.locator('#error')).toContainText('背景處理載入或執行失敗');
   await expect(page.locator('#output')).toBeHidden();
   await page.unroute('**/assets/openapi.worker-*.js');
   await demo(page);
@@ -646,7 +657,7 @@ test('actual failed worker script load does not parse on main thread; export hel
     };
   });
   await page.locator('#export').click();
-  await expect(page.locator('#export-status')).toContainText('不退回原始 report');
+  await expect(page.locator('#export-status')).toContainText('沒有匯出任何內容');
 });
 test('mobile320/390 actual source selection and bounded finding pagination contain long pointers', async ({
   page,
@@ -667,12 +678,12 @@ test('mobile320/390 actual source selection and bounded finding pagination conta
     ]),
   );
   await compare(page, doc(paths), doc());
-  await expect(page.locator('.oas-finding')).toHaveCount(50);
+  await expect(page.locator('[data-item=finding]')).toHaveCount(50);
   await page.locator('#findings').getByRole('button', { name: '下一頁' }).click();
   await page.locator('#findings').getByRole('button', { name: '下一頁' }).click();
-  await expect(page.locator('.oas-finding')).toHaveCount(5);
-  await page.locator('.oas-finding').last().getByRole('button').click();
-  await page.locator('#finding-detail > button').filter({ hasText: '使用點 · before' }).click();
+  await expect(page.locator('[data-item=finding]')).toHaveCount(5);
+  await page.locator('[data-item=finding]').last().getByRole('button').click();
+  await page.locator('#finding-detail > button').filter({ hasText: '引用處 · 目前版本' }).click();
   await expect(page.locator('#before')).toBeFocused();
   expect(
     await page.locator('#before').evaluate((node) => {

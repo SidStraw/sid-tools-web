@@ -120,3 +120,19 @@ test('keys stay in this tab by default, can persist, and clear removes them', as
   expect(await stored()).toEqual({ session: null, local: null });
   await expect(page.locator('#ai-summary')).toHaveText('尚未設定金鑰');
 });
+
+test('stop cancels a request that is still waiting for the provider', async ({ page }) => {
+  await page.goto('./biz/product-copy/');
+  await configureOpenAi(page);
+  let release = () => {};
+  await page.route('https://api.openai.com/v1/chat/completions', async (route) => {
+    await new Promise<void>((resolve) => (release = resolve));
+    await route.abort().catch(() => {});
+  });
+  await page.getByRole('button', { name: '產生內容' }).click();
+  await expect(page.getByRole('button', { name: '停止' })).toBeVisible();
+  await page.getByRole('button', { name: '停止' }).click();
+  await expect(page.getByRole('alert')).toHaveText('已停止產生。');
+  await expect(page.getByRole('button', { name: '產生內容' })).toBeVisible();
+  release();
+});

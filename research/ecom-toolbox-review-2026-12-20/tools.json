@@ -1,0 +1,7233 @@
+[
+ {
+  "path": "ab-analyzer",
+  "name": "A/B 測試結果解讀器",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼入 A/B 測試的曝光、點擊、轉換數據，算出統計信心水準與實施 ROI，並提示誤判風險與下一輪實驗方向。",
+  "inputs": [
+   "各組曝光",
+   "點擊",
+   "轉換",
+   "營收"
+  ],
+  "outputs": [
+   "信心水準",
+   "是否顯著",
+   "ROI 預估",
+   "誤判風險",
+   "下一輪實驗建議"
+  ],
+  "rules": "95% 信心才算顯著；建議每組至少 1,000 獨立訪客、100 次轉換；至少跑滿 7 天（一個完整週循環）；風險：樣本不足、促銷/節日外部變因、流量結構改變、前 3 天新奇效應。",
+  "ai_role": "AI 判讀結果、估算 ROI、建議下一輪實驗與列出風險。",
+  "non_ai_fallback": "雙樣本比例 z 檢定算 p-value/信賴區間，規則式提示樣本不足與測試天數不足，ROI 以公式估算。",
+  "feasibility": "low",
+  "evidence": "我們會根據你的數據自動判斷信心水準（95% 才算顯著）",
+  "notes": "頁面未明說是否不耗額度；顯著性計算本質是確定性，判為 frontend+ai-addon。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "ab-planner",
+  "name": "A/B 測試規劃器",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "依每日流量、現有轉換率與想偵測的提升幅度，算出每組所需樣本數與測試天數，並列出各測試目標的固定變體建議。",
+  "inputs": [
+   "測試目標（標題/主圖/價格/文案/CTA）",
+   "每日流量",
+   "目前轉換率",
+   "預期提升幅度",
+   "信心水準"
+  ],
+  "outputs": [
+   "每組樣本數",
+   "測試天數",
+   "目標轉換率",
+   "變體設計建議（每目標 4 條固定）"
+  ],
+  "rules": "雙樣本比例檢定，檢定力 80%，信心水準可選（例 95%）；天數 = 總樣本 / 每日流量；超過 90 天標紅提醒。例：日 500 人、CVR 2.5%、提升 20%、95% → 每組約 16,794 人、68 天。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算不經過 AI",
+  "notes": "變體建議為固定文字，不依產品客製。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "ad-2026-checker",
+  "name": "Meta、Google 廣告自動化設定健檢",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依使用者填的平台、出價策略、ROAS、追蹤狀態與已開設定，逐項判斷自動化功能該開、觀望或關閉並給前置條件與回退方案。",
+  "inputs": [
+   "主帳平台",
+   "出價策略",
+   "ROAS",
+   "月廣告支出",
+   "iOS 流量占比",
+   "Pixel/SDK 狀態",
+   "已開設定勾選"
+  ],
+  "outputs": [
+   "逐項 開/觀望/關閉 建議",
+   "前置條件",
+   "回退方案",
+   "素材策略",
+   "觀察指標與對照組設計"
+  ],
+  "rules": "不預估成效數字；Google 自 2025/3/31 起不可用 Enhanced CPC（實際改為 Manual CPC），Microsoft 仍保留；Andromeda 無開關，需提供差異夠大的素材；AI Max for Search 新建搜尋活動預設開啟。",
+  "ai_role": "AI 產生整份健檢報告。",
+  "non_ai_fallback": "規則式決策表（依追蹤狀態、ROAS、支出給開/觀望/關建議）加檢查清單，或產生 prompt 讓使用者貼給自己的 AI。",
+  "feasibility": "medium",
+  "evidence": "按下「AI 產生健檢報告」後，會得到逐項的建議",
+  "notes": "平台功能更新快，規則表需定期維護。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "ad-budget",
+  "name": "廣告預算分配器",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入總月預算與各通路歷史數據，推算各廣告通路的預算配比並做情境模擬。",
+  "inputs": [
+   "總月預算",
+   "各通路歷史數據（花費/ROAS）",
+   "商品類型",
+   "目標 ROAS",
+   "客單價",
+   "毛利率"
+  ],
+  "outputs": [
+   "各通路預算配比",
+   "情境模擬",
+   "ROAS 預估",
+   "高風險/低效配置標示"
+  ],
+  "rules": "依產業基準 ROAS、客單價、毛利率計算各渠道預期回報；小預算聚焦、大預算分散；支援 Meta、Google、LINE LAP、TikTok、蝦皮廣告。",
+  "ai_role": "AI 計算並推薦最佳配比與情境。",
+  "non_ai_fallback": "依歷史 ROAS 比例加權分配加上探索預算上限的規則式分配，配合情境滑桿。",
+  "feasibility": "medium",
+  "evidence": "AI 計算最佳預算分配，含情境模擬",
+  "notes": "頁面未明說哪部分是 AI；分配本質可確定性計算，故判 frontend+ai-addon（不確定）。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "ad-calc",
+  "name": "廣告 ROAS 計算器",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入廣告花費、營收與成本，算出 ROAS、ROI、CPA、CPM、CTR、淨利潤，支援多組廣告比較與匯出。",
+  "inputs": [
+   "廣告花費",
+   "營收",
+   "商品成本",
+   "曝光/點擊/轉換",
+   "毛利率"
+  ],
+  "outputs": [
+   "ROAS",
+   "ROI",
+   "CPA/CAC",
+   "CPM",
+   "CTR",
+   "淨利潤",
+   "利潤拆解圖",
+   "多組比較表",
+   "預算模擬"
+  ],
+  "rules": "ROAS = 營收 / 廣告費；ROI = (淨利潤 - 總成本) / 總成本 × 100%；損益兩平 ROAS = 1 / 毛利率（毛利 50% → 2，20% → 5）；參考基準：美妝 4-6、3C 3-4、服飾 5+；Meta 約 2-5、Google 搜尋約 4-10。",
+  "ai_role": "AI 提供優化建議與產業基準比較。",
+  "non_ai_fallback": "內建產業基準表與規則式建議（ROAS 低於損益兩平即警示）。",
+  "feasibility": "low",
+  "evidence": "即時算出 ROAS... AI 提供優化建議",
+  "notes": "可一鍵複製文字或下載圖片。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "ad-diagnoser",
+  "name": "FB/Meta 廣告健檢器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "貼入 Meta 廣告投放數據，診斷三大病因、給改善動作與同產業對照，並判斷該砍、續或重構。",
+  "inputs": [
+   "預算",
+   "CPA",
+   "ROAS",
+   "CTR",
+   "投放天數"
+  ],
+  "outputs": [
+   "3 大問題",
+   "改善 checklist",
+   "同產業 benchmark",
+   "砍/續/重構判斷",
+   "下一輪測試建議"
+  ],
+  "rules": "經驗法則：CTR < 0.8% 多半是素材問題；CPA 遠高於同業要檢查出價與受眾；建議投滿 7 天，學習期約一週累積 50 次轉換；benchmark 為業界估算區間，非官方。",
+  "ai_role": "AI 做診斷與改善建議。",
+  "non_ai_fallback": "規則式診斷樹（CTR/CPA/頻率門檻對應病因與動作）加 benchmark 表，輸出 checklist。",
+  "feasibility": "medium",
+  "evidence": "ROAS 計算器只算數字。健檢器是「醫生」",
+  "notes": "規則其實可寫成確定性決策，AI 非不可替代。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "ad-fatigue-check",
+  "name": "廣告素材疲勞檢查",
+  "category": "marketing",
+  "kind": "frontend",
+  "core_function": "貼上 Meta 按天細分報表，用頻率、點擊率、每次成果成本三訊號判斷每支廣告該換素材、換受眾、降預算或判斷不了。",
+  "inputs": [
+   "Meta 按天細分廣告報表 CSV",
+   "各門檻參數",
+   "檔期結束日"
+  ],
+  "outputs": [
+   "每支廣告建議動作",
+   "疲勞開始日期",
+   "可複製摘要"
+  ],
+  "rules": "每支廣告前 3 天為基準、最近 3 天比較；CTR = 總連結點擊/總曝光；成本 = 總花費/總成果；頻率取每日平均。頻率升+CTR 掉→換素材；頻率升+成本漲+CTR 沒掉→有加預算則降預算、否則換受眾；CTR 掉+成本漲+頻率沒升→換不同切角素材；僅成本漲→查商品頁/結帳/追蹤。資料太少、曝光太少、預算大改、跨檔期、成果歸零標判斷不了。門檻可調（經驗值），最多 50,000 列。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度... 不經過 AI",
+  "notes": "需 CSV 解析與欄位對應；參考 Meta 官方說明查核日 2026-12-16。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "ad-lp-match",
+  "name": "廣告與落地頁訊息一致性檢查",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼上廣告文案與落地頁文字，程式逐字比對價格、折數、日期、優惠碼，AI 再比賣點與條件並給兩邊改寫句。",
+  "inputs": [
+   "廣告文案 1-5 則（主文/標題/說明/CTA）",
+   "落地頁首屏",
+   "重點段落",
+   "主要按鈕文字"
+  ],
+  "outputs": [
+   "數字落差清單",
+   "矛盾/廣告有頁面沒有/頁面有廣告沒有",
+   "嚴重程度",
+   "兩邊改寫句"
+  ],
+  "rules": "價格、折數、日期、優惠碼、滿額門檻由程式比對；引用消保法第 22 條（廣告真實義務）與 Google Ads 到達網頁一致性說明。",
+  "ai_role": "AI 比對賣點、適用對象、行動按鈕並產生改寫句。",
+  "non_ai_fallback": "規則式抽取數字/日期/優惠碼比對，再產生 prompt 讓使用者貼給自己的 AI。",
+  "feasibility": "medium",
+  "evidence": "價格、折數、日期、優惠碼的逐字比對在你的瀏覽器裡跑",
+  "notes": "不抓網址，只比對貼上文字；中文折數（8 折、79 折）正規化需處理。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "ad-post-harvester",
+  "name": "廣告貼文成效回收器",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼入 Meta 廣告報表 CSV，依互動排名並算每次互動成本，將貼文分成四象限，另可讓 AI 拆解高互動貼文的共同寫法。",
+  "inputs": [
+   "Meta 廣告報表 CSV",
+   "欄位對應設定"
+  ],
+  "outputs": [
+   "互動排名",
+   "每次互動成本",
+   "互動率",
+   "分享占互動比例",
+   "四象限分組",
+   "貼文網址",
+   "AI 共同寫法與下一波題目"
+  ],
+  "rules": "以兩條中位數（互動數、每次互動成本）切成：複製這一種、有共鳴但太貴、便宜但沒共鳴、先停下來；貼文網址僅在有「粉專ID_貼文ID」時組出。",
+  "ai_role": "AI 分析高互動貼文的共通寫法、切角、格式，並給下一波題目。",
+  "non_ai_fallback": "只保留排名與四象限；共同寫法用關鍵字/長度/句型統計，或輸出 prompt 讓使用者貼到自己的 AI。",
+  "feasibility": "medium",
+  "evidence": "排名與計算全部在瀏覽器完成，CSV 不上傳也不耗 AI 額度",
+  "notes": "附 Claude/Codex 接 Meta Ads MCP 的教學段落。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "ai-answer-scorer",
+  "name": "AI 能見度記分簿",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼入 ChatGPT、Perplexity 等對品牌題目的回答，逐題判定被推薦、被提及或未出現，並算出出現率、聲量占比與推薦率。",
+  "inputs": [
+   "各題 AI 回答原文（用 --- 分隔）",
+   "品牌/競品名稱"
+  ],
+  "outputs": [
+   "逐題判定",
+   "出現率",
+   "聲量占比",
+   "被主動推薦率",
+   "月對月對照"
+  ],
+  "rules": "出現率與聲量占比由程式從逐題分數計算，不是 AI 自報；每個判定須有回答原文為依據。",
+  "ai_role": "AI 逐題判讀回答中是推薦、提及或未出現。",
+  "non_ai_fallback": "用品牌名稱字串比對判定是否出現與次數，推薦與否由使用者手動勾選，程式算比率。",
+  "feasibility": "medium",
+  "evidence": "出現率與聲量占比是程式從逐題分數算的，不是 AI 自己報的",
+  "notes": "月對月需存歷史，純靜態站可用 localStorage。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "ai-crawler-check",
+  "name": "AI 爬蟲健檢器",
+  "category": "utility",
+  "kind": "needs-external",
+  "core_function": "輸入網址，實際抓取 robots.txt，依 RFC 9309 判斷十二隻 AI 爬蟲被放行或封鎖，並檢查無 JS 時內文、llms.txt 與 sitemap。",
+  "inputs": [
+   "網站網址"
+  ],
+  "outputs": [
+   "十二隻 AI 爬蟲放行/封鎖狀態",
+   "擋搜尋 vs 只擋訓練區分",
+   "無 JS 頁面文字量",
+   "llms.txt 與 sitemap 是否存在"
+  ],
+  "rules": "依 RFC 9309 解析 robots.txt；涵蓋 OAI-SearchBot、PerplexityBot、GPTBot、ClaudeBot 等；區分搜尋爬蟲與訓練爬蟲。",
+  "ai_role": "",
+  "non_ai_fallback": "允許使用者貼上 robots.txt 內容，在瀏覽器內做 RFC 9309 解析（避開 CORS）。",
+  "feasibility": "medium",
+  "evidence": "真的去抓你的 robots.txt 並照 RFC 9309 判斷，不是請 AI 猜",
+  "notes": "跨網域抓取受 CORS 限制，純靜態站需要 Worker 代理；貼上內容版可純前端。無 AI。",
+  "batch": "B2",
+  "decision_note": "改成讓使用者貼上 robots.txt 內容，避開跨網域限制"
+ },
+ {
+  "path": "ai-delegation-audit",
+  "name": "AI 落點自評",
+  "category": "utility",
+  "kind": "ai-core",
+  "core_function": "貼上一週實際工作與時數，分成可交給 AI、需先備資料、不能交三堆，算出打折後可省時數並推薦先改的流程。",
+  "inputs": [
+   "角色（選填）",
+   "一週實際做的事與時數"
+  ],
+  "outputs": [
+   "三堆分類",
+   "可省時數（打折）",
+   "建議先改的流程與四步驟"
+  ],
+  "rules": "判斷標準保守：涉及承諾、金額、個資、人際判斷、必須到現場者一律歸不能交；可省時數會打折（交出去仍需檢查）；加總與折算由網頁計算。",
+  "ai_role": "AI 分類每件事並挑出建議先改的流程。",
+  "non_ai_fallback": "讓使用者逐項勾選分類，或用關鍵字規則（含金額/個資/承諾等詞→不能交），程式算可省時數。",
+  "feasibility": "low",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "折扣比例頁面未公開。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "ai-lifestyle-photoshoot",
+  "name": "AI Lifestyle 換景商攝",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "依白底商品的文字描述與品牌風格，產出 12 個情境生圖 prompt（含台灣場景包）與圖片模型、平台優化建議。",
+  "inputs": [
+   "商品描述（材質/顏色/特徵）",
+   "品牌風格",
+   "主要用途",
+   "預算層級"
+  ],
+  "outputs": [
+   "12 個 lifestyle prompt",
+   "圖片編輯模型建議",
+   "prompting 5 技巧",
+   "平台優化（IG/蝦皮/LP）",
+   "成本算法與行動清單"
+  ],
+  "rules": "場景包含北歐客廳、日系廚房、夜市、便利商店、捷運、騎樓；建議模型 FLUX.1 Kontext、Nano Banana；工具不收圖片，只產 prompt。",
+  "ai_role": "AI 依商品描述生成 12 個完整 prompt 與建議。",
+  "non_ai_fallback": "範本填空：預設 12 場景 prompt 模板，代入商品描述與風格詞，附模型與技巧靜態清單。",
+  "feasibility": "low",
+  "evidence": "這個工具只產出 prompt 與建議，圖要你自己到圖片模型的服務上跑",
+  "notes": "範本填空可達八成價值。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "ai-visibility-monitor",
+  "name": "AI 搜尋能見度監測器",
+  "category": "analytics",
+  "kind": "ai-core",
+  "core_function": "輸入品牌、關鍵字與競品，產出一份要拿去問 AI 的 8-12 題檢測包、判分標準與補強行動清單。",
+  "inputs": [
+   "品牌",
+   "主力關鍵字",
+   "競品"
+  ],
+  "outputs": [
+   "8-12 題測試題",
+   "判分標準（被推薦/提及/引用/沒出現）",
+   "被引用待補清單（結構化資料/權威內容/entity）",
+   "優先補強行動"
+  ],
+  "rules": "判分四級：被推薦、被提及、被引用、沒出現；工具不會替你去問 AI。",
+  "ai_role": "AI 生成題目與補強行動清單。",
+  "non_ai_fallback": "題目範本填空（品牌/關鍵字/競品代入固定題型），判分標準與 GEO 檢查清單為靜態內容。",
+  "feasibility": "low",
+  "evidence": "工具不會替你去問 AI，題目要自己貼到各平台實測",
+  "notes": "與 ai-answer-scorer 搭配使用。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "annual-leave-calc",
+  "name": "特休天數計算機",
+  "category": "hr",
+  "kind": "frontend",
+  "core_function": "填到職日算出目前特休天數、請休期間與到期日，支援週年制與曆年制比例分段，並可算未休特休折發工資。",
+  "inputs": [
+   "到職日",
+   "計算基準日",
+   "週年制/曆年制",
+   "員工類型（全職/兼職）",
+   "已休天數",
+   "月薪/日薪/時薪與金額"
+  ],
+  "outputs": [
+   "特休天數",
+   "請休期間與到期日",
+   "曆年制分段算式",
+   "未休折發工資",
+   "兼職換算小時"
+  ],
+  "rules": "勞基法第 38 條：6 個月~1 年 3 天、1 年 7 天、2 年 10 天、3 與 4 年 14 天、5~9 年 15 天、10 年起每年加 1 天至上限 30 天；曆年制按比例分段（例 2017/7/1 到職，2018 給 6.5 日、2019 給 8.5 日）；一日工資 = 月薪 / 30（含固定津貼，非僅底薪）；兼職每週天數少者按工時比例、以小時給假每日 8 小時；離職須結算未休折發；小數處理依勞動部試算系統。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "台灣勞基法資料，法規修正需更新；查核日 2026-12-16；日期最早 2018-01-01。",
+  "batch": "B4",
+  "decision_note": ""
+ },
+ {
+  "path": "attribution",
+  "name": "廣告多管道歸因分析",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "上傳接觸點 CSV，並排計算五種歸因模型下各通路分到的營收與占比。",
+  "inputs": [
+   "CSV（user_id、channel、timestamp、conversion_value）",
+   "產業",
+   "購買週期"
+  ],
+  "outputs": [
+   "5 模型各通路歸屬營收與占比對比表",
+   "可下載 CSV",
+   "AI 推薦模型"
+  ],
+  "rules": "五種模型：最後點擊、首次點擊、線性、時間衰減、位置基礎；同 user 多列串成路徑。時間衰減半衰期與位置基礎權重頁面未公開（常見為 40/20/40）。",
+  "ai_role": "依產業與購買週期推薦適合的歸因模型。",
+  "non_ai_fallback": "依購買週期長短的規則式推薦（短週期→最後點擊/時間衰減，長週期→線性/位置基礎）。",
+  "feasibility": "medium",
+  "evidence": "純前端運算，CSV 不上傳",
+  "notes": "轉換定義（conversion_value 在哪列）細節未公開。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "audience-builder",
+  "name": "廣告受眾建議師",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "輸入商品、預算與平台，產出 Meta、Google、LINE LAP、TikTok 的核心、類似、廣泛受眾標籤與預算分配及 3 組自訂受眾。",
+  "inputs": [
+   "商品名稱",
+   "簡述",
+   "月廣告預算",
+   "主投放平台"
+  ],
+  "outputs": [
+   "各平台受眾興趣標籤",
+   "預算分配 %",
+   "3 組自訂受眾（棄單救援/VIP 升級/競品比價瀏覽者）"
+  ],
+  "rules": "",
+  "ai_role": "AI 生成各平台受眾標籤與預算配比。",
+  "non_ai_fallback": "依商品品類對應內建興趣標籤庫與預算比例範本，或產生 prompt 給使用者貼到自己的 AI。",
+  "feasibility": "medium",
+  "evidence": "點「產生受眾建議」就會出完整報告",
+  "notes": "標籤庫需人工整理各平台後台實際可選項。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "audience-expander",
+  "name": "受眾名單健檢",
+  "category": "marketing",
+  "kind": "frontend",
+  "core_function": "上傳廣告自訂受眾名單前，檢查格式錯誤、重複、免洗信箱、公司共用信箱、假資料與網域錯字並給修正建議，輸出單欄 CSV。",
+  "inputs": [
+   "貼上的 Email 名單"
+  ],
+  "outputs": [
+   "問題分類（格式錯誤/重複/免洗/共用/假資料）",
+   "網域錯字修正建議（如 gmial.com）",
+   "單欄 CSV"
+  ],
+  "rules": "網域擴展功能已於 2026-11 下架（推測位址不符 Google/Meta 名單政策）。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "健檢完全在你的瀏覽器裡跑，名單不會離開這台電腦，也不消耗 AI 額度",
+  "notes": "需自備免洗信箱網域清單、共用信箱前綴清單與常見網域錯字表。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "auto-billing-consent",
+  "name": "自動續扣同意書",
+  "category": "other",
+  "kind": "needs-external",
+  "core_function": "該站自家 Pro 訂閱的自動扣款揭露頁，依金管會信用卡定型化契約 47-1 條列出七項必要事項並要求勾選同意。",
+  "inputs": [
+   "同意勾選"
+  ],
+  "outputs": [
+   "同意書全文",
+   "前往結帳"
+  ],
+  "rules": "揭露七項：扣款人、金額、首期日、續扣通知（扣款前 3 個工作天 Email）、終止管道、退費條件（7 天全額退款）、扣款失敗處置（3 次失敗後停權、14 天寬限）。",
+  "ai_role": "",
+  "non_ai_fallback": "可借鏡其七項揭露結構做自家訂閱條款範本。",
+  "feasibility": "low",
+  "evidence": "依法須於訂閱前向您完整揭露以下 7 項自動扣款必要事項",
+  "notes": "非工具頁，是該站 Pro 訂閱的法遵頁（綁金流 PAYUNi），不需複製；歸 other。",
+  "batch": "SKIP",
+  "decision_note": "原站自己 Pro 訂閱的法遵頁"
+ },
+ {
+  "path": "barcode-ean13",
+  "name": "EAN-13 商品條碼產生器",
+  "category": "product",
+  "kind": "frontend",
+  "core_function": "驗證 13 碼 EAN-13 檢查碼、為 12 碼補算檢查碼，並產生 GS1 標準尺寸的 SVG 條碼與前綴註冊地。",
+  "inputs": [
+   "12 或 13 碼數字"
+  ],
+  "outputs": [
+   "檢查碼驗證結果",
+   "補算檢查碼",
+   "SVG 條碼圖",
+   "GS1 前綴註冊地（台灣 471）"
+  ],
+  "rules": "EAN-13 檢查碼：奇數位×1、偶數位×3 加總，檢查碼 = (10 - 總和 mod 10) mod 10；對外販售號碼須向 GS1 Taiwan 申請公司前置碼，工具不配發號碼。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純瀏覽器運算，不用註冊",
+  "notes": "需 GS1 前綴對照表；條碼編碼表（L/G/R 與首位奇偶結構）要自行實作。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "beauty-booking-sop",
+  "name": "美業預約自動化 SOP",
+  "category": "hospitality",
+  "kind": "ai-core",
+  "core_function": "依美業店型、服務時長、客單與設計師人力，產出 LINE 預約六段話術、預約表單欄位、取消改期規則與邀回訪序列。",
+  "inputs": [
+   "店型（美髮/美甲/美睫/醫美/SPA）",
+   "平均服務時長",
+   "平均客單價",
+   "設計師人力"
+  ],
+  "outputs": [
+   "6 段 LINE 話術（查詢/確認/24h 提醒/當日/缺席/邀回訪）",
+   "預約表單 schema",
+   "取消改期規則與 no-show 應對",
+   "D7/D14/D30/D60 邀回訪序列",
+   "容量模型"
+  ],
+  "rules": "邀回訪節點為 D7、D14、D30、D60；容量模型公式頁面未公開（可推為 人力 × 營業時數 / 服務時長）。",
+  "ai_role": "AI 依店型參數生成整套話術與 SOP。",
+  "non_ai_fallback": "依店型分五套靜態範本，變數代入（店名、時長、客單），容量用簡單公式算。",
+  "feasibility": "low",
+  "evidence": "AI 產 LINE 預約 6 段話術",
+  "notes": "範本填空即可涵蓋大部分價值。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "bg-remover",
+  "name": "商品圖去背神器",
+  "category": "product",
+  "kind": "frontend",
+  "core_function": "在瀏覽器內以本機模型為商品圖去背，輸出透明 PNG 或白底 JPG，可手動修邊並批次套用平台尺寸模板後打包 zip。",
+  "inputs": [
+   "商品圖片（可多張）",
+   "平台尺寸模板（蝦皮/momo 主圖、IG 貼文/限動）",
+   "筆刷修邊"
+  ],
+  "outputs": [
+   "透明 PNG",
+   "白底 JPG",
+   "批次 zip"
+  ],
+  "rules": "模型於瀏覽器執行，首次需下載模型；圖片不上傳伺服器。",
+  "ai_role": "瀏覽器端的分割模型（非雲端 AI）負責去背。",
+  "non_ai_fallback": "",
+  "feasibility": "high",
+  "evidence": "AI 模型直接在你的瀏覽器裡運算，圖片不上傳任何伺服器",
+  "notes": "可用 transformers.js / onnxruntime-web（如 RMBG、u2net、briaai）WASM/WebGPU；模型檔 40-170MB，Cloudflare 可託管或用 CDN；頁面標示不經過雲端 AI、不耗額度，故判 frontend。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "brand-archetype",
+  "name": "品牌原型診斷器",
+  "category": "copywriting",
+  "kind": "frontend+ai-addon",
+  "core_function": "以十二題測出品牌主副原型與要避開的原型，定位語氣四軸落點，並產出可貼進 AI 的口吻指令。",
+  "inputs": [
+   "品牌或產品",
+   "產業（選填）",
+   "主要客群（選填）",
+   "12 題選擇題"
+  ],
+  "outputs": [
+   "主原型與副原型",
+   "應避開的原型",
+   "語氣四軸落點",
+   "口吻指令"
+  ],
+  "rules": "每個選項對應兩個原型，第一個加 2 分、第二個加 1 分；同分先比首選次數，仍同分標並列；語氣四軸：幽默-嚴肅、正式-輕鬆、尊敬-調皮、熱情-平實；框架為 Mark 與 Pearson 十二原型。",
+  "ai_role": "AI 解讀結果、依品牌資訊處理並列並寫口吻指令。",
+  "non_ai_fallback": "每個原型預先寫好口吻指令範本，程式選取並代入品牌名。",
+  "feasibility": "low",
+  "evidence": "分數是這個網頁自己算的...AI 只負責解讀與寫口吻指令",
+  "notes": "題目與選項對應原型的完整映射表頁面只顯示選項文字，未公開原型對應；需自行設計。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "brand-namer",
+  "name": "品牌命名 AI 產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依品牌定位、品類、客群與風格，產生多組中英文品牌名稱候選與命名邏輯、評分及網域與商標查詢提示。",
+  "inputs": [
+   "品牌定位",
+   "品類",
+   "目標客群",
+   "風格偏好"
+  ],
+  "outputs": [
+   "10-20 組名稱候選（中/英）",
+   "命名邏輯說明",
+   "四維度評分（記憶度/發音/搜尋友善/情感聯想）",
+   "網域與商標檢查連結"
+  ],
+  "rules": "好名字標準：好記、好唸、好搜尋、有含義、不易混淆；建議查經濟部商標檢索系統與 .com/.tw 網域。",
+  "ai_role": "AI 生成名稱與評分。",
+  "non_ai_fallback": "詞庫組合（前後綴、音譯、意象詞）產生候選，附商標/網域查詢連結與評分檢核表。",
+  "feasibility": "medium",
+  "evidence": "AI 生成 20+ 品牌名稱候選",
+  "notes": "頁面內數量說法不一（10-15 與 20+）；網域可用性實際查詢需後端，只能給連結。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "brand-profile",
+  "name": "品牌調性設定器",
+  "category": "copywriting",
+  "kind": "needs-external",
+  "core_function": "集中填寫品牌名稱、客群、語氣、禁用字、核心價值，登入存檔後讓站上 AI 工具自動帶入。",
+  "inputs": [
+   "品牌名稱",
+   "TA",
+   "主力商品",
+   "語氣",
+   "禁用字",
+   "核心價值",
+   "招牌話術",
+   "品牌故事",
+   "主要競品"
+  ],
+  "outputs": [
+   "完整度評分",
+   "複製完整摘要",
+   "跨工具帶入"
+  ],
+  "rules": "每欄帶入只取前 180 字、整份最多約 900 字；只填品牌名稱不會帶入；免費方案全站存檔合計 3 筆；部分合規與轉換類工具刻意不帶入。",
+  "ai_role": "",
+  "non_ai_fallback": "純前端表單存 localStorage，匯出摘要文字供使用者貼到自己的 AI。",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI...登入存檔後，站上的 AI 工具生成時會自動帶入",
+  "notes": "跨工具帶入需帳號儲存；靜態站可改用 localStorage 達成同站共用。",
+  "batch": "AI",
+  "decision_note": "原站存在帳號裡；本站改成瀏覽器本機保存，給 AI 工具共用"
+ },
+ {
+  "path": "brand-story",
+  "name": "品牌故事產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入品牌資訊，產出長版、短版與一句話版品牌故事、About Us 文案、品牌理念與創辦人介紹。",
+  "inputs": [
+   "創辦動機",
+   "解決的痛點",
+   "核心價值",
+   "品牌承諾",
+   "未來願景"
+  ],
+  "outputs": [
+   "長/短/一句話品牌故事",
+   "About Us 文案",
+   "品牌理念",
+   "創辦人介紹"
+  ],
+  "rules": "故事要素：創辦動機、痛點、核心價值、品牌承諾、未來願景。",
+  "ai_role": "AI 撰寫故事文案。",
+  "non_ai_fallback": "依五要素的敘事框架範本填空，產生不同長度版本；或產生 prompt 給使用者貼到自己的 AI。",
+  "feasibility": "low",
+  "evidence": "輸入品牌資訊，AI 產生品牌故事長版/短版/一句話版",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "brand-voice-memory",
+  "name": "品牌口吻記憶卡",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "貼上 3-5 篇過往貼文，萃取語氣特徵、常用句式、愛用詞、禁用詞與 emoji 習慣，產出可貼進任何 AI 的口吻指令。",
+  "inputs": [
+   "3-5 篇舊貼文/文案"
+  ],
+  "outputs": [
+   "語氣特徵",
+   "常用句式",
+   "愛用詞",
+   "禁用 AI 味詞",
+   "emoji 習慣",
+   "句子節奏",
+   "口吻指令"
+  ],
+  "rules": "",
+  "ai_role": "AI 分析文本風格並寫成口吻指令。",
+  "non_ai_fallback": "程式統計高頻詞、平均句長、emoji 與標點使用率、句首句尾詞，套模板輸出口吻指令；內建 AI 味詞清單比對。",
+  "feasibility": "medium",
+  "evidence": "貼上過往貼文,AI 萃取口吻記憶卡",
+  "notes": "中文斷詞需 Intl.Segmenter（瀏覽器內建）。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "bundle-builder",
+  "name": "商品組合推薦器",
+  "category": "product",
+  "kind": "frontend+ai-addon",
+  "core_function": "填入商品成本、售價與品類及情境，推薦搭配組合、組合價與定價策略。",
+  "inputs": [
+   "商品名稱",
+   "成本",
+   "售價",
+   "品類",
+   "情境（日常/送禮/促銷/體驗）"
+  ],
+  "outputs": [
+   "推薦組合",
+   "組合價",
+   "定價策略",
+   "組合文案"
+  ],
+  "rules": "組合價建議比單品總價低 10-15%；計算不同折扣幅度下的利潤最佳點；適合互補型、場景型、消耗型。",
+  "ai_role": "AI 分析互補性並生成組合與文案。",
+  "non_ai_fallback": "同品類/互補規則配對加折扣利潤表（公式計算組合毛利），讓使用者手動挑組合。",
+  "feasibility": "medium",
+  "evidence": "AI 分析互補性和利潤，推薦搭配組合、組合價",
+  "notes": "組合價與利潤本質是確定性計算，互補性配對靠 AI；判定偏中間。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "cart-rescue",
+  "name": "棄單挽回話術產生器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依棄單原因產生 LINE、簡訊、Email 三管道的挽回話術，搭配 1 小時/24 小時/72 小時時間軸與限時優惠建議。",
+  "inputs": [
+   "棄單原因（價格猶豫/比較中/運費/付款問題）",
+   "商品",
+   "優惠"
+  ],
+  "outputs": [
+   "三管道話術",
+   "時間軸策略",
+   "A/B 文案",
+   "限時優惠建議"
+  ],
+  "rules": "發送節奏：棄單後 1 小時第一則、24 小時加碼優惠、72 小時最後提醒；各管道文案長度與語氣不同。",
+  "ai_role": "AI 生成話術。",
+  "non_ai_fallback": "依棄單原因 × 管道 × 時間點的範本矩陣填空（商品名、優惠、連結）。",
+  "feasibility": "low",
+  "evidence": "AI 生成 LINE 推播、Email、SMS 三種管道的棄單挽回話術",
+  "notes": "範本填空涵蓋度高。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "cashflow-forecast",
+  "name": "現金流預測器 12 個月",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "依月營收、毛利率、季節性與促銷計畫推算未來 12 個月現金流曲線，找出最低點與備貨吃緊月份。",
+  "inputs": [
+   "月營收",
+   "毛利率",
+   "季節性",
+   "促銷計畫",
+   "備貨付款條件",
+   "平台撥款時差"
+  ],
+  "outputs": [
+   "12 個月逐月現金流",
+   "最低點/最高點",
+   "融資建議與時機",
+   "台灣資金來源"
+  ],
+  "rules": "現金流看實際入帳而非認列營收；蝦皮撥款約 T+5；備貨需先付工廠款、營收集中第四季會造成低點。",
+  "ai_role": "AI 預測曲線並給融資建議與台灣資金來源。",
+  "non_ai_fallback": "試算表式逐月模型：營收×季節係數、扣成本與備貨提前付款、撥款延遲位移，低點與負值月份由程式標示。",
+  "feasibility": "medium",
+  "evidence": "AI 預測 12 個月現金流曲線，找出最低點、備貨吃緊月份",
+  "notes": "預測本質為確定性模型；融資來源（青創貸款、信保基金等）需人工整理。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "chat-ad-inbox",
+  "name": "Chat Ad 聊天室接手規劃",
+  "category": "marketing",
+  "kind": "frontend",
+  "core_function": "試算 LINE 開始聊天廣告每天帶來的對話量、客服所需時數與人數，並排出六個時段的同時在線人數與非好友 7 日回覆期限。",
+  "inputs": [
+   "每日預算與每次點擊成本，或每日點擊數",
+   "開口比例",
+   "每則對話平均分鐘",
+   "每人每天專心回覆小時",
+   "時段分布（全天平均/午休與晚上/上班時間/自訂）",
+   "產業",
+   "起算日期"
+  ],
+  "outputs": [
+   "每日對話數",
+   "處理時數",
+   "所需人數",
+   "六時段對話量與同時在線人數",
+   "一定要有人時段",
+   "7 日回覆期限表",
+   "三段人工回覆話術",
+   "下班時間做法"
+  ],
+  "rules": "每日點擊 = 預算 / CPC；對話 = 點擊 × 開口比例；處理時間 = 對話 × 每則分鐘；人數 = 處理時間 / 每人時數 無條件進位；同時在線 = ceil(每小時對話 × 分鐘 / 60)，有對話時段至少 1 人；每小時平均 >=1 則標一定要有人；時段切分 00-08、08-12、12-14、14-18、18-22、22-24，比重範例 3:12:22:15:38:10，用最大餘數法讓總和吻合；非好友主動打字後 7 日內可一對一回覆；FAQ 按鈕點廣告後 24 小時內有效；已封鎖用戶收不到初始訊息；AI 聊天機器人 NT$100/月未稅。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "依 LINE 官方公告，查核日 2026-12-17；六種產業話術為靜態範本（旅遊、課程、居家服務、禮盒、寵物鮮食、訂製家具）。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "chat-ad-script",
+  "name": "Chat Ad 對話腳本設計器",
+  "category": "marketing",
+  "kind": "frontend",
+  "core_function": "照 LINE LAP 後台欄位撰寫開始聊天廣告的標題、說明、初始訊息與 FAQ，即時算字數、模擬廣告卡片與聊天室並檢查常見問題。",
+  "inputs": [
+   "廣告標題",
+   "說明",
+   "Message set 名稱",
+   "初始訊息",
+   "最多 5 組 Q&A",
+   "產業範本",
+   "非好友版/好友版",
+   "廣告圖（選填）"
+  ],
+  "outputs": [
+   "即時字數",
+   "廣告卡片與聊天室預覽",
+   "問題總表（一定要改/容易被退/建議）",
+   "後台逐欄對照表"
+  ],
+  "rules": "字數上限：標題 20、說明 75、Message set 名稱 120、初始訊息 500、Question 20、Answer 500；FAQ 最多 5 組、點廣告後 24 小時內有效；廣告圖僅 1200×628 或 1080×1080；檢查項：超字數、叫人加好友、LINE 寫法、是非題、沒引導回覆；非好友需主動打字才能 7 日內一對一回覆。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "草稿存 localStorage；六種產業範本；依 LINE 官方 2026 年 10、11 月公告，查核日 2026-12-17。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "checkout-flow-audit",
+  "name": "結帳流程診斷",
+  "category": "analytics",
+  "kind": "ai-core",
+  "core_function": "依開店平台與文字描述的結帳步驟，逐步找出摩擦點、標嚴重度 1-5 並給修法與改善優先順序。",
+  "inputs": [
+   "開店平台",
+   "從加入購物車到付款完成的每一步文字描述"
+  ],
+  "outputs": [
+   "逐步摩擦點與嚴重度 1-5",
+   "修復優先序 Top 3",
+   "同業平均結帳時間與棄單率",
+   "Quick wins",
+   "長期重構項目"
+  ],
+  "rules": "",
+  "ai_role": "AI 依台灣消費者習慣判讀並產生診斷。",
+  "non_ai_fallback": "結帳檢核清單（訪客結帳、超商取貨、付款方式、運費提前顯示等）讓使用者勾選，依缺漏項加權排序。",
+  "feasibility": "low",
+  "evidence": "AI 依台灣消費者習慣逐步抓出摩擦點",
+  "notes": "同業 benchmark 數據來源不明。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "client-report",
+  "name": "客戶報告產生器",
+  "category": "other",
+  "kind": "frontend",
+  "core_function": "挑選報告範本，把已存的工具結果帶入各區塊，加上自家 logo 與公司名後用瀏覽器列印成 A4 PDF 交件。",
+  "inputs": [
+   "範本（電商健檢/季度成長提案/廣告帳戶健檢/空白）",
+   "logo",
+   "公司名",
+   "主色",
+   "已存工具結果"
+  ],
+  "outputs": [
+   "A4 版面報告",
+   "PDF（瀏覽器列印）"
+  ],
+  "rules": "免費版頁尾有來源標示，Pro 版可完全白標。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "全部在本機組裝，不呼叫 AI、不消耗額度、資料不上傳",
+  "notes": "依賴該站其他工具存檔結果；我們可改成匯入 JSON 或手動貼上區塊內容，再用 print CSS 輸出。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "cobrand-evaluator",
+  "name": "異業合作評估器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依五項標準替潛在合作品牌評分，推薦合作模型並產出可寄出的提案信。",
+  "inputs": [
+   "自家品牌資訊",
+   "對方品牌",
+   "雙方規模與會員數"
+  ],
+  "outputs": [
+   "5 標準 0-10 分",
+   "3 種合作模型推薦（資源互換/聯名活動/聯名商品）",
+   "紅旗警告",
+   "提案信"
+  ],
+  "rules": "五標準：TA 重疊、品牌調性、競爭性（互補優於互搶）、規模對等（會員數差距 0.5-2 倍最佳）、雙方意願；總分低於 60 建議先做大或換對等品牌；新手→資源互換、中型→聯名活動、成熟→聯名商品；跟進節奏：7 天內寄信、3 天沒回追蹤、1 週沒回找關鍵人轉介。",
+  "ai_role": "AI 依公開資訊推估各項 0-10 分並寫提案信。",
+  "non_ai_fallback": "讓使用者自行對五項打分（附評分指引），程式算總分與模型推薦；提案信用範本填空。",
+  "feasibility": "low",
+  "evidence": "本工具 AI 依公開資訊推估每項 0-10 分",
+  "notes": "規模比與總分門檻可確定性實作。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "competitor",
+  "name": "競品監控雷達",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "手動填入自家與最多 10 個競品的售價、評價、月銷量，比較排名、SWOT 與市場份額，並存快照追蹤變化。",
+  "inputs": [
+   "自家與競品售價/評價/月銷量",
+   "商品頁截圖（AI 代填）"
+  ],
+  "outputs": [
+   "排名",
+   "SWOT",
+   "市場份額",
+   "快照趨勢",
+   "AI 應對策略（4 種模板）"
+  ],
+  "rules": "市場份額依月銷量占比；快照需登入儲存。",
+  "ai_role": "AI 從截圖讀數據代填，並依 4 種模板建議策略。",
+  "non_ai_fallback": "手動輸入加確定性排名與份額計算，快照存 localStorage；策略用規則範本。",
+  "feasibility": "medium",
+  "evidence": "也可上傳商品頁截圖讓 AI 代填",
+  "notes": "快照追蹤需儲存（localStorage 即可）；截圖辨識需 AI/OCR。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "competitor-positioning",
+  "name": "競品定位地圖",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "輸入自家品牌與 3-5 個競品，由 AI 建議 XY 軸維度、畫四象限定位圖、找空白象限並給 3 組 slogan 方向。",
+  "inputs": [
+   "自家品牌",
+   "3-5 個競品",
+   "想凸顯的角度"
+  ],
+  "outputs": [
+   "XY 軸維度建議",
+   "四象限定位圖",
+   "空白象限機會",
+   "差異化建議",
+   "3 組 slogan 方向",
+   "行動清單"
+  ],
+  "rules": "",
+  "ai_role": "AI 推薦維度並判斷各品牌位置與寫 slogan。",
+  "non_ai_fallback": "使用者自選兩軸並手動拖放/打分，程式畫四象限並標空白象限；slogan 用範本。",
+  "feasibility": "medium",
+  "evidence": "AI 自動畫 4 象限定位圖，把你跟競品標在圖上",
+  "notes": "手動版畫圖（SVG 散布圖）很容易。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "competitor-price-watch",
+  "name": "競品價格爬蟲提醒",
+  "category": "analytics",
+  "kind": "ai-core",
+  "core_function": "貼入競品連結後產出價格監測 SOP、異動門檻、應對策略與 Apps Script／通知範本，本身不會抓價。",
+  "inputs": [
+   "3-10 個競品商品連結",
+   "平台",
+   "自家價格與毛利"
+  ],
+  "outputs": [
+   "監測頻率",
+   "抓取欄位",
+   "價格異動警報門檻",
+   "降價/漲價/缺貨策略",
+   "Google Sheet 與 Apps Script 範本",
+   "Email/LINE 通知範本",
+   "平台條款提醒"
+  ],
+  "rules": "建議每日 2 次（9:00、20:00），最密每日 4 次；跟降前三判斷：全面或單檔促銷、我方訂單是否受影響（觀察 24 小時）、跟降後毛利是否低於 15%（低於則用贈品/滿額免運/加購）；遵守平台條款與 robots.txt、只看公開頁面。",
+  "ai_role": "AI 依平台組合排出 SOP 與範本。",
+  "non_ai_fallback": "靜態 SOP 範本加表單產生 Apps Script 與 Google Sheet 欄位範本；價差判斷用公式。",
+  "feasibility": "low",
+  "evidence": "工具只產出規劃與範本，不會自動抓價或發通知",
+  "notes": "工具本身無爬蟲；真正監控需後端，歸 ai-core（規劃文件）。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "complaint-cluster",
+  "name": "客訴主題分群器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "上傳客訴文字或 CSV，由 AI 分成 3-7 個主題群組並顯示占比、情緒、嚴重度與改善行動。",
+  "inputs": [
+   "客訴文字或 CSV"
+  ],
+  "outputs": [
+   "3-7 主題群組",
+   "各群占比",
+   "情緒分布",
+   "嚴重度",
+   "每群 3 條改善行動",
+   "流失客戶比對"
+  ],
+  "rules": "",
+  "ai_role": "AI 做語意分群、情緒與嚴重度判斷、行動建議。",
+  "non_ai_fallback": "關鍵字詞庫（出貨延遲、瑕疵、客服態度、退款）規則分類加詞頻統計，行動用範本。",
+  "feasibility": "medium",
+  "evidence": "AI 自動分成 3-7 個主題群組",
+  "notes": "規則式分類在中文客訴上可用但精度較低。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "complaint-triage-ai",
+  "name": "客訴 AI 分流",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼上客訴對話，自動歸類、評嚴重度 P0-P3、判斷是否升級主管並產出回覆範本與後續追蹤。",
+  "inputs": [
+   "客訴對話或描述"
+  ],
+  "outputs": [
+   "分類（出貨/退換/品質/服務）",
+   "嚴重度 P0-P3",
+   "是否升級",
+   "200-300 字回覆範本",
+   "3 個備案",
+   "Day 0/3/7 追蹤動作",
+   "預防 SOP"
+  ],
+  "rules": "分類四類；嚴重度 P0-P3；追蹤節點 Day 0/3/7。",
+  "ai_role": "AI 分類、定級並撰寫回覆。",
+  "non_ai_fallback": "關鍵字規則分類與定級（含退款/消保/法律/媒體詞→P0），依類別 × 嚴重度挑範本填空。",
+  "feasibility": "low",
+  "evidence": "貼客訴對話 → AI 自動分類 + 嚴重度 + 完整回覆範本",
+  "notes": "建議使用者先去識別化。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "compliance",
+  "name": "電商法規檢查器",
+  "category": "service",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼上商品文案或診所廣告，依商品類別掃描台灣十部法規的違規風險並標出官方准用詞句。",
+  "inputs": [
+   "商品類別（9 類）",
+   "商品文案"
+  ],
+  "outputs": [
+   "逐句違規風險與嚴重度",
+   "對應法條",
+   "修正建議",
+   "違規風險評分",
+   "准用詞句綠色標示"
+  ],
+  "rules": "涵蓋消保法、公平交易法、食安法、健康食品管理法、化粧品衛生安全管理法、藥事法、醫療器材管理法、醫療法、兒少福利法、菸酒管理法；九類：一般商品、食品、保健食品、健康食品（小綠人）、化妝品、醫療器材、醫療院所、酒類、兒童用品；同詞不同類別判定相反（如美白）；食品廣告認定準則附件一 27 項准用詞句；公平法罰 5 萬-2500 萬，藥事法罰 60 萬-2500 萬；酒類須標「飲酒過量有害健康」；診所廣告禁首創/唯一/保證、術前術後對比、見證、團購贈療程、分期付款，罰 5-25 萬。",
+  "ai_role": "AI 逐句判讀違規與給修正建議；「秒查」詞庫比對為確定性。",
+  "non_ai_fallback": "詞庫規則掃描（類別 × 禁用詞 × 准用詞）已能提供大部分價值。",
+  "feasibility": "medium",
+  "evidence": "工具的秒查會把文案裡用到的准用詞句標成綠色",
+  "notes": "頁面暗示有確定性詞庫秒查，加 AI 深度檢查；詞庫與法規需定期更新；不確定 AI 占比，故判 frontend+ai-addon。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "compliance-cockpit",
+  "name": "上架前合規檢核中心",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼上頁面文字，檢核個資法、消保法、行業專法、廣告不實、智財權與 WCAG 六大面向，輸出紅綠燈、分數、Top 風險與修正範本。",
+  "inputs": [
+   "頁面文字",
+   "網址（備註，不抓取）"
+  ],
+  "outputs": [
+   "六法規紅綠燈",
+   "整體合規分數",
+   "Top 風險",
+   "可貼修正範本",
+   "相關法條"
+  ],
+  "rules": "六面向：個資法、消保法、行業專法（食品/藥事/化粧品）、廣告不實、智財權、WCAG；只看文字、看不到圖片與 HTML；結果為自查草稿非法律意見。",
+  "ai_role": "AI 判讀文字並對應法條與寫修正範本。",
+  "non_ai_fallback": "詞庫規則掃描（療效詞、最高級用語、拆封不退、缺隱私權/退換貨關鍵字）加法條清單，輸出紅綠燈；未涵蓋者提示人工檢視。",
+  "feasibility": "medium",
+  "evidence": "貼上頁面文字，AI 跑 6 大台灣電商法規檢核",
+  "notes": "需維護台灣法規詞庫與法條；與 compliance、compliance-tw 重疊。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "compliance-tw",
+  "name": "台灣個資法/消保法檢核器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼上隱私權政策、購物條款或退換貨頁，逐條檢查個資法、消保法、公平交易法等風險，標嚴重度、引用法條並給修正條文。",
+  "inputs": [
+   "隱私權政策/購物條款/退換貨頁/會員注意事項文字"
+  ],
+  "outputs": [
+   "逐條風險",
+   "高/中/低嚴重度",
+   "法條引用",
+   "可複製修正條文",
+   "年度法規更新提醒"
+  ],
+  "rules": "個資法第 8 條告知義務最高罰 20 萬；消保法第 19 條 7 日鑑賞期，例外七類（易腐敗、客製化、報紙期刊、影音解封、個人衛生用品、應要求之數位內容、價格頻繁波動商品），拆封不退違法最高罰 150 萬；個資法第 20 條行銷須有退訂機制，EDM 無退訂罰 5-50 萬；個資法第 21 條跨境傳輸告知；進口關稅與 BSMI/衛福部規範須揭露。",
+  "ai_role": "AI 逐條比對文本並產生修正版條文。",
+  "non_ai_fallback": "必備條款檢核表（有無告知事項、7 日鑑賞期、退訂機制、跨境告知）加標準條款範本，用關鍵字偵測缺漏與違規用語。",
+  "feasibility": "medium",
+  "evidence": "AI 依個資法、消保法...逐條檢查違規風險",
+  "notes": "罰則金額與法條需定期更新，提供資料可直接成為檢核表。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "content-matrix",
+  "name": "內容矩陣規劃",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入產品與 3-5 種客型，為每種客型各產出開發信、LINE 跟進、電話開場、1 頁提案與口碑腳本。",
+  "inputs": [
+   "產品名",
+   "價格",
+   "3-5 種客型（一行一個）"
+  ],
+  "outputs": [
+   "客型 × 5 種銷售內容矩陣",
+   "說服機制與原因",
+   "Markdown 對照表下載"
+  ],
+  "rules": "五種內容：開發信、LINE 跟進、電話開場、1 頁提案、口碑腳本。",
+  "ai_role": "AI 撰寫各格內容並標示說服機制。",
+  "non_ai_fallback": "依五種內容的範本加客型欄位填空，說服機制用靜態對照；或產生 prompt。",
+  "feasibility": "low",
+  "evidence": "AI 為每種客型各寫 5 種銷售內容",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "conversion-funnel",
+  "name": "轉換漏斗瓶頸分析",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "貼上五個關卡人數，算出每關通過率與流失，對照台灣電商常見水準標出瓶頸並估算修好後多出的訂單與營收。",
+  "inputs": [
+   "到站訪客",
+   "看商品頁",
+   "加入購物車",
+   "進入結帳",
+   "完成付款",
+   "客單價（選填）"
+  ],
+  "outputs": [
+   "每關通過率與流失人數",
+   "瓶頸關卡",
+   "該關檢查項目",
+   "潛在增加訂單與營收"
+  ],
+  "rules": "瓶頸 = 通過率相對一般水準低 30% 以上（相對落差），紅卡取落差最大者；一般水準例：加入購物車約 12%、看商品頁約 55%（其餘關卡數值頁面未全列，為業界公開區間中位數）；潛在營收 = 把瓶頸關通過率拉到基準，其後關維持現值，推算多出訂單 × 客單價。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "全部在你的瀏覽器本機計算，不上傳、不呼叫 AI、不消耗額度",
+  "notes": "各關基準值需自行補齊；每關檢查項目為靜態內容。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "cookie-audit",
+  "name": "Cookie 同意與追蹤碼盤點",
+  "category": "service",
+  "kind": "frontend+ai-addon",
+  "core_function": "勾選網站使用的追蹤工具，排出盤點表（分類、蒐集內容、官方說明）與台灣、歐盟規定提醒，並產出同意橫幅與隱私權政策段落草稿。",
+  "inputs": [
+   "使用的追蹤工具（GA4/Meta 像素/LINE Tag/TikTok/Clarity/Hotjar/YouTube 等）",
+   "有無海外/歐盟訪客",
+   "網站類型",
+   "公司名稱與信箱",
+   "其他資料蒐集"
+  ],
+  "outputs": [
+   "追蹤工具盤點表（可下載 CSV）",
+   "台灣與歐盟規定提醒",
+   "短版/完整版橫幅草稿",
+   "隱私政策段落草稿",
+   "問律師的問題",
+   "橫幅上線前檢查清單"
+  ],
+  "rules": "分類：必要/分析/廣告/功能；GA4 Cookie _ga、_ga_<容器ID> 預設 2 年；台灣個資法無 Cookie 專條，依第 2、7、8、19、20 條；歐盟 ePrivacy 第 5(3) 條與 GDPR 需事先同意，預勾無效、捲動不算同意、拒絕與接受同層、不可用 Cookie 牆；橫幅檢查清單含頁尾 Cookie 設定連結。",
+  "ai_role": "AI 依勾選組合撰寫橫幅與政策草稿。",
+  "non_ai_fallback": "每個工具對應固定段落範本，依勾選組合拼接成橫幅與政策草稿。",
+  "feasibility": "low",
+  "evidence": "盤點表不耗額度，勾了就會出現在右邊",
+  "notes": "盤點表本身確定性；草稿也可純範本；查核日 2026-12-16；工具官方說明需定期更新。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "copywriter",
+  "name": "AI 電商文案產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入商品名稱與特色，一次產生蝦皮、momo、PChome、官網、FB 廣告、IG/LINE 等平台格式文案，可切換語氣。",
+  "inputs": [
+   "商品名稱",
+   "核心賣點 2-3 個",
+   "目標客群",
+   "價格帶",
+   "促銷活動",
+   "語氣（4 種）"
+  ],
+  "outputs": [
+   "多平台文案",
+   "標題",
+   "賣點",
+   "hashtag",
+   "SEO 關鍵字建議"
+  ],
+  "rules": "四種語氣：專業正式（momo/PChome）、親切活潑（蝦皮/IG）、簡潔有力（FB 廣告）、故事感性（官網）；內建各平台字數與格式規範；文案結構含痛點、賣點、行動呼籲。",
+  "ai_role": "AI 生成各平台文案。",
+  "non_ai_fallback": "各平台文案範本（痛點-賣點-CTA 結構）填空，加平台字數檢查與 hashtag 建議；或產生 prompt 讓使用者貼到自己的 AI。",
+  "feasibility": "low",
+  "evidence": "AI 一次產生蝦皮、momo、PChome、官網、FB 廣告、IG 貼文六種格式的文案",
+  "notes": "頁面對平台數量描述不一（六大平台）。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "coupon-roi",
+  "name": "折扣券 ROI 計算器",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "設定折扣方案，計算需多賣幾件才回本、毛利率影響與折扣券 ROI。",
+  "inputs": [
+   "折扣類型（6 種：滿額折、百分比折、買一送一等）",
+   "折扣金額",
+   "使用率",
+   "增量訂單",
+   "客單價",
+   "毛利率"
+  ],
+  "outputs": [
+   "損益兩平銷量",
+   "毛利率影響",
+   "折扣券 ROI",
+   "方案比較",
+   "AI 最佳方案建議"
+  ],
+  "rules": "ROI = (折扣帶來的增量利潤 - 折扣成本) / 折扣成本 × 100%；需考慮折扣金額、使用率、增量訂單數與客單價變化。",
+  "ai_role": "AI 建議最佳折扣方案。",
+  "non_ai_fallback": "掃描不同折扣幅度，列出損益兩平件數與最大利潤點的表格。",
+  "feasibility": "low",
+  "evidence": "即時計算需要多賣幾件才能回本，以及對毛利率的影響",
+  "notes": "損益兩平：折扣後單位毛利下降，需增加銷量 = 原毛利 / 新毛利。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "creative-score",
+  "name": "廣告素材命中率診斷",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依文字描述的廣告畫面、文案與配色，給文字佔比、產品辨識、視覺對比、情緒訴求、平台適配五維度評分與改善建議。",
+  "inputs": [
+   "素材畫面描述",
+   "文案",
+   "配色",
+   "投放平台"
+  ],
+  "outputs": [
+   "5 維度評分",
+   "總分與等級",
+   "改善行動",
+   "標題改寫建議"
+  ],
+  "rules": "五維度：文字佔比、產品辨識、視覺對比、情緒訴求、平台適配；v1 為純文字描述版。",
+  "ai_role": "AI 依描述評分並改寫。",
+  "non_ai_fallback": "自評問卷（勾選式檢核題）加權算總分，如文字面積比、版面主體、對比比值；標題用範本改寫。",
+  "feasibility": "medium",
+  "evidence": "描述你的廣告素材,AI 給 5 維度評分",
+  "notes": "若上傳圖片可用 Canvas 量測對比與主色，但文字佔比需 OCR。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "crisis-sop",
+  "name": "電商危機急救 SOP 卡產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "選擇危機類型與嚴重度，產出前 30 分鐘行動、對外聲明模板、內部分工與 48 小時修復時間表。",
+  "inputs": [
+   "危機類型（負評炎上/爆單延遲/物流塞車/斷貨）",
+   "嚴重度"
+  ],
+  "outputs": [
+   "前 30 分鐘 3 件事",
+   "社群版與私訊版聲明模板",
+   "內部分工",
+   "48 小時修復時間表",
+   "預防建議"
+  ],
+  "rules": "負評炎上先止血：停排程貼文與廣告、截圖存證與事實時間軸、最高層級者私訊當事人道歉補償；第 1 小時定走向、2-6 小時內發公開聲明、48 小時內改善上線；道歉聲明結構：發生什麼事、影響範圍、補救列點、後續承諾、聯繫方式；地雷：推責、罐頭句、要求刪文；爆單延遲須主動公告。",
+  "ai_role": "AI 依類型與嚴重度生成 SOP 卡。",
+  "non_ai_fallback": "4 類型 × 3 嚴重度的靜態 SOP 範本，變數代入品牌名與時間，可存為 PDF/文字。",
+  "feasibility": "low",
+  "evidence": "選擇危機類型與嚴重度,30 秒生成急救 SOP",
+  "notes": "範本即可取代 AI，內容固定性高。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "crm",
+  "name": "CRM 會員經營工具箱",
+  "category": "other",
+  "kind": "frontend",
+  "core_function": "CRM 類工具的索引入口頁，列出 11 個會員經營工具並依獲客到流失旅程分組。",
+  "inputs": [],
+  "outputs": [
+   "工具列表"
+  ],
+  "rules": "",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "11 個 AI 驅動的會員管理工具",
+  "notes": "索引頁非工具。涵蓋工具：回購週期預測、再行銷排程、回購率提升模擬、會員等級制度、積分制度、VIP 優惠、流失預警、LINE 圖文選單、生日行銷、客戶旅程、同期群、客單價提升；連結 RFM、LTV 等。",
+  "batch": "SKIP",
+  "decision_note": "原站分類索引頁，不是工具"
+ },
+ {
+  "path": "crm/aov",
+  "name": "客單價提升建議器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依商品結構與客單價數據，產出組合優惠、加購推薦與滿額門檻等提升客單價策略。",
+  "inputs": [
+   "商品結構",
+   "目前客單價",
+   "訂單數據"
+  ],
+  "outputs": [
+   "組合優惠建議",
+   "加購推薦",
+   "滿額門檻優化",
+   "策略清單"
+  ],
+  "rules": "",
+  "ai_role": "AI 分析商品結構並生成策略。",
+  "non_ai_fallback": "滿額門檻公式（門檻 = 目前客單價 × 1.2-1.3）加組合與加購範本，以及增量營收試算。",
+  "feasibility": "low",
+  "evidence": "AI 分析你的商品結構與客單價數據，產生提升客單價的具體策略",
+  "notes": "本頁內文只有導覽與 CRM 通用 FAQ，細節取自 meta 與 /crm 索引；與 free-shipping-threshold 有重疊。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/birthday",
+  "name": "會員生日行銷產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "產出會員生日月三階段行銷方案，含生日祝福、專屬折扣與驚喜禮物，並依 LINE、Email、簡訊產出文案。",
+  "inputs": [
+   "品牌資訊",
+   "會員等級",
+   "優惠預算"
+  ],
+  "outputs": [
+   "三階段策略",
+   "三管道文案",
+   "優惠方案設計"
+  ],
+  "rules": "三階段策略（細節頁面未列，一般為生日前、當日、生日後）。",
+  "ai_role": "AI 生成方案與文案。",
+  "non_ai_fallback": "三階段 × 三管道範本填空，加優惠成本試算。",
+  "feasibility": "low",
+  "evidence": "AI 產生會員生日行銷完整方案",
+  "notes": "頁面僅有 meta 與索引描述。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/churn",
+  "name": "會員流失預警器",
+  "category": "crm",
+  "kind": "frontend+ai-addon",
+  "core_function": "手填會員概況或貼 CSV，依消費頻率下降等訊號分高中低流失風險，再產生分級挽回訊息。",
+  "inputs": [
+   "會員概況",
+   "CSV（最近購買日、頻率等）"
+  ],
+  "outputs": [
+   "高/中/低風險分級",
+   "分級挽回策略",
+   "挽回訊息文案"
+  ],
+  "rules": "風險依消費頻率下降、互動減少等訊號分級；具體門檻頁面未公開（常見為 RFM 的 recency 超過回購週期倍數）。",
+  "ai_role": "AI 產生挽回策略與文案。",
+  "non_ai_fallback": "以最近購買距今天數對比個人/整體回購週期做規則分級，挽回文案用範本。",
+  "feasibility": "low",
+  "evidence": "手動填概況或貼 CSV / 高中低風險分級 / 分級挽回訊息",
+  "notes": "分級為確定性計算，文案為 AI；判定依 /crm 索引頁描述。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/cohort",
+  "name": "同期群分析器",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼上訂單資料，依首購月份分群，算出各批往後 5 個月回購率熱力圖與平均留存曲線。",
+  "inputs": [
+   "訂單資料（客戶、日期）"
+  ],
+  "outputs": [
+   "月度留存率熱力圖",
+   "平均留存曲線",
+   "最佳與最差同期群",
+   "AI 解讀原因與提升做法"
+  ],
+  "rules": "以首購月份分群；計算首購後第 1-5 個月仍有回購的比例。",
+  "ai_role": "AI 解讀原因與提升留存做法。",
+  "non_ai_fallback": "熱力圖與曲線純計算；解讀用規則式文字（最佳最差批、與檔期對照）。",
+  "feasibility": "low",
+  "evidence": "算出每一批往後 5 個月的回購率熱力圖與平均留存曲線，再請 AI 解讀",
+  "notes": "計算核心確定性。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/journey",
+  "name": "客戶旅程地圖產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "透過互動式問答，由 AI 產出電商客戶旅程地圖，標示各階段接觸點、痛點與優化機會。",
+  "inputs": [
+   "互動式問答（品牌、商品、通路）"
+  ],
+  "outputs": [
+   "7 階段旅程圖（或五階段：認知/考慮/購買/使用/回購）",
+   "接觸點痛點",
+   "斷點偵測",
+   "優化機會"
+  ],
+  "rules": "階段數頁面不一致：meta 寫五階段，索引寫 7 階段。",
+  "ai_role": "AI 生成旅程各階段內容與斷點。",
+  "non_ai_fallback": "固定階段範本，使用者自填各階段接觸點與痛點，程式畫成地圖。",
+  "feasibility": "medium",
+  "evidence": "AI 產生電商客戶旅程地圖，標示每個接觸點的痛點",
+  "notes": "畫圖元件需自行實作；階段數需確認。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/line-menu",
+  "name": "LINE 圖文選單設計器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依電商需求規劃 LINE 官方帳號圖文選單的按鈕配置、文案與動線。",
+  "inputs": [
+   "電商需求",
+   "主打商品或活動",
+   "按鈕數量"
+  ],
+  "outputs": [
+   "選單配置建議",
+   "CTA 文案",
+   "連結規劃"
+  ],
+  "rules": "",
+  "ai_role": "AI 規劃配置與文案。",
+  "non_ai_fallback": "內建 LINE 圖文選單版型（2/3/4/6 格）加電商常用按鈕與文案範本，使用者自選填入。",
+  "feasibility": "low",
+  "evidence": "AI 設計高點擊率的 LINE 官方帳號圖文選單",
+  "notes": "LINE 圖文選單版型尺寸（2500×1686 或 2500×843）可內建。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/points",
+  "name": "積分制度計算器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "填回饋比例、兌換規則與毛利率，算出等效折扣率、年度點數負債、兌換成本與毛利影響，並三種方案並排比較。",
+  "inputs": [
+   "回饋比例",
+   "兌換規則（幾點抵幾元）",
+   "毛利率",
+   "年營收/會員數",
+   "兌換率"
+  ],
+  "outputs": [
+   "等效折扣率",
+   "年度點數負債",
+   "兌換成本",
+   "毛利影響",
+   "三方案比較"
+  ],
+  "rules": "等效折扣率 = 回饋比例 × 兌換價值（具體公式頁面未列）；點數負債 = 發出點數 × 預期兌換率 × 折抵價值。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算，不耗額度",
+  "notes": "/crm 索引標示 AI 驅動，但本頁 meta 明寫純計算不耗額度，以本頁為準。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/remarketing",
+  "name": "再行銷訊息排程器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依客群規劃 LINE、簡訊、EDM 三管道的再行銷發送時機與訊息內容時間表。",
+  "inputs": [
+   "客群（可整合 RFM 分群）",
+   "活動/商品",
+   "管道"
+  ],
+  "outputs": [
+   "三管道排程時間表",
+   "各則訊息內容"
+  ],
+  "rules": "",
+  "ai_role": "AI 設計時機並撰寫訊息。",
+  "non_ai_fallback": "依客群（新客/活躍/沉睡）預設排程模板（D+1/D+3/D+7…）與訊息範本填空。",
+  "feasibility": "low",
+  "evidence": "AI 規劃電商再行銷訊息排程，自動設計 LINE、簡訊、EDM 的發送時機與內容",
+  "notes": "頁面只有 meta 與索引描述。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/repurchase",
+  "name": "回購週期預測器",
+  "category": "crm",
+  "kind": "frontend+ai-addon",
+  "core_function": "依品類與客群分層預測顧客回購週期，排出最佳再行銷推播時間表。",
+  "inputs": [
+   "品類",
+   "客群分層",
+   "購買紀錄"
+  ],
+  "outputs": [
+   "品類回購週期",
+   "客群分層預測",
+   "推播時間表"
+  ],
+  "rules": "回購週期細節頁面未公開（常見為同客戶相鄰兩次購買間隔的中位數）。",
+  "ai_role": "AI 分析回購規律並預測時機。",
+  "non_ai_fallback": "從訂單算每位顧客購買間隔中位數，推播時間 = 上次購買 + 週期 × 0.8，並給品類預設週期表。",
+  "feasibility": "low",
+  "evidence": "AI 分析顧客回購週期與規律，預測最佳再行銷時機",
+  "notes": "頁面只有 meta 與索引描述；週期預測本質是確定性統計，判定帶不確定。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/repurchase-sim",
+  "name": "回購率提升模擬器",
+  "category": "crm",
+  "kind": "frontend",
+  "core_function": "填會員數、年回購率、客單價、毛利率與留客成本，算出回購率每多 1 個百分點的營收與毛利增量、淨增毛利、ROI 與打平所需提升幅度。",
+  "inputs": [
+   "會員數",
+   "年回購率",
+   "回購次數",
+   "客單價",
+   "毛利率",
+   "留客方案成本"
+  ],
+  "outputs": [
+   "每多 1 個百分點的年營收與毛利",
+   "淨增毛利",
+   "ROI",
+   "打平所需百分點"
+  ],
+  "rules": "增量營收 = 會員數 × Δ回購率 × 回購次數 × 客單價；增量毛利 × 毛利率；淨增毛利 = 增量毛利 - 留客成本；ROI = 淨增毛利 / 留客成本；打平點 = 留客成本 / 每百分點毛利。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算不用 AI，結果是模擬不是預測",
+  "notes": "/crm 索引標示 AI 驅動，但本頁 meta 明寫純計算，以本頁為準；公式為推導，頁面未逐字列出。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "crm/vip-offer",
+  "name": "VIP 專屬優惠產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依會員等級、商品類型與客單價設計 VIP 差異化優惠方案，並產出 LINE 與 Email 通知文案。",
+  "inputs": [
+   "會員等級",
+   "商品類型",
+   "客單價"
+  ],
+  "outputs": [
+   "5 種優惠類型（含搶先購）",
+   "各等級優惠設計",
+   "LINE 推播與 Email 文案"
+  ],
+  "rules": "",
+  "ai_role": "AI 設計優惠並寫文案。",
+  "non_ai_fallback": "優惠類型庫（搶先購、專屬折扣、生日禮、免運、贈品）依等級組合與文案範本填空，加成本試算。",
+  "feasibility": "low",
+  "evidence": "AI 產生 VIP 會員專屬優惠方案與通知文案",
+  "notes": "頁面只有 meta 與索引描述。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "cross-border",
+  "name": "跨境電商成本試算",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "試算商品出海七個市場的國際運費、關稅、當地稅、平台抽成、金流手續費與匯率損失，算出實際利潤。",
+  "inputs": [
+   "商品成本與售價",
+   "重量/運費",
+   "目標市場",
+   "銷售平台",
+   "匯率"
+  ],
+  "outputs": [
+   "各市場完整成本拆解",
+   "利潤",
+   "7 市場並排比較",
+   "AI 出海策略建議"
+  ],
+  "rules": "七市場：日本、韓國、新加坡、馬來西亞、泰國、美國、歐洲；使用內建預設參考稅率（例：日本 5%、美國 5%）與匯率，不依 HS Code 查詢；成本含國際運費、進口關稅、營業稅/消費稅、平台抽成、金流手續費、匯率損失。",
+  "ai_role": "AI 給出海策略建議。",
+  "non_ai_fallback": "確定性成本表格，策略建議用規則（利潤率低於門檻即警示）。",
+  "feasibility": "medium",
+  "evidence": "關稅與匯率用內建參考值，AI 再給出海策略建議",
+  "notes": "稅率與匯率為內建值需定期更新；平台抽成率頁面未公開。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "cs-knowledge-base",
+  "name": "Q&A 客服腳本知識庫",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "每行貼一題常見問題，由 AI 分類並為每題寫標準版與簡潔版回覆，另附情緒升溫範例與轉人工規則。",
+  "inputs": [
+   "常見問題（每行一題）",
+   "產業類別",
+   "品牌調性"
+  ],
+  "outputs": [
+   "分類（訂單物流/退換貨/付款/商品/帳戶會員/優惠折扣）",
+   "標準版與簡潔版回覆",
+   "情緒升溫回覆結構",
+   "轉人工規則",
+   "新人部署清單",
+   "Markdown 匯出"
+  ],
+  "rules": "六類分類：訂單物流、退換貨、付款、商品、帳戶會員、優惠折扣。",
+  "ai_role": "AI 分類並撰寫回覆。",
+  "non_ai_fallback": "關鍵字規則分類加各類回覆範本，使用者補入店家細節；轉人工規則用靜態清單。",
+  "feasibility": "low",
+  "evidence": "每行貼一題常見問題，AI 把問題自動分類，每題寫標準版與簡潔版兩種回覆",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "cs-reply",
+  "name": "AI 客服回覆產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼上買家訊息，AI 判斷問題類型與情緒，產出三種語氣的客服回覆並提醒 SOP。",
+  "inputs": [
+   "買家訊息",
+   "語氣（正式/親切/簡潔）",
+   "情境"
+  ],
+  "outputs": [
+   "問題類型與情緒",
+   "3 種語氣回覆",
+   "退換貨 SOP 提醒",
+   "5 個快速範本"
+  ],
+  "rules": "情境涵蓋退換貨、物流查詢、商品諮詢、客訴、催付；客訴回覆以同理心開頭、先安撫再給方案。",
+  "ai_role": "AI 判斷情緒並生成回覆。",
+  "non_ai_fallback": "關鍵字判斷情境與情緒，套用 5 種快速範本與三種語氣的填空模板。",
+  "feasibility": "low",
+  "evidence": "貼上客戶訊息，AI 自動判斷問題類型和情緒，生成 3 種語氣的回覆建議",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "cs-sop",
+  "name": "客服 SOP 情境產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依描述的客服情境，產出情境分析、首次回應話術、跟進流程、補償分級、升級條件與結案方式等完整 SOP。",
+  "inputs": [
+   "客服情境描述（客訴/退貨/VIP 關懷）"
+  ],
+  "outputs": [
+   "情境嚴重度與風險",
+   "首次回應話術",
+   "跟進流程",
+   "四級補償指引",
+   "升級條件",
+   "結案儀式",
+   "訓練要點",
+   "常見錯誤"
+  ],
+  "rules": "補償四級分級；首次回應時機指引（細節未公開）。",
+  "ai_role": "AI 依情境生成完整 SOP。",
+  "non_ai_fallback": "3-4 種情境（客訴/退貨/VIP）靜態 SOP 範本，加補償分級表，使用者自行調整。",
+  "feasibility": "low",
+  "evidence": "AI 依情境產出完整客服 SOP",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "customer-roleplay",
+  "name": "奧客演練模擬器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "選擇奧客類型，由 AI 扮演顧客與使用者多輪對話，結束後以教練身分給同理心、表達、解決方案評分與建議話術。",
+  "inputs": [
+   "奧客類型（殺價魔人/威脅負評/無限盧退貨/已讀狂催/十萬個為什麼）",
+   "商品情境",
+   "客服回覆（多輪）"
+  ],
+  "outputs": [
+   "多輪奧客對話",
+   "四維度評分 1-10（同理心/表達/解決方案/整體）",
+   "做得好與可改進處",
+   "建議話術",
+   "對話紀錄複製"
+  ],
+  "rules": "AI 設定緊咬人設，客服至少得體應對 3-5 輪才軟化，敷衍/推責/罐頭話術會升級不滿；每輪消耗 1 次額度，完整演練約 5-10 次。",
+  "ai_role": "AI 扮演奧客並於結束時評分。",
+  "non_ai_fallback": "預寫劇本分支（每種類型 3-5 輪固定台詞，選項式回覆）加評分檢核表（是否先道歉/提方案/守原則）。",
+  "feasibility": "high",
+  "evidence": "AI 就化身該類奧客發起客訴...按「結束演練」後 AI 跳出角色評分",
+  "notes": "互動對話靠 LLM，劇本式降級體驗差很多。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "dashboard",
+  "name": "多通路營收儀表板",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼上或匯入各電商通路營收 CSV，彙整成營收趨勢、通路占比、客單價與成長率儀表板。",
+  "inputs": [
+   "各通路營收/訂單數/客單價/毛利率",
+   "CSV 匯入",
+   "日/週/月切換"
+  ],
+  "outputs": [
+   "各通路營收與占比",
+   "趨勢圖",
+   "成長率與上期比較",
+   "AI 趨勢分析",
+   "淡旺季預測"
+  ],
+  "rules": "支援蝦皮、momo、PChome、Yahoo、官網（Shopify/91APP）、LINE 購物、實體門市等 10 大平台；資料只存瀏覽器。",
+  "ai_role": "AI 趨勢分析與淡旺季預測。",
+  "non_ai_fallback": "圖表與環比/同比計算，淡旺季用歷史月份指數。",
+  "feasibility": "medium",
+  "evidence": "目前採手動輸入方式...數據僅存在你的瀏覽器中，不會上傳到伺服器",
+  "notes": "各平台匯出欄位格式不同需對應（可做欄位對應器）。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "diagram-maker",
+  "name": "一句話生圖解",
+  "category": "utility",
+  "kind": "ai-core",
+  "core_function": "用一段話描述內容，由 AI 解析並畫成漏斗圖、流程圖、2×2 象限圖或時間軸，下載 PNG 與 SVG。",
+  "inputs": [
+   "圖型選擇",
+   "3000 字內描述"
+  ],
+  "outputs": [
+   "圖解（白底）",
+   "PNG",
+   "SVG"
+  ],
+  "rules": "建議 3 到 6 個項目，超過 6 個自動合併；漏斗圖有數字才標轉換率，不編造；象限圖需兩個維度。",
+  "ai_role": "AI 把自然語言解析成圖解結構。",
+  "non_ai_fallback": "結構化表單（每層名稱/數字、步驟列表、四象限四格、時間節點）直接用 SVG 模板繪圖，不需 AI 解析。",
+  "feasibility": "medium",
+  "evidence": "用講話的方式描述一段內容，直接畫成漏斗圖、流程圖",
+  "notes": "繪圖層（SVG/Canvas 匯出）為確定性，AI 只做文字到結構的解析，改表單輸入即可降級。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "dynamic-pricing",
+  "name": "動態定價計算",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入成本、現價、庫存、預期週銷量與競品價，產出 24/48/72 小時的階梯式建議售價與漲降價時機並守住毛利下限。",
+  "inputs": [
+   "商品成本",
+   "現價",
+   "庫存",
+   "預期週銷量",
+   "競品價格",
+   "目標天期",
+   "毛利下限"
+  ],
+  "outputs": [
+   "24-72 小時售價區間",
+   "漲跌時機表",
+   "競品壓力分析",
+   "毛利下限警示"
+  ],
+  "rules": "依需求彈性、競品壓力與庫存週轉；毛利下限建議 25-35%；內建早午晚三時段台灣消費行為模型；僅在能換流量或清庫存時降價。",
+  "ai_role": "AI 依變數產出定價與時段建議。",
+  "non_ai_fallback": "規則式：售價不低於成本/(1-毛利下限)，依庫存天數與競品價差做階梯調價，時段用固定係數。",
+  "feasibility": "medium",
+  "evidence": "AI 依需求彈性、競品壓力與庫存週轉，產出 24-72 小時內的動態定價建議",
+  "notes": "毛利下限與價格區間計算是確定性的；彈性模型參數頁面未公開。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "e-signature",
+  "name": "電子簽名產生器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "用滑鼠或手指手寫簽名，可調筆寬顏色與復原，下載自動裁邊的透明底 PNG 與 SVG。",
+  "inputs": [
+   "手寫筆跡",
+   "筆寬",
+   "顏色"
+  ],
+  "outputs": [
+   "透明底 PNG（3 倍解析度）",
+   "SVG 向量",
+   "插入文件說明"
+  ],
+  "rules": "下載圖自動裁掉空白；強調簽名圖檔非電子簽章法的數位簽章，也不屬第 2 條第 2 款電子簽章，但可能依民法意思表示生效。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "Canvas 繪圖與 SVG path 匯出；法律說明需保留。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "edm-studio-workflow",
+  "name": "EDM 工作流設計",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依流程目的與觸發事件，設計 5 個以上節點的多階段 EDM 流程，每節點含完整信件內文，並附三平台建置對照表。",
+  "inputs": [
+   "目的（歡迎/winback/棄單/VIP）",
+   "觸發事件"
+  ],
+  "outputs": [
+   "5+ 節點流程（觸發→信→等待→條件分支→信）",
+   "各節點完整 email 內文",
+   "Mailchimp/ConvertKit/Klaviyo 建置對照表",
+   "A/B 建議",
+   "成功指標"
+  ],
+  "rules": "分支條件用點擊或購買，不用開信（Apple 郵件隱私保護使開信紀錄失準）；成效以點擊、購買、退訂為主；不能匯入，需在各平台流程編輯器手動建立。",
+  "ai_role": "AI 設計流程與撰寫各節點信件。",
+  "non_ai_fallback": "四種目的的固定流程骨架（節點、等待天數、分支）加信件範本與三平台對照表（靜態）。",
+  "feasibility": "low",
+  "evidence": "AI 出 5 個以上節點的完整工作流 + 各節點 email 內文",
+  "notes": "骨架與對照表可靜態化。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "email-builder",
+  "name": "EDM 行銷信產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "選信件目的、受眾與語氣並輸入商品或活動資訊，產出 3 個主旨行、預覽文字與完整純文字信件內文。",
+  "inputs": [
+   "信件目的（促銷/新品/會員回購/節慶/清倉）",
+   "受眾",
+   "語氣",
+   "商品或活動資訊"
+  ],
+  "outputs": [
+   "3 個主旨行與預估開信率",
+   "預覽文字",
+   "信件內文（問候/主打/亮點/CTA/急迫感/P.S.）",
+   "行銷小技巧"
+  ],
+  "rules": "內文為純文字；預估開信率為 AI 估算非實測，須靠 A/B 測試。",
+  "ai_role": "AI 撰寫主旨與內文並估開信率。",
+  "non_ai_fallback": "五種目的的信件範本（結構固定）加主旨公式（數字/急迫/好處）填空，字數與主旨長度檢查。",
+  "feasibility": "low",
+  "evidence": "AI 產生 3 個主旨行與預估開信率、預覽文字、完整信件內文",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "email-sequence",
+  "name": "EDM 三封序列產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "一次產出三封連貫的 email 序列（歡迎、挽回、銷售、沉睡戶召回），含主旨 A/B 變體、完整內文與發送時機。",
+  "inputs": [
+   "序列類型（4 種）",
+   "商品/品牌資訊",
+   "受眾"
+  ],
+  "outputs": [
+   "3 封信（主旨+A/B 變體+內文）",
+   "預計開信率",
+   "發送時機",
+   "分眾建議",
+   "benchmark 開信/點擊率"
+  ],
+  "rules": "發送間隔：歡迎序列 Day 0/3/7、挽回序列 Day 0/5/14；建議時段如週二上午。",
+  "ai_role": "AI 撰寫三封信與主旨變體。",
+  "non_ai_fallback": "四種序列的信件範本與固定間隔，變數代入填空。",
+  "feasibility": "low",
+  "evidence": "一次產 3 封連貫 email 序列：主旨 + A/B 變體 + 完整內文",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "event-booth-pnl",
+  "name": "市集擺攤損益試算",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "填攤位費、人力、物料、交通與試吃成本，算出要賣幾份回本、所需現場成交率，並把收到的名單折成金額算進真實回收。",
+  "inputs": [
+   "攤位費",
+   "擺幾天",
+   "到場人數",
+   "每人日薪",
+   "每天在攤位小時",
+   "物料佈置",
+   "交通貨運",
+   "試吃成本與份數",
+   "主打商品售價與毛利率",
+   "經過攤位人數",
+   "現場成交率",
+   "留名單率",
+   "名單後續成交率/客單價/毛利率"
+  ],
+  "outputs": [
+   "真實回收",
+   "固定成本拆解",
+   "現場毛利",
+   "名單價值",
+   "每人每小時多賺",
+   "回本份數",
+   "所需成交率",
+   "成交率敏感度表"
+  ],
+  "rules": "名單價值 = 後續成交率 × 後續客單價 × 後續毛利率 × 名單數；真實回收 = 現場毛利 + 名單價值 - 固定成本；人力 = 人數 × 日薪 × 天數；每人時 = 真實回收 / 總人時；回本份數 = 固定成本 / 單份毛利；成交率門檻 = 回本份數 / 經過人數，含名單版本則扣除名單價值；範例：攤 8,000、人力 7,200、物料 4,500、交通 2,500、試吃 4,800 = 固定 27,000。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "零 AI 不耗額度、不用登入",
+  "notes": "範例數字完整，可直接作測試案例。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "faq-builder",
+  "name": "FAQ 常見問答產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入商品類型與常見問題，產生 10-15 則商品 FAQ，含蝦皮/momo 格式與 SEO schema。",
+  "inputs": [
+   "商品類型",
+   "常見問題"
+  ],
+  "outputs": [
+   "10-15 則 FAQ",
+   "平台格式",
+   "SEO FAQ Schema",
+   "客訴預防建議"
+  ],
+  "rules": "",
+  "ai_role": "AI 撰寫 FAQ 內容。",
+  "non_ai_fallback": "依品類內建常見問題範本（運費、退換貨、保固、尺寸），FAQPage JSON-LD 由程式產生。",
+  "feasibility": "low",
+  "evidence": "AI 產生 10-15 則專業 FAQ，含蝦皮/momo 商品頁格式和 SEO schema",
+  "notes": "JSON-LD 產生為確定性。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "faq-extractor",
+  "name": "FAQ 萃取器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼入客服歷史對話、Email 或 LINE 訊息，由 AI 萃取 20-30 則 FAQ、分類、出現頻率與可自動回覆題目。",
+  "inputs": [
+   "客服歷史對話/Email/LINE 訊息"
+  ],
+  "outputs": [
+   "20-30 則 FAQ",
+   "分類",
+   "出現頻率",
+   "可自動回覆標記",
+   "AI 機器人 prompts",
+   "團隊訓練要點"
+  ],
+  "rules": "",
+  "ai_role": "AI 語意歸納問題並生成答案。",
+  "non_ai_fallback": "關鍵字/片語頻率統計與分群，列出高頻問句讓使用者手動寫答案；或產生 prompt 給使用者貼到自己的 AI。",
+  "feasibility": "medium",
+  "evidence": "貼入客服歷史對話...AI 萃取 20-30 則 FAQ",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "flash-sale-designer",
+  "name": "Flash Sale 倒數頁設計器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入商品、原價、折扣與期間，產出限時搶購頁的標題、倒數文案、庫存話術、社會證明與 CTA，可調稀缺感強度。",
+  "inputs": [
+   "商品名",
+   "原價",
+   "折扣",
+   "持續時間",
+   "稀缺感強度（克制/中等/強烈）"
+  ],
+  "outputs": [
+   "主標/副標",
+   "倒數提示",
+   "剩餘庫存話術",
+   "社會認同元素",
+   "CTA 與結束後導流"
+  ],
+  "rules": "完整頁 7 要素：標題、倒數計時器、原價對比、庫存進度條、社會證明、3-5 賣點、CTA；稀缺感要用具體數字、倒數需對得上實際結束時間。",
+  "ai_role": "AI 撰寫整頁文案。",
+  "non_ai_fallback": "依三種強度的文案範本填空，並產生可嵌入的倒數計時 HTML/JS 片段。",
+  "feasibility": "low",
+  "evidence": "AI 一次產出短時搶購頁完整文案：主標、副標、倒數提示",
+  "notes": "頁面稱 2-3 倍轉換率為研究數據，無出處。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "free-shipping-threshold",
+  "name": "免運門檻試算",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "填客單價分布、毛利率與運費成本，模擬各免運門檻的淨毛利，比較全館免運、設門檻與不給免運，並算出湊單加購品價位帶。",
+  "inputs": [
+   "月訂單數",
+   "毛利率",
+   "單筆運費成本",
+   "基礎湊單率",
+   "棄單率",
+   "客單價分布（最多 5 段區間與占比）"
+  ],
+  "outputs": [
+   "最賺門檻",
+   "月淨毛利",
+   "三種做法並排",
+   "打平線",
+   "湊單缺口與加購品價位",
+   "各門檻淨毛利表"
+  ],
+  "rules": "打平線 = 運費 / 單筆毛利（自付運費者棄單率超過此值免運才划算）；淨毛利 = 毛利 - 吸收運費，掉單算在內；湊單意願隨補差金額線性衰減，補差等於原訂單金額時歸零；棄單率依運費佔訂單金額比例縮放（運費佔一成時照填，範圍 0.5-2.5 倍）；補差超過原單額者不湊單；預設假設湊單率 50%、棄單率 35%。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "零 AI 不耗額度、不用登入",
+  "notes": "模型細節（湊單衰減形式、棄單縮放）需自行定義，頁面給出範例輸出表可對照驗證。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "fulfillment-capacity",
+  "name": "大檔期出貨產能試算",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "以逐日先進先出模擬，算出單日出貨上限、訂單排隊天數、最高積壓與需加幾人才守得住出貨承諾，或是否該分批開賣。",
+  "inputs": [
+   "打包人數",
+   "每人每小時單數",
+   "截止前工時",
+   "加班工時",
+   "一週工作天數",
+   "開賣第一天星期",
+   "預估總訂單",
+   "開賣天數",
+   "第一天進單 %",
+   "最後一天 %",
+   "承諾幾天內出貨"
+  ],
+  "outputs": [
+   "單日出貨上限",
+   "當天收件量",
+   "最長等待",
+   "最高積壓",
+   "全部出完日",
+   "逐日模擬表",
+   "所需人數",
+   "分批開賣建議"
+  ],
+  "rules": "逐日 FIFO 模擬而非總量除產能；收件截止前包的單當天出，截止後加班包的單下個上班日一早出；等待以日曆天計（休假日也算）；單日上限 = 人數 × 每小時單數 × (截止前工時 + 加班工時)，趕上當天收件 = 截止前部分；檔期進單分布前面爆、中間平、最後一天回升；加到四倍人力仍守不住則建議不靠加人；檔期速度建議先用平常的七成。",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "算法是逐日模擬先進先出...純計算不經過 AI",
+  "notes": "進單日分布公式（中間平的比例）頁面未完整公開，需自訂。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "ga4-event-plan",
+  "name": "GA4 事件追蹤規劃",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "依網站類型、開店平台與目標，產出依優先順序排好的 GA4 事件清單（名稱、觸發時機、參數、是否標為重要事件）與 DebugView 驗證步驟，並可先檢查現有事件命名。",
+  "inputs": [
+   "網站類型",
+   "開店平台",
+   "主要目標（可複選）",
+   "目標補充",
+   "現有事件名稱"
+  ],
+  "outputs": [
+   "事件清單（優先順序）",
+   "命名規則",
+   "參數",
+   "重要事件標記",
+   "給工程師的說明",
+   "CSV",
+   "DebugView/即時報表驗證步驟",
+   "現有事件命名檢查"
+  ],
+  "rules": "事件名稱與參數對照 Google 官方建議事件（purchase、add_to_cart、begin_checkout、generate_lead 等）；現有事件命名違規由程式檢查不需 AI；標為重要事件最多 24 小時出現在標準報表；開同意模式時未同意則 DebugView 看不到；查核日 2026-12-16。",
+  "ai_role": "AI 產出客製事件清單與參數、說明。",
+  "non_ai_fallback": "依網站類型 × 目標的內建事件對照表（GA4 官方建議事件）產出清單，命名檢查用正規表達式。",
+  "feasibility": "low",
+  "evidence": "現有事件名稱不用產出也能先檢查，不用等 AI",
+  "notes": "事件規劃很適合靜態對照表實作。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "ga4-traffic-analyzer",
+  "name": "GA4 流量診斷分析器",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼上 GA4 探索報表 CSV，找出流量大但轉換低的 Quick Wins、轉換高但流量小的 Hidden Gems 與跳出率高的 Bleeding Pages。",
+  "inputs": [
+   "GA4 CSV（頁面路徑、工作階段、轉換、跳出率）"
+  ],
+  "outputs": [
+   "健康度評分",
+   "Quick Wins 排序",
+   "Hidden Gems",
+   "Bleeding Pages",
+   "本週 5 件事"
+  ],
+  "rules": "Quick Wins = 流量大轉換低；Hidden Gems = 轉換高流量小；Bleeding Pages = 跳出率高；AI 一次處理約 500 行最佳。",
+  "ai_role": "AI 解讀並給優化動作。",
+  "non_ai_fallback": "以流量與轉換率中位數或分位數做四象限分類，動作對照靜態建議。",
+  "feasibility": "low",
+  "evidence": "AI 解讀健康度評分、Quick Wins、Hidden Gems、Bleeding Pages",
+  "notes": "分類本質為確定性；AI 比重不確定，判 frontend+ai-addon。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "ga4-translator",
+  "name": "GA4 白話翻譯器",
+  "category": "analytics",
+  "kind": "ai-core",
+  "core_function": "貼上 GA4 數據或自述數字，由 AI 翻成白話，對照台灣電商常見水位，指出最該關注指標與本週三件事。",
+  "inputs": [
+   "GA4 數據（自由格式）",
+   "店家類型"
+  ],
+  "outputs": [
+   "白話總結",
+   "各指標解讀",
+   "業界估算水位對照",
+   "最該關注的一個指標",
+   "本週三件事"
+  ],
+  "rules": "基準為業界估算區間（例：台灣電商轉換率常見 1%-3%）；使用者→進站人數、工作階段→來逛的次數；缺指標不腦補。",
+  "ai_role": "AI 解讀自由格式數字並產出建議。",
+  "non_ai_fallback": "表單輸入主要指標，與內建基準區間比較給好/普通/偏低，並附靜態白話解釋；本週行動用規則選取。",
+  "feasibility": "medium",
+  "evidence": "AI 會產出白話總結、每個指標的解讀與台灣電商常見水位對照",
+  "notes": "改成固定欄位輸入後多半可確定性實作。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "gamification-designer",
+  "name": "遊戲化活動設計器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "選商業目標與 2-3 個遊戲化因子，產出含累積兌換規則、三階門檻、成本上限算式、防刷規則與四階段時程的活動機制及可貼出的活動說明。",
+  "inputs": [
+   "商業目標（6 種）",
+   "遊戲化因子（8 選 2-3）",
+   "生意與客群",
+   "客單價",
+   "期間",
+   "獎勵預算"
+  ],
+  "outputs": [
+   "累積與兌換規則",
+   "週期",
+   "三階門檻",
+   "獎勵成本上限算式",
+   "防刷規則",
+   "四階段執行時程",
+   "活動說明文案"
+  ],
+  "rules": "因子：積分、成就徽章、排行榜、進度條、每日任務、關卡解鎖、隨機獎勵、組隊；刻意限制只選三個；隨機獎勵抽獎資格僅來自消費或免費參加、不設計付費抽，提醒自查贈獎規定。",
+  "ai_role": "AI 組合並生成完整機制與文案。",
+  "non_ai_fallback": "各因子對應機制範本與成本上限公式（預算 / 預期參與人數），防刷規則清單靜態，活動說明範本填空。",
+  "feasibility": "medium",
+  "evidence": "選商業目標與遊戲化因子，產出完整可上線的機制",
+  "notes": "成本上限可確定性計算。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "geo-checker",
+  "name": "GEO 引用檢查器",
+  "category": "analytics",
+  "kind": "ai-core",
+  "core_function": "貼入文章，由 AI 評估被 ChatGPT、Claude、Perplexity、Google AI Overviews 引用的可能性，找出最可被引用的段落與缺少的 E-E-A-T 訊號。",
+  "inputs": [
+   "文章全文"
+  ],
+  "outputs": [
+   "4 平台 0-100 分",
+   "最 citable 段落",
+   "E-E-A-T 診斷",
+   "優化建議",
+   "改前改後對比"
+  ],
+  "rules": "",
+  "ai_role": "AI 評分並給優化建議。",
+  "non_ai_fallback": "規則式檢核：標題層級、答案先行段落、數據/出處引用、作者與日期、FAQ/Schema 存在等 checklist 計分。",
+  "feasibility": "medium",
+  "evidence": "貼入文章，AI 評估被 4 大 AI 搜尋引擎引用的可能性（0-100 分）",
+  "notes": "分數為估算，無官方依據。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "geo-product-title-optimizer",
+  "name": "GEO 商品標題優化器",
+  "category": "product",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼商品標題或網址並填品類與賣點，產出 3 版對 AI 搜尋友善的標題、Meta Description、H1、Product 與 FAQ Schema、實體關鍵字與引用估算分。",
+  "inputs": [
+   "商品 URL 或原始標題",
+   "品類",
+   "主要賣點"
+  ],
+  "outputs": [
+   "3 版優化標題",
+   "Meta Description",
+   "H1",
+   "ProductSchema",
+   "FAQSchema",
+   "Entity 關鍵字",
+   "引用機率估算分"
+  ],
+  "rules": "標題要清楚寫品牌、型號、規格、用途，避免「特價、熱銷」；引用機率無官方數據，只適合比較改寫前後。",
+  "ai_role": "AI 改寫標題並估分。",
+  "non_ai_fallback": "標題公式（品牌+型號+規格+用途）填空，Schema JSON-LD 由程式產生，分數用 checklist 計算。",
+  "feasibility": "low",
+  "evidence": "貼商品 URL 或標題，填品類 + 主要賣點，AI 30 秒給 3 個版本標題",
+  "notes": "貼網址需抓取，靜態站只能支援貼標題；Schema 產生屬確定性，判定帶不確定。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "golden-journey",
+  "name": "黃金 7/30/90 天複購流程設計器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "輸入商品與受眾，設計 Day 0/3/14/30/60 五階段觸發式複購流程，每階段含 LINE、Email、SMS 三管道文案、KPI 與峰值體驗建議。",
+  "inputs": [
+   "商品資訊",
+   "目標受眾",
+   "自訂回購週期"
+  ],
+  "outputs": [
+   "5 階段流程",
+   "三管道完整文案",
+   "各階段 KPI",
+   "峰值體驗建議",
+   "自動化工具建議"
+  ],
+  "rules": "預設節奏 Day 0/3/14/30/60；短週期商品用 Day 0/3/6/12/30，長週期（保健食品 90 天）用 Day 0/7/30/75/120；台灣會員平均可接受每月 3-5 則訊息；階段訊息：感謝→關懷→邀請→提醒→升級；可搭配 LINE OA、漸強、Omnichat、BotBonnie。",
+  "ai_role": "AI 撰寫各階段三管道文案。",
+  "non_ai_fallback": "依回購週期縮放的階段骨架加三管道範本填空，KPI 與峰值體驗靜態清單。",
+  "feasibility": "low",
+  "evidence": "AI 設計 5 階段觸發式複購自動化流程，每階段含三管道文案",
+  "notes": "標題「7/30/90 天」與內容 Day 0/3/14/30/60 不一致。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "google-ads-analyzer",
+  "name": "Google Ads 關鍵字優化器",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼上 Google Ads 搜尋字詞報表 CSV，找出該加負面關鍵字的燒錢字、該加碼的 winner，並給出價與落地頁建議及月省預算。",
+  "inputs": [
+   "Search Terms CSV（建議近 28 天）"
+  ],
+  "outputs": [
+   "15+ 負面關鍵字建議",
+   "Top 10 winner 加碼",
+   "出價優化",
+   "match type 問題",
+   "落地頁警示",
+   "預估月省浪費預算"
+  ],
+  "rules": "燒錢零轉換字 = 有花費無轉換；台灣電商常見 30-50% 預算燒在不相關搜尋（如「免費、評價、怎麼用」），加 10-20 個負面字約省 NT$10,000-50,000/月。",
+  "ai_role": "AI 判斷字詞相關性並給建議。",
+  "non_ai_fallback": "規則：花費高於門檻且轉換為 0 → 負面候選；ROAS/CPA 優於中位數 → winner；內建常見無意圖詞表（免費、評價、教學、PTT）。",
+  "feasibility": "medium",
+  "evidence": "AI 找出該加入負面關鍵字的字(燒錢零轉換)、該加碼的 winner",
+  "notes": "零轉換與 winner 篩選為確定性；字詞相關性判斷需 AI，判定帶不確定。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "groupbuy-campaign",
+  "name": "團購檔期文案包產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入商品、成團條件與檔期，產出預熱、開團、衝單、收單四階段的社群貼文與 LINE 訊息雙版本及建議發送時間。",
+  "inputs": [
+   "商品",
+   "成團條件",
+   "團購檔期"
+  ],
+  "outputs": [
+   "預熱貼文",
+   "開團公告",
+   "進度衝單（過半/倒數）",
+   "收單最後召集",
+   "社群與 LINE 雙版本",
+   "建議發送時間"
+  ],
+  "rules": "四階段：預熱、開團、衝單、收單。",
+  "ai_role": "AI 撰寫各階段文案。",
+  "non_ai_fallback": "四階段 × 兩管道範本填空，依檔期天數自動排建議發送時間。",
+  "feasibility": "low",
+  "evidence": "輸入商品與團購檔期,AI 產出完整素材包",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "growth-proposal",
+  "name": "會員成長提案書產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "整合使用者先前在其他會員工具存下的結果，產出三個月會員成長提案（現況診斷、月度計畫、預算分配、風險、15 張簡報大綱）",
+  "inputs": [
+   "勾選要整合的其他工具存檔",
+   "品牌基本資料",
+   "目標",
+   "限制條件"
+  ],
+  "outputs": [
+   "現況診斷",
+   "月度計畫",
+   "預算分配",
+   "風險管理",
+   "15 張簡報大綱"
+  ],
+  "rules": "讀取六支工具存檔：Persona、黃金 7/30/90、沉睡喚醒、MGM、異業合作、會員指標 Dashboard；預算參考經驗值：新創 5-20 萬/月、中型 30-100 萬/月；重點是分配比例而非絕對金額",
+  "ai_role": "依整合資料與品牌資訊生成完整提案內容與簡報大綱",
+  "non_ai_fallback": "提案書範本填空（現況→根因→三個月計畫→預算→KPI 的固定章節）加預算比例預設表；或產生整合 prompt 讓使用者貼到自己的 AI",
+  "feasibility": "medium",
+  "evidence": "AI 產出完整 3 個月會員成長提案書",
+  "notes": "整合功能依賴其他工具的存檔（站上為帳號或本機儲存），我們若實作可改用 localStorage 串接各工具。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "gsc-drop-check",
+  "name": "搜尋流量下滑診斷",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "比對 Search Console 前後兩期資料，把點擊損失歸類成排名掉、點閱率掉、需求下降、消失，並檢查關鍵字競食",
+  "inputs": [
+   "前期 CSV",
+   "後期 CSV",
+   "或單一比較檔",
+   "分類門檻設定",
+   "查詢×網頁交叉資料（競食檢查）"
+  ],
+  "outputs": [
+   "四類點擊損失占比",
+   "損失最多前 10 項",
+   "各類建議先查什麼",
+   "競食查詢清單"
+  ],
+  "rules": "CTR=點擊÷曝光自行重算；兩期曝光皆低於小樣本門檻不分類；前期無=新出現、後期無=消失；點擊增=上升、持平=持平；排名差達名次與百分比兩條件=排名掉；CTR 降幅達門檻而曝光未達=點閱率掉；曝光降幅達門檻而 CTR 未達=需求下降；兩者皆達則拆解曝光造成 vs CTR 造成的損失，較多者歸類，相等歸需求下降；都沒達=變化不明顯。門檻為經驗值可調",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "需處理 GSC CSV 欄名猜測與合併重複網址；匯出上限 1,000 列。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "gsc-quick-wins",
+  "name": "GSC 搜尋詞 Quick Wins",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "從 GSC 匯出 CSV 篩出排名 11-20 的快上第一頁關鍵字、CTR 異常與衰退字，並預估提升",
+  "inputs": [
+   "GSC 查詢 CSV（Query/Clicks/Impressions/CTR/Position）"
+  ],
+  "outputs": [
+   "11-20 名 Quick Wins 清單",
+   "CTR 異常",
+   "衰退關鍵字",
+   "30 天流量提升預估",
+   "優化動作建議"
+  ],
+  "rules": "位置 11-20 為 Quick Wins；CTR 對標：第 1 名約 35%、第 10 名約 2%、第 11 名約 1%；Page 2 推上 Page 1 流量可暴漲 3-5 倍",
+  "ai_role": "解讀篩選結果、給優化動作（內部連結、改 H1、補 FAQ）與預估",
+  "non_ai_fallback": "規則式篩選＋CTR 曲線對照＋固定優化清單；預估用 CTR 曲線差值計算",
+  "feasibility": "low",
+  "evidence": "AI 找出位置 11-20 的 quick wins、CTR 異常、衰退關鍵字",
+  "notes": "頁面未明說是否純前端；核心篩選與預估可確定性計算，故歸 addon，但原站可能把全部丟給 AI。衰退偵測需兩期資料。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "heic-to-jpg",
+  "name": "HEIC 轉 JPG",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "在瀏覽器內把 iPhone 的 HEIC/HEIF 照片批次轉成 JPG 或 PNG",
+  "inputs": [
+   "HEIC/HEIF 檔（最多 50 張，單檔 60MB）",
+   "輸出格式",
+   "JPG 品質"
+  ],
+  "outputs": [
+   "轉好的 JPG/PNG 逐張下載"
+  ],
+  "rules": "使用開源 heic-to（LGPL-3.0，底層 libheif）；預設品質 90%；重新編碼會丟失 EXIF/GPS；多影像檔只轉主圖",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "解碼與轉檔都在瀏覽器完成，不上傳",
+  "notes": "需引入 WASM 套件，注意 LGPL 授權；頁面附 Apple 官方「相機→格式→最相容」設定路徑。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "hero-image-text",
+  "name": "商品主圖文案產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依商品賣點與促銷資訊產出 5 組短版主圖文案，附配色與平台尺寸提醒",
+  "inputs": [
+   "商品賣點",
+   "促銷資訊",
+   "平台",
+   "風格"
+  ],
+  "outputs": [
+   "5 組主圖文案",
+   "字體大小與配色建議",
+   "平台尺寸提醒"
+  ],
+  "rules": "主圖文案限 10-20 字；套用數字佐證、限時急迫、社會認同；依蝦皮/MOMO/PChome/Yahoo/Amazon 字數與風格調整",
+  "ai_role": "生成多組文案變體",
+  "non_ai_fallback": "文案公式範本填空（數字+賣點+急迫）加各平台尺寸字數對照表；或產生 prompt",
+  "feasibility": "low",
+  "evidence": "AI 產生 5 組主圖文案建議",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "holiday-campaign",
+  "name": "節慶行銷企劃器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "選定檔期後產生預熱、爆發、收尾三階段企劃（通路動作、預算、文案、促銷、KPI、風險）",
+  "inputs": [
+   "節慶檔期",
+   "商品資訊",
+   "行銷預算",
+   "目標營收（選填）"
+  ],
+  "outputs": [
+   "三階段時程",
+   "各通路動作與預算分配",
+   "主標/副標/CTA",
+   "促銷方案",
+   "KPI",
+   "風險提醒"
+  ],
+  "rules": "大型檔期（雙11、年貨節）提前 6-8 週，一般節慶提前 3-4 週，倒推時程；涵蓋 20+ 台灣檔期（38 女王節、母親節、618、父親節、中秋、雙10、雙11、雙12、年貨節、情人節等）；依檔期推薦促銷組合（雙11 階梯折扣＋滿額贈、母親節禮盒＋免費包裝）",
+  "ai_role": "生成完整企劃書內容",
+  "non_ai_fallback": "檔期資料表（日期、提前週數、推薦促銷組合）＋倒推時程計算＋預算比例預設，企劃文字用範本",
+  "feasibility": "medium",
+  "evidence": "AI 產生完整企劃書：預熱、爆發、收尾三階段",
+  "notes": "檔期日期為台灣在地資料，需每年更新。時程倒推與檔期資料可完全確定性實作。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "hot-post-remix",
+  "name": "熱門貼文拆解+仿寫器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "貼入爆紅貼文，拆解鉤子、結構、情緒、CTA，並以使用者品牌口吻仿寫三版",
+  "inputs": [
+   "爆紅貼文內文",
+   "自己的產品/品牌資訊",
+   "口吻記憶卡（選填）"
+  ],
+  "outputs": [
+   "爆文拆解",
+   "3 版仿寫",
+   "差異化防抄提醒"
+  ],
+  "rules": "",
+  "ai_role": "逆向拆解貼文並改寫",
+  "non_ai_fallback": "鉤子/結構/情緒/CTA 檢查清單供人工拆解，加上結構骨架範本；或產生 prompt",
+  "feasibility": "low",
+  "evidence": "AI 逆向拆解鉤子/結構/情緒/CTA，仿寫 3 版",
+  "notes": "口吻記憶卡為帳號儲存功能，本地可用 localStorage 取代。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "hotel-inquiry-sop",
+  "name": "旅宿六段訊息 SOP",
+  "category": "hospitality",
+  "kind": "ai-core",
+  "core_function": "依旅宿類型與訂房來源產出從詢問到退房的六段客服訊息範本（含佔位符）",
+  "inputs": [
+   "旅宿類型",
+   "訂房來源（直訂/OTA/兩者）",
+   "名稱",
+   "旅宿資訊"
+  ],
+  "outputs": [
+   "六段訊息（詢問、確認訂房、入住前一天、入住當天、住宿中、退房後）",
+   "發送時機與唯一任務",
+   "加價購放置位置",
+   "常見錯誤"
+  ],
+  "rules": "OTA 訂房不放直訂優惠、外部連結與私人聯絡方式；確認訂房段一定寫取消規則，沒給則留 [取消與退款規則] 佔位；取消規則不得比交通部觀光署應記載事項更不利旅客；不確定資訊用中括號佔位符；加價購放兩段",
+  "ai_role": "依旅宿資訊生成六段訊息文字",
+  "non_ai_fallback": "固定六段範本＋中括號佔位符填空，依 OTA/直訂切換條件段落；幾乎可純規則實作",
+  "feasibility": "low",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "有「看範例（不耗次數）」；內容高度結構化，範本化後 AI 非必要。含法規提醒（觀光署應記載事項）。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "hourly-rate",
+  "name": "時薪真相計算機",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "年薪與時薪雙向換算，比較提高時薪與拉長工時兩條路，並算會議成本",
+  "inputs": [
+   "目標年薪",
+   "每天工時",
+   "每週天數",
+   "一年工作週數",
+   "現在時薪",
+   "會議人數與時數"
+  ],
+  "outputs": [
+   "所需時薪、日薪、月收",
+   "一年工時",
+   "12 種工時組合對照表",
+   "兩條路比較",
+   "會議時間成本"
+  ],
+  "rules": "時薪=年薪÷(每天時數×每週天數×工作週)；例：週休二日每天 8 小時、52 週=2,080 小時，300 萬需時薪 1,442；表格中時薪低於基本工資（頁面為 196 元）標紅；會議成本=時薪×人數×時數；路線二所需週工時=目標年薪÷現在時薪÷工作週",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "零 AI 不耗額度、不用登入",
+  "notes": "基本工資（196 元）為台灣在地資料需隨年度更新。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "ig-reels-hook",
+  "name": "IG Reels 鉤點設計器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依主題以 10 種鉤點公式產出 7/30/60 秒各 3 版共 9 個前 3 秒開場（台詞、字幕、B-roll）",
+  "inputs": [
+   "商品或內容主題",
+   "影片長度",
+   "品牌/受眾"
+  ],
+  "outputs": [
+   "9 個鉤點（台詞、字幕設計、B-roll、第 7 秒轉折、Hashtag、保留率預估）"
+  ],
+  "rules": "10 種公式：反差、結論前置、數字驚奇、提問、痛點戳穿、預告未完待續、對比示範、自嘲、倒敘、一句金句；台詞 20 字內；長度建議：衝擊型 7-15 秒、教學型 30-45 秒、故事型 60-90 秒；字幕避開底部 20% UI",
+  "ai_role": "套用公式生成台詞與畫面",
+  "non_ai_fallback": "10 種公式的填空範本與範例庫，加拍攝檢查清單；或產生 prompt",
+  "feasibility": "low",
+  "evidence": "AI 從 10 種驗證過的鉤點公式中挑選",
+  "notes": "保留率預估為 AI 估計，不宜照搬。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "image-alt-batch",
+  "name": "AI 圖像 Alt 批次產生",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依使用者寫的每張圖場景描述，批次產出 SEO alt 文字與 Product Schema 範例",
+  "inputs": [
+   "商品名",
+   "商品描述",
+   "目標關鍵字",
+   "1-10 張圖的場景描述"
+  ],
+  "outputs": [
+   "alt 文字表格",
+   "Product Schema 範例",
+   "無障礙檢查",
+   "Markdown 匯出"
+  ],
+  "rules": "alt 控制在 100 字內、精準描述畫面、自然嵌入關鍵字；工具不收圖片、不看圖",
+  "ai_role": "依文字描述改寫為 alt 文字",
+  "non_ai_fallback": "範本：「{商品名}{場景描述}，{關鍵字}」＋長度檢查＋Product Schema JSON-LD 範本產生，即可涵蓋大部分價值",
+  "feasibility": "low",
+  "evidence": "工具不收圖片，也不會看圖",
+  "notes": "Schema 與長度檢查可確定性實作，實際上 frontend+ai-addon 也說得通；因 alt 文字本身是 AI 產出而歸 ai-core。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "image-cleaner",
+  "name": "圖片標記清除器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "掃描並清除圖片中的 C2PA、IPTC AI 標記、EXIF 軟體署名與 GPS，並前後對照",
+  "inputs": [
+   "JPEG/PNG/WebP 圖片（25MB 內）",
+   "壓縮/格式/最長邊選項"
+  ],
+  "outputs": [
+   "中繼資料掃描結果",
+   "清除後圖片",
+   "清除前後對照"
+  ],
+  "rules": "C2PA：JPEG APP11 段、PNG caBX 區塊；IPTC 數位來源宣告：XMP 的 trainedAlgorithmicMedia；EXIF 軟體署名與 GPS；SD/ComfyUI 提示詞在 PNG 文字區塊；重繪到 canvas 後輸出，結構上不含 EXIF/XMP/C2PA",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "全程在瀏覽器執行，檔案不上傳",
+  "notes": "需自行解析 JPEG/PNG 中繼資料區段；canvas 重編碼會失去 ICC 色彩設定檔。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "image-compress",
+  "name": "圖片壓縮",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "把商品圖批次壓到指定 KB 以下並自動找出最佳畫質，附各平台官方圖片限制",
+  "inputs": [
+   "圖片（最多 50 張，單檔 60MB）",
+   "目標大小 KB 或固定品質",
+   "最長邊",
+   "輸出格式"
+  ],
+  "outputs": [
+   "壓縮後圖片",
+   "壓縮前後大小與節省比例",
+   "最終品質與尺寸"
+  ],
+  "rules": "1 KB=1,000 位元組；先降品質，降到底還不夠才縮尺寸；已低於目標則維持原檔；自動格式：JPG/WebP 維持、PNG 轉 JPG（小 PNG 維持原檔）。平台限制：momo 主圖 1000×1000、50-1000KB、1-6 張；momo 特色描述圖寬 1000、高 ≤1500、≤500KB；露天 ≤5MB、jpg/jpeg/png、最多 9 張、長寬比不超過 5:1；Yahoo 拍賣 ≤10MB；SHOPLINE ≤10MB；CYBERBIZ 建議 1000×1000、單張建議 ≤2MB；蝦皮、PChome、Yahoo 購物中心官方無明確數字（查證日 2026-11/12）",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "使用 Compressor.js（MIT）；平台規則需定期查證更新。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "image-extract",
+  "name": "商品圖片文字萃取",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "上傳商品包裝照，辨識文字、整理成規格欄位，並產生蝦皮/momo/官網三版商品描述",
+  "inputs": [
+   "商品圖片（單張 3.5MB 內）"
+  ],
+  "outputs": [
+   "辨識原文",
+   "結構化欄位（品名、規格、成分、產地、重量、保存期限、材質）",
+   "三平台商品描述"
+  ],
+  "rules": "",
+  "ai_role": "視覺模型 OCR 與描述撰寫",
+  "non_ai_fallback": "瀏覽器端 OCR（tesseract.js）取出文字並填入欄位範本，描述用範本填空；中文辨識品質較差",
+  "feasibility": "high",
+  "evidence": "AI 辨識規格、成分、產地等文字",
+  "notes": "完全依賴視覺 AI；瀏覽器端 OCR 為弱替代方案。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "installment",
+  "name": "分期付款方案設計器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "比較 3/6/12/24 期分期的每期金額、手續費、商家實收、每件利潤與毛利率，可切換手續費承擔方式",
+  "inputs": [
+   "售價",
+   "成本",
+   "各期手續費率",
+   "承擔方式（商家/消費者/各半）",
+   "勾選期數"
+  ],
+  "outputs": [
+   "每期金額",
+   "手續費",
+   "商家實收",
+   "每件利潤與毛利率",
+   "補回手續費所需多賣量",
+   "推薦方案",
+   "分期文案"
+  ],
+  "rules": "商家吸收：消費者付原價、手續費從利潤扣；消費者負擔：商家收原價、消費者總額變高；各半：各出一半。推薦方案＝毛利率最高且為正的期數；消費者負擔時各期毛利率相同，改挑消費者多付最少者。手續費預設值無出處，需使用者自填",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算，不經過 AI",
+  "notes": "分期文案為範本字串。不估算轉換率提升。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "interview-script",
+  "name": "客戶訪談稿產生器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依產品、目標客群與訪談目的產出 JTBD 質化訪談腳本（開場、10 題、結尾、追問與警訊）",
+  "inputs": [
+   "產品",
+   "目標客群",
+   "訪談目的"
+  ],
+  "outputs": [
+   "2 分鐘開場逐字稿",
+   "10 題（3 熱身/5 核心/2 進階）",
+   "跟進追問",
+   "期待答案",
+   "red flag 警訊",
+   "2 分鐘結尾"
+  ],
+  "rules": "結構：開場 2 分鐘 + 10 題（熱身 3、核心 5、進階 2）+ 結尾 2 分鐘；採 Jobs-to-be-Done 框架",
+  "ai_role": "依輸入客製題目與逐字稿",
+  "non_ai_fallback": "JTBD 通用題庫＋開場結尾範本，依目的選題並代入產品名；或產生 prompt",
+  "feasibility": "low",
+  "evidence": "AI 產出完整質化訪談腳本",
+  "notes": "題庫範本化後品質尚可，但客製度下降。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "inventory",
+  "name": "庫存預警計算器",
+  "category": "product",
+  "kind": "frontend+ai-addon",
+  "core_function": "依日均銷量與補貨天數算安全庫存與再訂購點，支援多商品批次、ABC 分類",
+  "inputs": [
+   "平均日銷量",
+   "補貨前置天數",
+   "銷售波動係數",
+   "現有庫存",
+   "多商品批次資料"
+  ],
+  "outputs": [
+   "安全庫存",
+   "再訂購點",
+   "ABC 分類",
+   "大促備貨建議",
+   "季節性預測"
+  ],
+  "rules": "安全庫存 = 平均日銷量 × 補貨天數 × (1 + 波動係數)；再訂購點 = 安全庫存 + 平均日銷量 × 補貨前置天數",
+  "ai_role": "AI 預測季節性需求與大促備貨建議",
+  "non_ai_fallback": "檔期倍數表（使用者自填或預設）乘以日銷量做備貨估算；ABC 用累積營收占比 80/15/5 切分",
+  "feasibility": "low",
+  "evidence": "ABC 分析幫你分類商品，AI 預測季節性需求",
+  "notes": "ABC 切分門檻頁面未公開，需自訂（常見 80/15/5）。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "invoice-lottery",
+  "name": "統一發票對獎機",
+  "category": "finance",
+  "kind": "needs-external",
+  "core_function": "貼上整疊發票號碼，批次比對財政部公告的中獎號碼，算中獎張數與獎金",
+  "inputs": [
+   "發票號碼（含字軌或 8 碼，可從 Excel 貼）",
+   "期別",
+   "手動增開六獎或自訂中獎號碼"
+  ],
+  "outputs": [
+   "各獎項中獎張數與獎金",
+   "領獎期限提示",
+   "重複去除"
+  ],
+  "rules": "特別獎 1,000 萬（8 碼全中）、特獎 200 萬（8 碼）、頭獎 20 萬（通常 3 組）；二至六獎為頭獎末 7/6/5/4/3 碼；增開六獎另填；雲端發票專屬獎（2 碼字軌+8 碼）不在此比對；有打買受人統編的發票依規定不能領獎；領獎期間依給獎辦法推算（例：115/09~10 月期為 115/12/06~116/03/05）",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "中獎號碼自動取自財政部公告，約每小時重抓",
+  "notes": "比對邏輯純前端，但中獎號碼需外部來源。純靜態站可用 GitHub Actions/Cloudflare cron 定期抓財政部公告寫入靜態 JSON，或手動輸入號碼降級。獎金與領獎期限是台灣在地資料。",
+  "batch": "B4",
+  "decision_note": "內建當期中獎號碼並允許手動輸入；不做排程抓資料，每期要人工更新"
+ },
+ {
+  "path": "keyword-digger",
+  "name": "蝦皮關鍵字挖掘器",
+  "category": "marketing",
+  "kind": "needs-external",
+  "core_function": "輸入主關鍵字，即時抓蝦皮相關搜尋詞、商品數與價格帶，推算競爭度並對照 Google Trends",
+  "inputs": [
+   "主要關鍵字"
+  ],
+  "outputs": [
+   "蝦皮相關熱搜詞與長尾詞",
+   "商品數與售價帶",
+   "競爭程度",
+   "Google Trends 12 個月熱度與飆升詞"
+  ],
+  "rules": "競爭度依商品數推算（門檻未公開）；標題前段放最重要關鍵字、後段放長尾與屬性詞",
+  "ai_role": "",
+  "non_ai_fallback": "提供關鍵字組合器（屬性詞×主詞）與標題排列範本，並產生蝦皮/Google 搜尋連結讓使用者自行查看",
+  "feasibility": "high",
+  "evidence": "即時抓蝦皮相關搜尋詞、商品數與售價帶",
+  "notes": "依賴蝦皮與 Google Trends 即時資料，純靜態站有 CORS 與條款問題。",
+  "batch": "DEFER",
+  "decision_note": ""
+ },
+ {
+  "path": "keyword-planner",
+  "name": "AI 目標關鍵字規劃器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依產業與商品挑出 10 個值得投放的目標關鍵字，標示類型、搜尋意圖、難度、熱度與優先順序",
+  "inputs": [
+   "產業",
+   "商品描述或網址"
+  ],
+  "outputs": [
+   "10 個關鍵字（類型、意圖、難度、熱度、推薦理由）",
+   "Quick Wins 先攻建議",
+   "佈局"
+  ],
+  "rules": "混搭常青 SEO、長尾、季節熱門；熱門詞為 AI 依季節與趨勢判斷，不讀即時熱榜",
+  "ai_role": "依產業知識生成關鍵字與評估",
+  "non_ai_fallback": "各產業種子詞庫＋修飾詞組合（屬性、場景、季節）與搜尋意圖分類規則；或產生 prompt",
+  "feasibility": "medium",
+  "evidence": "AI 就一次挑出 10 個值得投放的目標關鍵字",
+  "notes": "難度與熱度為 AI 估計，無實際搜尋量資料。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "kol-brief",
+  "name": "KOL 合作 brief 與條款草稿",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依商品、交付項目與條件產出合作 brief 與素材授權、付款驗收、修改次數條款草稿，並算時程與授權到期日",
+  "inputs": [
+   "商品類別與合作形式",
+   "商品/服務",
+   "合作目標",
+   "重點與禁說內容",
+   "交付列（平台、數量、初稿日、上線日）",
+   "每則修改次數與來回天數",
+   "素材授權範圍",
+   "付款方式與費用"
+  ],
+  "outputs": [
+   "合作 brief",
+   "條款草稿",
+   "交付時程表",
+   "每則授權到期日",
+   "時間不足警示",
+   "業配揭露官方原文連結"
+  ],
+  "rules": "日期不送 AI，只在瀏覽器排時程與算授權到期日；依修改次數與來回天數算初稿到上線至少需留的天數；沒填的數字留「待填」。官方連結：公平會薦證廣告規範說明（106/1/19 修正）、食品標示宣傳廣告不實誇張或醫療效能認定準則（113/5/8）、化粧品標示宣傳廣告認定準則（108/6/4）。草稿非法律意見",
+  "ai_role": "撰寫 brief 與條款草稿文字",
+  "non_ai_fallback": "brief 與條款範本填空（含條件式條文），時程與到期日用確定性計算；幾乎可純範本化",
+  "feasibility": "medium",
+  "evidence": "日期不會送給 AI，只在你的瀏覽器裡排時程表",
+  "notes": "時程計算屬前端，文字產出屬 AI，故偏 ai-core 但可大幅範本化。涉及法規連結需定期查核。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "kol-pricing",
+  "name": "KOL/團購合作報價器",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "依粉絲數、互動率與商品毛利試算 KOL 合理報價區間、團購分潤上限與合作 ROI",
+  "inputs": [
+   "商品資訊與毛利",
+   "KOL 粉絲數",
+   "平均互動率",
+   "合作模式（業配/分潤/團購）"
+  ],
+  "outputs": [
+   "報價範圍",
+   "分潤比例上限",
+   "保底銷量",
+   "預估觸及、轉換、營收與 ROI",
+   "與廣告比較",
+   "合約注意事項"
+  ],
+  "rules": "報價依粉絲數、互動率、產業 CPE 基準值；團購分潤通常 15-35%，依毛利率反推最高可承受分潤；同時算保底銷量避免虧損",
+  "ai_role": "文字說明與合約注意事項，可能含報價建議",
+  "non_ai_fallback": "公式：報價≈粉絲×互動率×CPE；分潤上限＝毛利率−目標淨利率；預估轉換用使用者自填的觸及→點擊→轉換率",
+  "feasibility": "low",
+  "evidence": "根據粉絲數、互動率、產業 CPE 基準值計算",
+  "notes": "頁面標示 AI 計算，不確定核心是公式還是 AI；CPE 基準值與觸及比例未公開，需自訂。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "kpi-calc",
+  "name": "投放前 KPI 試算器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "由預算、CPC、轉換率、客單價、毛利率推算流量、訂單、CPA，並對照每單毛利給可行/邊緣/不划算判斷",
+  "inputs": [
+   "月廣告預算",
+   "CPC",
+   "轉換率 CVR",
+   "客單價 AOV",
+   "毛利率",
+   "通路參考值（Meta/Google/LINE LAP/蝦皮）",
+   "反推模式目標"
+  ],
+  "outputs": [
+   "到站流量",
+   "訂單數",
+   "營收",
+   "CPA",
+   "每單淨利",
+   "總淨利",
+   "ROAS",
+   "紅綠燈判斷",
+   "損益兩平 CVR/CPC/客單價",
+   "敏感度表",
+   "CSV 下載"
+  ],
+  "rules": "流量=預算÷CPC；訂單=流量×CVR；營收=訂單×AOV；CPA=CPC÷CVR；每單毛利=AOV×毛利率；每單淨利=每單毛利−CPA；ROAS=營收÷廣告費；打平線=每單毛利；安全線=打平線×70%（留三成容錯）；綠燈=淨利≥三成毛利；黃燈=淨利為正但薄；紅燈=淨利≤0；損益兩平 CVR=CPC÷每單毛利、CPC 上限=CVR×每單毛利、客單價下限=CPA÷毛利率；敏感度 CVR/CPC 各 ±20%/±40%、客單價 +20/+50/+100%",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "全部在瀏覽器本機即時計算,不上傳、不耗 AI 額度",
+  "notes": "通路 CPC/CVR 參考值為業界估算（頁面未列數值）。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "landed-cost",
+  "name": "進口到岸成本試算",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "依關務署公式算進口商品完稅價格、關稅、貨物稅、營業稅、推廣貿易服務費，並把運費報關費攤成單件到岸成本",
+  "inputs": [
+   "商品列（品名、外幣單價、數量、關稅稅率、貨物稅稅率，最多 300 項，可貼試算表）",
+   "幣別與匯率",
+   "國際運費",
+   "保險費",
+   "報關費",
+   "境內運費",
+   "其他費用",
+   "包稅/低價免稅選項",
+   "分攤方式（依數量/依貨價比例）"
+  ],
+  "outputs": [
+   "完稅價格",
+   "關稅",
+   "貨物稅",
+   "營業稅",
+   "推廣貿易服務費",
+   "單件到岸成本",
+   "各項費用占比"
+  ],
+  "rules": "完稅價格(CIF)=貨價+運到台灣的運費+保險費；關稅=完稅價格×稅率；貨物稅=(完稅價格+關稅)×貨物稅率；營業稅=(完稅價格+關稅+貨物稅)×5%；推廣貿易服務費=完稅價格×0.04%，整批 100 元以下免徵；到岸成本=完稅價格+稅費+報關費+境內運費+其他費用，再攤到每件。同批完稅價格 2,000 元以下免徵關稅/營業稅/貨物稅，但每半年超過 6 次、菸酒、關稅配額農產品不適用；進口用臺灣銀行賣出報關匯率（每旬公告）；貨物稅七類：橡膠輪胎、水泥、飲料品、平板玻璃、油氣類、電器類、車輛類；不含從量稅、反傾銷稅、菸酒稅、特種貨物及勞務稅",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "查核日 2026-12-16；稅率由使用者自查（不內建稅則）。匯率手動輸入。台灣關務法規，需定期更新（免稅門檻、費率）。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "landing-builder",
+  "name": "一頁式網站產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入產品資訊，生成含 Hero、痛點、賣點、信任、見證、FAQ、CTA 七區塊的一頁式網站並下載 HTML",
+  "inputs": [
+   "產業類別",
+   "產品/服務名稱",
+   "產品描述",
+   "目標受眾",
+   "核心賣點（每行一個）"
+  ],
+  "outputs": [
+   "七區塊文案",
+   "即時預覽",
+   "HTML 原始碼",
+   "下載 HTML 檔"
+  ],
+  "rules": "七區塊：Hero、痛點、賣點、信任、見證、FAQ、CTA；有載入範例（日式咖啡禮盒）不耗額度",
+  "ai_role": "生成各區塊文案內容",
+  "non_ai_fallback": "依產業的 HTML 模板＋使用者填寫的賣點直接代入（賣點/FAQ 自填），其餘區塊以產業通用文案預設；或產生 prompt",
+  "feasibility": "medium",
+  "evidence": "填資料，AI 幫你生成一頁式銷售網站",
+  "notes": "HTML 模板與預覽、下載皆可前端完成；見證類內容若由 AI 編造有合規風險。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "lap",
+  "name": "LINE 廣告（LAP）工具專區",
+  "category": "other",
+  "kind": "frontend",
+  "core_function": "依投手卡關階段排列 LINE 廣告相關工具的索引頁，並附 Chat Ad 後台欄位字數上限與常見問答",
+  "inputs": [],
+  "outputs": [
+   "工具索引",
+   "Chat Ad 後台欄位速查表",
+   "常見問答"
+  ],
+  "rules": "Chat Ad 欄位上限：廣告標題 20 字、廣告說明 75 字、按鈕固定「立即聊天」、圖片 1200×628 或 1080×1080、Message set 名稱 120 字、初始訊息文字 500 字、圖片 1080×1080 10MB 內 JPG/PNG 加網址 1,000 字元、常見問答最多 5 組（問題 20 字、答案 500 字、點廣告後 24 小時內有效）；非好友主動傳文字後 7 日內可一對一回覆；CPC 出價",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "全部免費，計算類的工具不用登入",
+  "notes": "索引/專區頁，非單一工具。內含工具：Chat Ad 對話腳本設計器、聊天室接手規劃、LINE 自動回覆樹建構器、素材命中率診斷、訊息一致性檢查、素材疲勞檢查、新好友 7 日旅程、LINE 圖文選單設計器、推播三元素健檢、LINE OA 推播成本×ROI 試算器、沉睡喚醒 SOP 等。LINE 官方公告查核日 2026-12-17。",
+  "batch": "SKIP",
+  "decision_note": "原站 LINE 廣告專區索引頁"
+ },
+ {
+  "path": "lap-objective-compare",
+  "name": "LAP 三目標成效對照",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "把 LINE 廣告的加好友、開始聊天、網站轉換活動各自對照目標成本，排名並排出下週每日預算",
+  "inputs": [
+   "每活動：名稱、目標、花費、曝光、點擊、上線天數、每日預算",
+   "LAP 報表加好友數與後台實際新增",
+   "聊天室實際開口人數與其中新好友",
+   "轉換數與營收",
+   "三種目標成本",
+   "點擊門檻"
+  ],
+  "outputs": [
+   "點擊率、每次點擊、每好友/開聊/開口/轉換成本、ROAS",
+   "好友落差率",
+   "排行與判斷",
+   "下週每日預算",
+   "CSV"
+  ],
+  "rules": "比值=目標成本÷實際成本；≥1.2 贏家加碼 20%；0.8~1.2 維持；0.5~0.8 減碼 20%（×0.8）；<0.5 暫停（預算 0）；上線未滿 3 天（72 小時學習期）、點擊少於門檻（預設 50）或成果為 0 則樣本不足不判；總預算不變，省下的依贏家調整後預算比例分給贏家，無贏家則列未分配；目標每筆轉換成本=平均客單價÷目標 ROAS；落差率=(LAP 好友數−後台實際新增)÷LAP 好友數；加好友率=好友÷點擊；開口率=開口÷點擊",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "規則為作者經驗法則，非 LINE 官方規則；查核日 2026-12-17。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "lap-season-planner",
+  "name": "LINE 廣告檔期倒推排程",
+  "category": "marketing",
+  "kind": "frontend",
+  "core_function": "由檔期日期與最後出貨日倒推蓄水、預購/諮詢、衝刺等各段起訖，並列出各段 LAP 與官方帳號做法",
+  "inputs": [
+   "檔期名稱",
+   "開始日與結束日",
+   "商品類型（宅配電商/要先諮詢的服務/門市）",
+   "最後出貨日",
+   "各段天數",
+   "第二個檔期"
+  ],
+  "outputs": [
+   "各段起訖日期時間軸與表格",
+   "各段 LAP 與官方帳號做法",
+   "兩檔重疊天數與提醒",
+   "CSV",
+   "ICS 日曆檔"
+  ],
+  "rules": "預設天數：蓄水 21、預購或諮詢 14、衝刺 5、檔期後 7（常見排法，非官方）；各段少於 3 天提醒（72 小時學習期）；最後出貨日早於檔期開始時衝刺期改在該日結束並另排「出貨截止後」；服務類第二段為諮詢期、用開始聊天廣告。固定日期檔期：情人節 2/14、父親節 8/8、雙11、雙12、聖誕 12/25；母親節=5 月第 2 個星期日；春節/端午/中秋取自人事行政總處辦公日曆表（115、116 年），未公告年度不推算。文案規範：寫「加入LINE好友」「LINE官方帳號」，開始聊天廣告不要叫人加好友",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "需台灣假日資料（春節、端午、中秋）並每年更新。LINE 規則查核日 2026-12-17。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "launch-checklist",
+  "name": "官網與活動頁上線前檢查清單",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "依頁面類型提供上線前人工驗收清單（內容、結帳、追蹤碼、分享預覽、手機速度、法規告知、上線後第一小時），可多專案、標不適用、匯出",
+  "inputs": [
+   "頁面類型（官網/商品頁/活動頁/名單蒐集頁）",
+   "專案名稱",
+   "勾選狀態與備註"
+  ],
+  "outputs": [
+   "必做/選做清單與完成進度",
+   "可否上線判斷",
+   "複製文字",
+   "CSV"
+  ],
+  "rules": "必做未完成不顯示可以上線；進度存在瀏覽器本機；清單涵蓋 GA4（即時報表、DebugView、建議事件、UTM）、Meta Pixel、Search Console、LINE 連結預覽、PageSpeed Insights、消保法第 19 條、個資法第 8 條等官方說明（查核 2026-12-16）；工具不自動檢查網頁",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度，進度只存在瀏覽器",
+  "notes": "清單內容（各項步驟）頁面未完整公開，需自行撰寫；多專案用 localStorage。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "launch-countdown",
+  "name": "新品上市倒數貼文產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依商品、開賣日、賣點與平台，產出 D-7、D-3、D-1、D-Day 四波預熱貼文",
+  "inputs": [
+   "商品",
+   "開賣日",
+   "賣點",
+   "平台"
+  ],
+  "outputs": [
+   "四篇貼文（文案、配圖方向、hashtag、建議發文時間）"
+  ],
+  "rules": "D-7 懸念（給線索不給答案）、D-3 亮點揭曉、D-1 開賣預告收提醒名單、D-Day 開搶；開賣前 5-10 分鐘發文；行動指令要最短最清楚（連結、限量、贈品、售完規則）",
+  "ai_role": "撰寫四波文案",
+  "non_ai_fallback": "四波固定結構範本＋依開賣日自動算各波日期，使用者填賣點代入",
+  "feasibility": "low",
+  "evidence": "AI 產出完整倒數系列",
+  "notes": "日期倒推可確定性計算。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "lead-magnet-builder",
+  "name": "名單磁鐵產生器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依品牌與客群推薦 5 種名單磁鐵，並產出首選磁鐵內容、落地頁、彈窗、LINE OA SOP、EDM 5 封序列與社群素材",
+  "inputs": [
+   "品牌",
+   "目標客群",
+   "產業/商品"
+  ],
+  "outputs": [
+   "5 種磁鐵推薦排行",
+   "磁鐵完整內容（Quiz/Checklist/折扣/Calculator）",
+   "落地頁 5 區文案",
+   "彈窗 3 版",
+   "LINE OA 加好友 5 步驟 SOP",
+   "EDM 5 封序列",
+   "社群素材",
+   "opt-in 模擬"
+  ],
+  "rules": "頁面引用 2026 Klaviyo 電商 benchmark：Quiz 37.6%、折扣 22-35%、Checklist 15-25% 的 opt-in 率",
+  "ai_role": "生成磁鐵與全套文案並模擬成效",
+  "non_ai_fallback": "磁鐵類型對照表（含 benchmark opt-in 率）＋各類型範本；opt-in 模擬用 流量×opt-in 率 計算",
+  "feasibility": "medium",
+  "evidence": "AI 推薦 5 種高轉換名單磁鐵，產出完整內容",
+  "notes": "benchmark 數字可直接引用做規則式推薦。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "legal-letter",
+  "name": "存證信函草稿產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "把口語描述的事件整理成存證信函草稿（主旨、說明分點、請求事項、期限）並列出寄出前待補資料",
+  "inputs": [
+   "發生什麼事（3000 字內）",
+   "希望對方做什麼",
+   "期限（天）",
+   "語氣（平和提醒/正式催告/最後通知）",
+   "寄件人/收件人類型",
+   "寄件人、收件人、副本收件人姓名地址（不送 AI）"
+  ],
+  "outputs": [
+   "存證信函草稿",
+   "待補資料清單",
+   "郵局格式說明"
+  ],
+  "rules": "中華郵政：用紙每頁 10 行、每行 20 格、每格一字；一式三份（多收件人份數增加）；塗改增刪每頁最多 20 字並於備註欄蓋章；電子檔英數與符號用全形；副本留存三年後銷毀；自製用紙項目須與郵局販售者相同（取得 2026-12-02）",
+  "ai_role": "將口語敘述改寫成正式信函",
+  "non_ai_fallback": "依事由（欠款、押金、貨款、退貨等）的信函範本填空＋語氣三種措辭；並可做 20 字×10 行的排版/全形轉換與格數計算",
+  "feasibility": "medium",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "草稿非法律意見；姓名地址只在瀏覽器排版，不送 AI。20 格×10 行排版與全形轉換可前端實作。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "lesson-coach-bot",
+  "name": "8 堂課輔導機器人",
+  "category": "other",
+  "kind": "ai-core",
+  "core_function": "依使用者 8 堂會員經營課進度、卡關點、目標與可投入時數，產出個人化輔導計畫",
+  "inputs": [
+   "已完成堂數（可 0 堂）",
+   "卡關點",
+   "3 個月目標",
+   "每週可投入時數",
+   "是否有團隊"
+  ],
+  "outputs": [
+   "目前診斷",
+   "未來 4-6 週逐週路徑",
+   "今天可做 3 件事",
+   "本週 5 件事",
+   "預估完成日",
+   "預期改善 5 指標（估計）"
+  ],
+  "rules": "沒填現況數字寫「請填入目前數字」不編造；每週重跑，上一份計畫不帶入",
+  "ai_role": "依進度客製化診斷與路徑",
+  "non_ai_fallback": "固定 8 堂課學習路徑＋依已完成堂數與時數排程的規則式排程",
+  "feasibility": "medium",
+  "evidence": "AI 出個人化輔導計畫",
+  "notes": "綁定該站自家 8 堂課課程內容，對我們的站價值有限；僅供參考。",
+  "batch": "SKIP",
+  "decision_note": "綁定原站自家課程"
+ },
+ {
+  "path": "line-auto-reply-tree",
+  "name": "LINE 自動回覆樹建構器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依品牌與常見問題規劃 3-5 層 LINE OA 自動回覆樹與後台設定對照表，並標出轉真人條件",
+  "inputs": [
+   "品牌/產業",
+   "常見客戶問題"
+  ],
+  "outputs": [
+   "關鍵字觸發→主選單→子分支樹",
+   "各節點文案與快速回覆按鈕",
+   "跳轉條件",
+   "OA 後台設定對照表",
+   "轉真人情境"
+  ],
+  "rules": "樹深 3-5 層；節點含文案、快速回覆、跳轉條件；標示必須轉真人的情境",
+  "ai_role": "規劃分支結構與撰寫各節點文案",
+  "non_ai_fallback": "可視化樹狀編輯器（使用者自填節點）＋依產業 FAQ 預設範本＋自動輸出設定表",
+  "feasibility": "medium",
+  "evidence": "AI 為你規劃 3-5 層 LINE 官方帳號自動回覆樹",
+  "notes": "樹編輯與設定表輸出可純前端，AI 負責初稿。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "line-avatar-maker",
+  "name": "LINE 大頭貼產生器",
+  "category": "utility",
+  "kind": "frontend+ai-addon",
+  "core_function": "以範本、文字、Emoji、形狀與背景在畫布上製作 LINE 大頭貼並下載",
+  "inputs": [
+   "畫布尺寸",
+   "範本",
+   "背景（純色/漸層/圖樣/圖片/AI）",
+   "文字、圖片、形狀元素",
+   "字型與文字效果"
+  ],
+  "outputs": [
+   "PNG/WebP/JPEG 圖檔"
+  ],
+  "rules": "LINE 建議 640×640，怕被壓糊用 1080×1080，標準 480×480；LINE 會裁成圓形，重要元素放中央 80% 內；有文字或 LOGO 用 PNG；12 款範本、6 種字型、5 種文字效果",
+  "ai_role": "AI 生成背景圖",
+  "non_ai_fallback": "純色/漸層/圖樣背景與上傳圖片已涵蓋主要需求",
+  "feasibility": "medium",
+  "evidence": "12 款範本、AI 生成背景、6 種字型",
+  "notes": "頁面未明說 AI 背景是否耗額度；canvas 編輯器需自行開發。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "line-cost",
+  "name": "LINE OA 推播成本 × ROI 試算器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "試算 LINE 官方帳號 2026/11/1 新制與現行計價下的月費、加購、最划算方案、ROAS，並比較全發與分眾淨利",
+  "inputs": [
+   "方案與每月推播則數",
+   "好友數與發送次數",
+   "AOV",
+   "CTR",
+   "CVR",
+   "毛利率",
+   "非目標族群轉換率折扣",
+   "目標成交組數"
+  ],
+  "outputs": [
+   "每月費用與新舊制差額",
+   "年化影響",
+   "最划算方案",
+   "ROAS 與淨利",
+   "全發 vs 分眾淨利對照",
+   "成交數反推發送人數與每組成交訊息成本"
+  ],
+  "rules": "2026/11/1 新制（未稅）：輕用量免費 200 則、不可加購；中用量 $1,000/月含 3,000 則、不可加購；高用量 $1,400/月含 6,000 則，加購階梯累進：第 1-50,000 則 $0.2、第 50,001 則起 $0.15。舊制中用量 $800、高用量 $1,200。總訊息數=發送次數×目標好友數，一次最多 3 個對話框不影響則數。一對一回覆、歡迎訊息、自動回應免費。加購約 54,000 則為新舊制打平點。ROAS 3x 以上健康、1-3x 勉強、<1x 虧損；高毛利 50%+ 可接受 2x、低毛利 <30% 需 5x+",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "LINE 計價需定期更新（來源 tw.linebiz.com 公告）。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "line-group-scripts",
+  "name": "LINE 社群經營腳本產生器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依品牌與群性質產出一週 7 天 LINE 群貼文排程與話題引導、退群挽留、潛水喚醒話術",
+  "inputs": [
+   "品牌",
+   "群性質（團購群/粉絲群/VIP 群）"
+  ],
+  "outputs": [
+   "一週貼文排程（類型、文案、發文時間）",
+   "3 則話題引導",
+   "退群挽留私訊",
+   "潛水喚醒話術"
+  ],
+  "rules": "貼文類型：暖場話題、互動提問、開團預告、成團衝刺、收單提醒",
+  "ai_role": "撰寫貼文與話術",
+  "non_ai_fallback": "一週排程範本（依群類型）＋話術範本填空",
+  "feasibility": "low",
+  "evidence": "AI 產出一週經營腳本",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "line-welcome-journey",
+  "name": "新好友 7 日旅程產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "為 LINE 官方帳號排出加好友後第 1-7 天每天一則、用來問出標籤的訊息，並附沉默好友分支、標籤收成表與發送成本估算",
+  "inputs": [
+   "產業",
+   "主打商品",
+   "每月新增好友數",
+   "加好友來源"
+  ],
+  "outputs": [
+   "七則訊息（發送時機、類型、快速回覆）",
+   "回覆對應標籤表",
+   "每日未回應分支",
+   "七天標籤收成表",
+   "分眾條件 4-5 組",
+   "沉默好友降頻與重啟規則",
+   "每月發送則數與方案估算"
+  ],
+  "rules": "第 4、6 天為不要求回覆的純給予；預算與購買時程等敏感題排第 5 天以後；第 7 天告知之後改一週一則；第 1 天走歡迎訊息不計推播額度，實際計費約每人 6 則；標籤格式用英文冒號（intent:gift、budget:mid）；七天完全沒互動比例約三到四成",
+  "ai_role": "撰寫七則訊息與標籤對照",
+  "non_ai_fallback": "固定七天骨架（每天一個標籤維度）＋依產業的範本題目；發送則數=每月新好友×6 為確定性計算",
+  "feasibility": "low",
+  "evidence": "AI 產出第 1 到第 7 天每天一則可直接複製貼上的訊息",
+  "notes": "七天結構與標籤架構高度規則化，範本化效果好。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "link-tracker",
+  "name": "短連結追蹤器",
+  "category": "marketing",
+  "kind": "needs-external",
+  "core_function": "把網址縮成短連結、自動附加 UTM，並提供近 90 天點擊統計（來源、國家、裝置、逐日）",
+  "inputs": [
+   "目標網址",
+   "渠道（LINE/IG/FB/EDM）",
+   "campaign 名稱（選填）"
+  ],
+  "outputs": [
+   "短連結",
+   "帶 UTM 的轉址",
+   "近 90 天點擊數、來源網站、國家、裝置、逐日點擊"
+  ],
+  "rules": "渠道與 campaign 自動轉成 utm_source、utm_medium、utm_campaign；不支援自訂短碼、不能修改已建立連結目標；需免費登入",
+  "ai_role": "",
+  "non_ai_fallback": "僅提供 UTM 產生器（純前端組網址）並教使用者在 GA4 看來源；短連結改用既有服務",
+  "feasibility": "high",
+  "evidence": "點擊資料留在你的帳號，需免費登入",
+  "notes": "短連結轉址與點擊記錄需後端（Cloudflare Workers+KV/D1 才可能），純靜態站做不到；UTM 組合部分可前端。",
+  "batch": "DEFER",
+  "decision_note": ""
+ },
+ {
+  "path": "listing-converter",
+  "name": "多平台上架轉換器",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "把一個商品資料改寫成蝦皮、momo、PChome 24h、SHOPLINE、品牌官網各自的標題、描述與標籤",
+  "inputs": [
+   "商品資訊",
+   "勾選平台"
+  ],
+  "outputs": [
+   "各平台標題、描述、標籤",
+   "全部下載 .txt"
+  ],
+  "rules": "支援五平台，一次一個商品；各平台標題字數與必填欄位不同（具體上限頁面未列）；可接法規檢查",
+  "ai_role": "依平台風格改寫標題描述標籤",
+  "non_ai_fallback": "各平台字數上限與格式表＋標題範本（品牌+品名+規格+賣點）＋截斷檢查；描述用同一份文字套不同排版範本",
+  "feasibility": "medium",
+  "evidence": "AI 改寫成蝦皮、momo、PChome、SHOPLINE、品牌官網各自的標題",
+  "notes": "平台字數上限需自行查證（與 image-compress 一樣屬於平台規則資料）。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "listing-translator",
+  "name": "商品描述 AI 翻譯器",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "把中文商品描述翻成英、日、韓、泰、越等語言，並依當地電商習慣調整賣點與用語",
+  "inputs": [
+   "中文商品描述",
+   "目標語言"
+  ],
+  "outputs": [
+   "各語言在地化商品描述",
+   "一鍵複製"
+  ],
+  "rules": "支援英、日、韓、泰、越、印尼、馬來等語言；建議品牌名、專有名詞與法規用語請母語人士校稿",
+  "ai_role": "翻譯與在地化改寫",
+  "non_ai_fallback": "產生翻譯 prompt（含目標市場在地化指示）讓使用者貼到自己的 AI 或翻譯工具；附電商常用詞對照表",
+  "feasibility": "low",
+  "evidence": "AI 翻譯成英文、日文、韓文、泰文、越南文",
+  "notes": "純靜態站無翻譯能力，可考慮瀏覽器內建 Translator API（Chrome）作弱替代。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "listing-validator",
+  "name": "商品上架資料驗收",
+  "category": "product",
+  "kind": "frontend",
+  "core_function": "貼上或上傳商品上架 CSV，依平台規則檢查必填、標題字數、價格、圖片張數、重複編號與規格寫法，並標出列與欄",
+  "inputs": [
+   "CSV（最多 20,000 列）",
+   "目標平台",
+   "標題字數上下限",
+   "圖片張數上下限",
+   "價格上限",
+   "價格離群倍數"
+  ],
+  "outputs": [
+   "問題清單（第幾列、哪一欄、怎麼修）",
+   "錯誤清單 CSV"
+  ],
+  "rules": "檢查項：必填空白、標題超字、售價 0 或高於原價、售價與清單中位數差倍數（預設 10 倍，至少 5 筆有效售價才比）、圖片張數不足、商品編號/標題重複、規格寫法不一致。標題每字算 1。平台數字（查核 2026-12-16）：蝦皮標題 10-60 字、圖片 1-9 張（賣家類型可到 12）、規格最多 2 層、同商品規格價差不超過 5 倍；momo 標題 60 字、圖片 1-6 張、價格上限 200,000 元、規格 2 層且合計最多 60 項、品名不放活動日期贈品代言熱銷；露天標題 60 字、圖片最多 9 張；Yahoo 拍賣規格最多 2 層（字數、張數查不到）；SHOPLINE、PChome 24h 查不到",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度，資料不上傳",
+  "notes": "平台限制需定期查證；圖片尺寸與檔案大小由 image-compress 處理，合規另有工具。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "live-clip-scripter",
+  "name": "直播切片腳本拆解器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "把直播逐字稿拆成 5-8 條短影音切片腳本（時間戳、鉤子、字幕文案、CTA、hashtag），並推薦先剪哪條",
+  "inputs": [
+   "直播主題",
+   "目標平台（IG Reels/YouTube Shorts/TikTok）",
+   "逐字稿或重點紀錄（8000 字內）"
+  ],
+  "outputs": [
+   "5-8 條切片（時間戳、標題、前 3 秒鉤子、30-90 秒字幕文案、CTA、hashtag）",
+   "優先推薦與原因"
+  ],
+  "rules": "單次上限 8000 字；有時間戳則引用，否則依相對位置推估；切片只能來自逐字稿真實內容、不可捏造；Reels 90 秒內、Shorts 60 秒內、TikTok 15-60 秒",
+  "ai_role": "挑選高價值片段並改寫為腳本",
+  "non_ai_fallback": "解析帶時間戳字幕檔（SRT/VTT）、關鍵字密度/段落切分輔助人工挑選，加平台長度規格表；或產生 prompt",
+  "feasibility": "medium",
+  "evidence": "AI 找出最有切片價值的片段",
+  "notes": "SRT 解析與分段可前端做。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "live-script",
+  "name": "直播腳本產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依商品資訊與直播時長產出分鐘級電商直播腳本（開場、商品介紹、互動、限時優惠、催單）",
+  "inputs": [
+   "商品資訊",
+   "直播時長"
+  ],
+  "outputs": [
+   "分鐘級腳本與話術",
+   "互動問答",
+   "限時優惠話術",
+   "置頂留言",
+   "開播前檢查清單"
+  ],
+  "rules": "六環節：開場暖場（3-5 分鐘）、商品展示、賣點講解、觀眾互動 Q&A、限時優惠倒數、結尾催單；催單策略含限量倒數、組合優惠、前 N 名加碼贈品",
+  "ai_role": "撰寫逐字稿級話術",
+  "non_ai_fallback": "依時長按比例分配六環節的時間表範本＋話術範本填空＋開播檢查清單",
+  "feasibility": "low",
+  "evidence": "AI 產生分鐘級腳本",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "lottery-legal",
+  "name": "抽獎活動合法性檢查器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "檢查抽獎活動辦法是否違反個資法、消保法、公平交易法、Meta 規範與獎品稅務扣繳，給修正建議與告知文字",
+  "inputs": [
+   "活動辦法/參加方式",
+   "獎項與價值",
+   "蒐集的個資",
+   "平台"
+  ],
+  "outputs": [
+   "逐條法規檢查與嚴重度",
+   "稅務扣繳提醒",
+   "修正建議",
+   "可複製合規告知文字"
+  ],
+  "rules": "機會中獎所得境內居住者按全額扣繳 10%、非境內 20%；每次應扣繳稅額不超過 2,000 元免扣繳；同一人全年獲獎價值超過 1,000 元仍要列單申報；實物獎品依發票/收據金額計；需要身分證字號時向中獎者索取、不在參加階段蒐集；Meta 不得要求或獎勵分享、轉貼、標註他人；辦法須寫明免除 Meta 責任、非 Meta 贊助；中獎名單只公布暱稱或遮蔽姓名；「最終解釋權歸主辦單位」不宜（消保法第 17、12 條）。結果是自查非法律意見",
+  "ai_role": "讀取活動辦法並判斷違規點",
+  "non_ai_fallback": "問卷式檢查清單（是否要求分享/標註、是否蒐集身分證、獎項金額是否超過 1,000/2,000 等條件規則）＋告知文字範本，規則式即可涵蓋大半",
+  "feasibility": "medium",
+  "evidence": "AI 檢查你的抽獎活動是否違反台灣法規",
+  "notes": "台灣法規與稅率需定期更新；不確定其「AI 檢查」是否讀自由文字，規則式問卷可替代。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "lowseason-occupancy",
+  "name": "淡季填房計畫",
+  "category": "hospitality",
+  "kind": "ai-core",
+  "core_function": "判斷淡季類型並產出 4-6 個不靠降價為主的填房做法與時程，並用變動成本算價格底線",
+  "inputs": [
+   "旅宿資訊",
+   "淡季期間",
+   "住房率與房價",
+   "清潔與備品成本",
+   "水電",
+   "早餐與其他",
+   "OTA 佣金 %"
+  ],
+  "outputs": [
+   "淡季類型（季節型/平日型/結構型）",
+   "4-6 個做法（換客群、換理由、換通路、換包裝）",
+   "淡季前 6-8 週時程",
+   "每間每晚價格底線",
+   "淡季最不該做的事"
+  ],
+  "rules": "至少一半做法不靠降價，降價須綁條件；價格底線由變動成本算出（清潔備品+水電+早餐其他，並考慮 OTA 佣金，未填則 AI 只給算式）；官網比 OTA 便宜前提醒確認 OTA 價格同等條款；客群例：工程隊、長住、醫護輪班、在地人",
+  "ai_role": "分類淡季並產生計畫內容",
+  "non_ai_fallback": "淡季類型三問題規則＋做法庫（依類型挑選）＋時程範本；價格底線=(變動成本合計)÷(1−佣金率) 確定性計算",
+  "feasibility": "medium",
+  "evidence": "價格底線（網頁計算，每間每晚）；每次用掉一次 AI 額度",
+  "notes": "價格底線精確公式頁面未公開，推測為變動成本含佣金；做法庫可預寫。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "loyalty-card-designer",
+  "name": "集點卡設計器",
+  "category": "crm",
+  "kind": "frontend+ai-addon",
+  "core_function": "依客單價、毛利率與回購週期設計集點門檻、三階兌換獎勵、有效期與預算試算，並給 LINE OA 推播時機",
+  "inputs": [
+   "平均客單價",
+   "毛利率",
+   "回購週期"
+  ],
+  "outputs": [
+   "集點門檻",
+   "3 階兌換獎勵",
+   "有效期",
+   "月度/年度預算試算",
+   "LINE OA 推播時機表",
+   "蝦皮/momo/SHOPLINE 設定範例",
+   "兌換 SOP"
+  ],
+  "rules": "頁面未公開公式；核心為以毛利率反推可負擔的回饋率，門檻與期限由回購週期推算",
+  "ai_role": "產生獎勵設計與推播時機文案",
+  "non_ai_fallback": "回饋成本=客單價×毛利率可用比例（如 3-10%）反推集點；階梯依回購週期的倍數；推播時機表用範本",
+  "feasibility": "medium",
+  "evidence": "AI 算出集點門檻、3 階兌換獎勵、有效期、預算試算",
+  "notes": "頁面描述簡略，不確定計算是否確定性；暫判 addon。需另行設計公式。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "lp-audit",
+  "name": "活動頁六面向健檢",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "貼上活動頁文案，從價值主張、信任、急迫性、CTA、異議處理、手機閱讀六面向評分並給修改建議與前三優先順序",
+  "inputs": [
+   "活動頁（Landing Page）文案"
+  ],
+  "outputs": [
+   "六面向分數",
+   "逐區塊修改建議",
+   "轉換漏洞前三優先排序"
+  ],
+  "rules": "六面向：第一眼價值主張、信任感、急迫性、行動呼籲、異議處理、手機閱讀體驗；專用於活動檔期 LP",
+  "ai_role": "閱讀文案並評分與改寫建議",
+  "non_ai_fallback": "規則式檢查清單：偵測 CTA 字眼數量、是否有期限/數字/保證/見證關鍵字、段落長度（手機閱讀）並計分；或產生 prompt",
+  "feasibility": "medium",
+  "evidence": "AI 從六面向健檢，每面向給分數與具體修改建議",
+  "notes": "規則式偵測可做到粗略分數，品質遠低於 AI。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "ltv-calc",
+  "name": "客戶 LTV 終身價值計算器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "由客單價、年購次數、生命週期與毛利率算客戶終身價值，並與 CAC 比較出 LTV/CAC 與回本期",
+  "inputs": [
+   "客單價",
+   "年均購買次數",
+   "客戶生命週期",
+   "毛利率",
+   "獲客成本 CAC"
+  ],
+  "outputs": [
+   "LTV",
+   "LTV/CAC 比率",
+   "回本期",
+   "產業基準比較",
+   "改善模擬"
+  ],
+  "rules": "LTV=客單價×年購次數×生命週期（年）×毛利率（推算）；健康比例 LTV:CAC ≥ 3:1；改善三方向：提高客單價、回購頻率、延長生命週期",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "產業基準數值頁面未公開；回本期公式需自訂（CAC ÷ 每月毛利）。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "lucky-draw",
+  "name": "抽獎輪盤與留言抽獎機",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "貼上名單後以轉盤抽一位或一次抽多位不重複，可去重或依留言數加權，並下載得獎結果圖",
+  "inputs": [
+   "參加名單（一行一個，最多 20,000 行）",
+   "重複計算方式",
+   "活動名稱",
+   "抽法",
+   "抽過不再抽"
+  ],
+  "outputs": [
+   "得獎名單",
+   "轉盤動畫",
+   "結果圖下載",
+   "複製文字"
+  ],
+  "rules": "亂數用 crypto.getRandomValues，拒絕取樣避免取餘偏差；名字比對不分全半形、大小寫、開頭 @；每人一次=去重，加權=出現幾次幾個籤；抽多位為抽一位後從池子移除；轉盤先抽好再回推角度；減少動態效果時不轉直接顯示",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度，名單不上傳",
+  "notes": "結果圖用 canvas 輸出；需處理 prefers-reduced-motion。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "marketing-message-exporter",
+  "name": "LINE/EDM/SMS 推送匯出",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "輸入行銷流程、客群與渠道，產出各平台上稿對照（EDM、Mailchimp 名單範本、LINE Flex 訊息、Kit/Klaviyo 對照、簡訊文案）與假設值營收試算",
+  "inputs": [
+   "行銷流程（沉睡喚醒、黃金 30 天、生日、棄單）",
+   "客群",
+   "渠道"
+  ],
+  "outputs": [
+   "EDM 信件內容與 Mailchimp 匯入範本",
+   "LINE Flex 訊息物件",
+   "Kit/Klaviyo 建置對照",
+   "簡訊文案",
+   "渠道組合與執行清單",
+   "營收試算"
+  ],
+  "rules": "非一鍵匯入檔，需照著在各平台後台建立；營收試算用假設值",
+  "ai_role": "撰寫每一棒訊息內容",
+  "non_ai_fallback": "各流程的訊息範本＋Flex Message JSON 模板與 Mailchimp CSV 欄位模板填空；營收試算用 名單數×開信率×轉換率×客單價",
+  "feasibility": "medium",
+  "evidence": "AI 寫好每一棒內容，整理成各平台上稿對照",
+  "notes": "格式轉換（Flex JSON、CSV 範本）屬確定性；內容撰寫屬 AI。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "member-dashboard",
+  "name": "會員指標 Dashboard 計算器",
+  "category": "crm",
+  "kind": "frontend",
+  "core_function": "輸入近 3 個月後台數據，算出 AOV、回購率、CAC、LTV、LTV:CAC、活躍率、首購率，標示健康狀態並依同業基準給行動建議",
+  "inputs": [
+   "產業類別",
+   "總營收",
+   "總訂單數",
+   "總購買人數",
+   "2 次以上購買人數",
+   "新會員數",
+   "30 天內活躍會員",
+   "會員總人數",
+   "3 個月行銷費",
+   "平均會員年數"
+  ],
+  "outputs": [
+   "AOV",
+   "回購率",
+   "CAC",
+   "30 天活躍率",
+   "首購率",
+   "LTV",
+   "LTV:CAC",
+   "健康標示",
+   "同業基準比對",
+   "依優先級排序的行動建議",
+   "複製報告"
+  ],
+  "rules": "AOV=營收÷訂單數；回購率=2 次以上購買人數÷總購買人數；CAC=3 個月行銷費÷新會員數；活躍率=30 天活躍會員÷會員總人數；首購率=新會員÷會員總人數；LTV 範例 5,250=AOV 420×年購買次數×2.5 年（營收口徑，非毛利，年購買次數推算方式未公開）；LTV:CAC 健康 >3:1、1~3:1 尚可、<1:1 虧損；同業基準例（美妝）回購率 35%、LTV:CAC 4:1、活躍率 40%+；AOV 偏低建議免運/組合優惠推升 20%",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "載入範例（直接出示範，不消耗額度）；即時計算結果",
+  "notes": "其他產業的同業基準數值頁面未列全，需自訂；「儲存到我的帳號」為後端功能，可用 localStorage 取代。行動建議為規則式。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "member-health-summary",
+  "name": "會員健康度整合報告",
+  "category": "crm",
+  "kind": "frontend+ai-addon",
+  "core_function": "填 5 個會員數字，產出一頁可分享的會員健康度報告（評分、KPI 燈號、優劣勢、Top 3 行動、LINE/Slack/Email 版本）",
+  "inputs": [
+   "總會員數",
+   "月活躍率",
+   "月流失率",
+   "平均 LTV",
+   "目前最大問題"
+  ],
+  "outputs": [
+   "健康度評分 0-100（AI 估算）",
+   "5 大 KPI 燈號與判斷依據",
+   "優劣勢",
+   "Top 3 優先行動與估算效益",
+   "LINE/Slack/Email 三種版本",
+   "JSON 下載"
+  ],
+  "rules": "KPI 燈號警戒線為可替換的假設值（例：月流失 5%）；總分為 AI 估算非業界標準；預估效益標明算法",
+  "ai_role": "給總分、優劣勢與行動建議文字",
+  "non_ai_fallback": "可設定警戒線的 KPI 燈號規則＋依最弱 KPI 對應的行動庫＋三種格式文字範本",
+  "feasibility": "low",
+  "evidence": "健康度評分（AI 估算）、KPI 燈號依假設警戒線判斷",
+  "notes": "不確定：燈號為確定性，但總分與行動為 AI；因 5 個數字就足以規則化，暫判 addon。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "member-wrapped",
+  "name": "會員年度回顧產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "輸入單一顧客的年度購買數據，產出類似 Spotify Wrapped 的年度回顧文案（稱號、數據敘事、LINE 私訊版、回禮建議、公開曬單貼文）",
+  "inputs": [
+   "年度訂單數",
+   "年度消費金額",
+   "最愛品項",
+   "加入年資（首購日期）",
+   "顧客稱呼與品牌名"
+  ],
+  "outputs": [
+   "專屬稱號",
+   "3-4 段數據敘事",
+   "LINE 私訊完整版",
+   "2-3 個新年回禮建議（含成本估算）",
+   "公開曬單貼文"
+  ],
+  "rules": "只能用提供的數字做合理換算（例：24 次購買=平均每 15 天回購一次），不得捏造；一次一位，建議從前 10-20 名 VIP 開始",
+  "ai_role": "撰寫敘事與稱號",
+  "non_ai_fallback": "數字換算（平均回購間隔、年資）確定性計算＋稱號分級規則（依消費排名百分位）＋範本填空",
+  "feasibility": "low",
+  "evidence": "AI 產出一頁式年度回顧文案",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "membership-designer",
+  "name": "會員等級制度設計器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依客單價、月營收、會員數、品牌定位與等級數設計會員等級門檻、權益、預估會員占比與成本，以及升降等規則",
+  "inputs": [
+   "平均客單價",
+   "月營收",
+   "會員數",
+   "品牌定位",
+   "等級數（3-5）",
+   "升降等權重（消費、互動、推薦）"
+  ],
+  "outputs": [
+   "各級門檻",
+   "權益內容",
+   "預估會員占比與成本",
+   "升降等規則",
+   "成本模擬"
+  ],
+  "rules": "建議 3-4 級；低階以折扣為主（如 95 折）、中階加專屬活動與優先購買、高階 1 對 1 服務與獨家商品；每級需有足夠會員數且門檻可達成；權益組合不可虧損",
+  "ai_role": "推算門檻與設計權益",
+  "non_ai_fallback": "以會員消費分布百分位（如前 5%/15%/40%）計算門檻＋權益範本庫＋成本=會員數×占比×權益成本率；需使用者提供消費分布",
+  "feasibility": "medium",
+  "evidence": "AI 設計會員等級制度：門檻、權益、預估會員佔比與成本",
+  "notes": "頁面沒有公開公式，不確定門檻是否由確定性規則算出；缺少消費分布時只能用假設。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "menu-engineering",
+  "name": "菜單工程獲利矩陣",
+  "category": "restaurant",
+  "kind": "frontend+ai-addon",
+  "core_function": "以毛利與人氣把每道菜分成明星、主力、問題、雞肋四象限，再給每道菜的動作與菜單心理學建議",
+  "inputs": [
+   "每道菜的成本",
+   "售價",
+   "月銷量"
+  ],
+  "outputs": [
+   "四象限分類",
+   "每道菜具體行動（改價/換位/搭售/砍）",
+   "菜單設計心理學建議"
+  ],
+  "rules": "以所有菜品毛利率中位數與月銷量中位數為分界；高於中位數為高、低於為低；明星=高毛利高人氣、主力=低毛利高人氣、問題=高毛利低人氣、雞肋=低毛利低人氣；心理學：價格結尾、去金錢符號、誘餌定價；四象限本機計算不耗額度，深度建議才呼叫 AI",
+  "ai_role": "針對每道菜給深度策略建議",
+  "non_ai_fallback": "每個象限固定行動建議範本（明星保持曝光、主力拉毛利、問題促銷/換位、雞肋下架或改造）",
+  "feasibility": "low",
+  "evidence": "四象限本機即算不耗額度，深度建議才呼叫 AI",
+  "notes": "頁面稱毛利率中位數分界，傳統 Kasavana-Smith 用毛利額；實作時可選。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "message-house",
+  "name": "訊息屋產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依品牌事實產出一句主張、三根互斥支柱、每根 2-3 條證據與各客群的價值定位",
+  "inputs": [
+   "品牌或產品",
+   "品牌事實",
+   "客群（選填，頓號分隔）"
+  ],
+  "outputs": [
+   "一句主張",
+   "三根支柱",
+   "每根支柱的證據",
+   "各客群價值定位",
+   "事實不足的「待補」提示"
+  ],
+  "rules": "硬規則：不得編造數字與獎項，只能用使用者填的事實；事實不夠撐起支柱時寫「待補」並說明要找什麼；品牌調性設定器資料僅參考語氣與客群，不當證據",
+  "ai_role": "歸納事實成主張與支柱並撰寫",
+  "non_ai_fallback": "訊息屋三層模板（主張/支柱/證據）空白表單，使用者手填；或產生 prompt 讓使用者貼到自己的 AI",
+  "feasibility": "low",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "架構簡單，離開 AI 後變成填表工具。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "meta-ads-analyzer",
+  "name": "Meta Ads 廣告組診斷",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼入 Meta Ads Manager 匯出 CSV，算整體 ROAS 並把廣告組分成該砍、該加碼、該換素材，給預算重分配建議",
+  "inputs": [
+   "Meta Ads CSV（廣告組名稱、花費、曝光、點擊、購買、購買轉換價值、頻次）",
+   "品類"
+  ],
+  "outputs": [
+   "整體 ROAS",
+   "Kill/Scale/Watch 三清單",
+   "素材汰換建議",
+   "預算重分配"
+  ],
+  "rules": "台灣電商 ROAS 健康標準：食品 3-5x、美妝 4-6x、3C 2-3x、服飾 3-4x、訂閱 6-10x；該砍=燒錢沒效果、該加碼=ROAS 健康有擴量空間、該換素材=CTR 太低（門檻未公開）",
+  "ai_role": "解讀並給預算重分配與建議",
+  "non_ai_fallback": "ROAS 對品類基準的規則分類（低於下限×花費夠多=砍、高於上限=加碼、CTR 低=換素材）＋預算按 ROAS 權重重分配",
+  "feasibility": "medium",
+  "evidence": "AI 出整體 ROAS、立刻該砍/該加碼/該換素材的廣告組",
+  "notes": "不確定：原站 AI 是否承擔分類；規則式可行，故判 addon。CSV 欄名需對應 Meta 匯出的中文欄位。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "meta-placement",
+  "name": "Meta 廣告版位選擇器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依預算、目標、素材類型與客群推薦 Facebook/Instagram 版位組合（推薦/可加/避開），估算 CPM/CPC 並列素材尺寸表",
+  "inputs": [
+   "預算",
+   "廣告目標",
+   "素材類型",
+   "客群"
+  ],
+  "outputs": [
+   "版位三級分類",
+   "CPM/CPC 估算",
+   "各版位最佳素材尺寸",
+   "Advantage+ 或手動版位判斷"
+  ],
+  "rules": "涵蓋動態消息、Reels、限時動態、Audience Network 等版位；具體對照表未公開",
+  "ai_role": "依輸入推薦版位並估算成本",
+  "non_ai_fallback": "靜態版位×目標×素材類型的推薦矩陣＋各版位官方素材尺寸表（Meta 公開）",
+  "feasibility": "medium",
+  "evidence": "AI 推薦最佳版位組合（推薦／可加／避開三級）",
+  "notes": "CPM/CPC 為 AI 估算，無實際資料；尺寸表可從 Meta 官方文件整理。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "mgm-cockpit",
+  "name": "推薦營運中心",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入推薦機制摘要與本月漏斗數字，直接算 K 係數與轉換率，AI 補健康度評分、機制檢查、反作弊風險與優化槓桿",
+  "inputs": [
+   "機制摘要",
+   "總會員",
+   "邀請數",
+   "註冊數",
+   "購買數",
+   "每筆獎勵成本"
+  ],
+  "outputs": [
+   "K 係數",
+   "漏斗轉換率",
+   "健康度評分",
+   "機制設計檢查",
+   "追蹤健康度",
+   "5 個反作弊風險",
+   "5 個優化槓桿",
+   "推薦人頁面需求說明",
+   "行動清單"
+  ],
+  "rules": "K=購買數÷總會員數；機制提到多層回饋時提醒多層次傳銷管理法報備規定；反作弊風險：自我推薦、同 IP 多帳號、首購後退款；不讀訂單/IP 資料，門檻需用自家資料回測",
+  "ai_role": "評分、機制檢查、反作弊與優化槓桿",
+  "non_ai_fallback": "固定反作弊風險清單與優化槓桿範本；關鍵字偵測「多層」提醒法規",
+  "feasibility": "low",
+  "evidence": "頁面直接算 K 係數與漏斗轉換率，AI 給健康度評分",
+  "notes": "整合 mgm-designer 與 mgm-tracker。法規提醒：多層次傳銷管理法第 3、5、6 條。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "mgm-designer",
+  "name": "MGM 推薦機制設計器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依品牌資訊設計雙邊獎勵推薦機制（獎勵、分級、防刷、文案、ROI、落地步驟），並試算病毒係數 K",
+  "inputs": [
+   "品牌資訊",
+   "客單價",
+   "毛利率",
+   "發邀請會員比例",
+   "平均邀請人數",
+   "轉換率"
+  ],
+  "outputs": [
+   "雙邊獎勵設計",
+   "病毒係數 K 估算",
+   "分級推薦",
+   "防刷機制",
+   "文案素材",
+   "ROI 預估",
+   "落地步驟與工具建議"
+  ],
+  "rules": "K=發邀請的會員比例×平均邀請人數×轉換率；K=1 自然增長、K>1 指數增長；雙邊獎勵合計不得超過每單毛利；防刷三招：被推薦人須完成首購才發獎、同手機/IP/地址限制、獎金累積到一定金額（如 $500）才可提領；現金/折價券 > 積分；多層分潤可能觸及多層次傳銷管理法第 3、5 條並須依第 6 條報備，工具不提供多層分潤試算",
+  "ai_role": "設計機制與撰寫文案、ROI 預估",
+  "non_ai_fallback": "K 值與雙邊獎勵成本平衡試算器（確定性）＋防刷規則清單與文案範本",
+  "feasibility": "medium",
+  "evidence": "AI 設計完整 MGM 推薦機制",
+  "notes": "試算器部分可純前端；其餘文案設計為 AI。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "mgm-tracker",
+  "name": "MGM 推薦碼追蹤儀表板",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入推薦碼本月漏斗數據，直接算 K 係數與各段轉換率，並由 AI 解讀、估算成本與給優化與 GA4 追蹤建議",
+  "inputs": [
+   "總用戶",
+   "本月寄出邀請",
+   "點擊",
+   "註冊",
+   "購買",
+   "每筆獎勵成本",
+   "機制摘要"
+  ],
+  "outputs": [
+   "K 係數",
+   "各段轉換率",
+   "依假設的增長推估",
+   "每註冊/每購買獎勵成本",
+   "5 個優化槓桿",
+   "4 個 GA4 自訂事件建議",
+   "行動清單"
+  ],
+  "rules": "K=(寄出邀請÷總用戶)×(購買÷寄出邀請)=購買數÷總用戶數；K≥1 理論自我擴散，<1 需搭配其他獲客；同業 K 值無可靠來源，建議跟自己上月比；雙邊獎勵填單邊金額",
+  "ai_role": "解讀數據、增長推估、優化槓桿與 GA4 事件建議",
+  "non_ai_fallback": "漏斗與成本確定性計算＋固定 GA4 事件命名範本（如 referral_invite_sent 等）",
+  "feasibility": "low",
+  "evidence": "K 由頁面直接算，不是 AI 估的",
+  "notes": "",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "milestone-celebrator",
+  "name": "會員里程碑慶祝產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依顧客的里程碑類型產生個人化 LINE 慶祝訊息、回饋建議與公開曬單貼文",
+  "inputs": [
+   "里程碑類型（首購滿月/第 N 次回購/加入週年/累積消費達標）",
+   "顧客稱呼",
+   "品牌名稱"
+  ],
+  "outputs": [
+   "LINE 慶祝訊息（150 字內）",
+   "2-3 個回饋建議（含成本估算）",
+   "公開分享版貼文",
+   "建議發送時機"
+  ],
+  "rules": "至少一案零成本或低成本回饋（專屬稱號、手寫感謝卡、新品優先購）；公開版隱去個資",
+  "ai_role": "撰寫個人化訊息與回饋建議",
+  "non_ai_fallback": "四類里程碑各一組範本＋變數代入（稱呼、次數、年資）",
+  "feasibility": "low",
+  "evidence": "AI 產出個人化慶祝訊息 + 專屬回饋建議",
+  "notes": "範本化後與 member-wrapped 類似。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "monthly-review",
+  "name": "月度 Review Template",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "輸入當月會員指標，產出會員經營月報（成果、未達標、5 Why 根因、下月 P0-P2 行動）及 LINE/Slack 短版與 Board Summary",
+  "inputs": [
+   "新註冊",
+   "活躍",
+   "沉睡",
+   "VIP",
+   "LTV",
+   "Churn",
+   "本月亮點（可填上月數字與目標）",
+   "本月警訊"
+  ],
+  "outputs": [
+   "本月成果",
+   "未達標項",
+   "5 Why 根因分析",
+   "下月 P0-P2 行動清單",
+   "KPI 表（上月、變動）",
+   "LINE/Slack 短版",
+   "Board Summary"
+  ],
+  "rules": "不讀歷史資料；上月數字自己填，未填則 KPI 表上月欄顯示 N/A；KPI 表固定只有「上月」與「變動」兩欄",
+  "ai_role": "撰寫報告、根因分析與行動清單",
+  "non_ai_fallback": "報告範本＋KPI 變動自動計算（本月 vs 上月）＋行動項目空白欄，使用者手寫根因",
+  "feasibility": "low",
+  "evidence": "AI 產出月度 review 報告",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "negative-keywords",
+  "name": "Google Ads 否定關鍵字產生器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依產品/服務與排除類型產出 80-120 個台灣 Google Ads 否定關鍵字，分組並可匯出 CSV",
+  "inputs": [
+   "產品/服務",
+   "排除類型"
+  ],
+  "outputs": [
+   "80-120 個否定關鍵字（6 組以上）",
+   "CSV 匯入檔"
+  ],
+  "rules": "涵蓋免費、競品、二手、學術、教學等類別",
+  "ai_role": "依產品生成產業特化否定字",
+  "non_ai_fallback": "通用否定字庫（免費、便宜、二手、教學、DIY、招聘、維修、論文等）＋使用者的產品詞組合＋CSV 輸出，確定性即可涵蓋多數",
+  "feasibility": "low",
+  "evidence": "AI 產出 80-120 個台灣 Google Ads 常見否定關鍵字",
+  "notes": "通用字庫已涵蓋大部分價值，AI 只增加產業特化。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "objection-handler",
+  "name": "購買異議話術庫產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依商品與常見顧客異議（太貴、怕假貨、運費貴、再想想、比較他牌）產出同理、價值、急迫三種回法，含 LINE 與留言版",
+  "inputs": [
+   "商品",
+   "常見異議"
+  ],
+  "outputs": [
+   "每種異議三種回法（同理型/價值型/急迫型）",
+   "LINE 對話版",
+   "留言公開版"
+  ],
+  "rules": "太貴：先同理再把價格換算成每天/每次成本、用證據重新框架，不第一句就給折扣；再想想：給資料，24-48 小時後以真實事實推一次；順序：同理（異議剛出現）→價值（追問細節）→急迫（明顯心動卻不動）；留言區精簡並導私訊",
+  "ai_role": "針對商品撰寫話術",
+  "non_ai_fallback": "五種常見異議×三路線的範本庫，代入商品名與賣點",
+  "feasibility": "low",
+  "evidence": "AI 為每種異議產出三種回應",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "og-image-maker",
+  "name": "社群封面圖產生器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "輸入標題、副標與品牌名，在瀏覽器以 canvas 畫出 1200×630 社群分享圖並下載 PNG",
+  "inputs": [
+   "主標題",
+   "副標題",
+   "品牌名",
+   "風格配色（6 種）"
+  ],
+  "outputs": [
+   "1200×630 PNG",
+   "即時預覽"
+  ],
+  "rules": "自動處理中文換行與字級；6 種風格配色",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "中文換行、字型載入（需網頁字型）需處理。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "og-preview",
+  "name": "OG / Meta Tag 產生器 + 預覽器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "填 Open Graph 欄位，即時預覽 FB、LINE、Twitter/X、Google 搜尋的分享樣貌並檢查字數，輸出 meta 標籤",
+  "inputs": [
+   "標題",
+   "描述",
+   "og:image 網址",
+   "網址",
+   "主要平台"
+  ],
+  "outputs": [
+   "四平台預覽",
+   "字數超標提示",
+   "完整 meta tags"
+  ],
+  "rules": "OG 圖 1200×630（1.91:1）最通用，FB 最低 600×315，LINE 建議 400×400 以上，Twitter summary_large_image 建議 1200×600；FB 標題建議 60 字內、LINE 標題建議 50 字內；超過會被截斷；FB 有快取需用 Sharing Debugger 重抓",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "描述字數上限頁面未列。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "okr-designer",
+  "name": "3 個月 OKR 設計器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "把 3 個月會員經營目標拆成 Objective、3 個 Key Results、月度里程碑與每週 check-in 模板",
+  "inputs": [
+   "3 個月目標（例：LTV +20%）",
+   "目前狀態",
+   "團隊規模",
+   "預算"
+  ],
+  "outputs": [
+   "Objective + 3 個 Key Results",
+   "3 個月度里程碑",
+   "追蹤指標",
+   "Weekly check-in 5 段問題",
+   "風險表",
+   "成功標準",
+   "可貼 Notion/Sheets 格式"
+  ],
+  "rules": "",
+  "ai_role": "拆解目標並撰寫 KR 與里程碑",
+  "non_ai_fallback": "OKR 範本（O + 3 KR + 月度里程碑表 + 固定 check-in 5 問）使用者自填；KR 可依目標數值做線性月度拆分",
+  "feasibility": "low",
+  "evidence": "AI 產出 Objective + 3 個 Key Results、每月里程碑",
+  "notes": "頁面標注會員經營情境，綁定其 8 堂課。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "order-heatmap",
+  "name": "訂單淡旺季與時段熱力圖",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "解析訂單 CSV 的下單時間，統計每月、每星期幾、每小時的訂單數與營收並畫星期×小時熱力圖，給推播與備貨建議",
+  "inputs": [
+   "訂單表格（CSV 或貼上，只需下單時間，金額選填）"
+  ],
+  "outputs": [
+   "月份圖",
+   "星期圖",
+   "時段圖",
+   "星期×小時熱力圖",
+   "最旺/最淡月份星期時段",
+   "前三佳時段",
+   "推播與備貨建議"
+  ],
+  "rules": "時間照字面值計算不換時區；支援格式：2026/12/05 14:30、ISO 含 +08:00/Z、只有日期、MM/DD/YYYY、下午 2:30、民國 115/12/05；只有日期的訂單只算月份與星期、不算時段；12/05/2026 以整欄有無超過 12 判斷月日順序；資料不足 60 天或 100 筆標「樣本少」；建議：排在最旺時段前一小時；訂單數與營收最高時段不同時說明；無法分辨取消/退貨與檔期",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度，訂單不上傳",
+  "notes": "日期解析（含民國年、上下午）是主要工作量。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "order-merge",
+  "name": "多平台訂單合併器",
+  "category": "crm",
+  "kind": "frontend",
+  "core_function": "合併蝦皮、momo、官網等多份訂單 CSV，對齊欄位、合併一單多列、去除重複訂單、辨識同一顧客，並輸出 RFM/會員視圖/同期群可用格式",
+  "inputs": [
+   "多份訂單 CSV（UTF-8 或 Big5，單檔 60MB/20 萬列）或貼上表格",
+   "平台與欄位對應確認"
+  ],
+  "outputs": [
+   "合併後訂單",
+   "重複訂單列表",
+   "日期金額異常列",
+   "逐檔筆數與金額對帳",
+   "RFM 三欄檔",
+   "會員視圖/同期群格式"
+  ],
+  "rules": "同檔同訂單編號多列合成一筆（金額欄為整單金額只算一次，為商品小計則相加，自動判斷可改）；跨檔平台與訂單編號相同才算重複，保留上面的檔；認人：email、手機、同平台買家帳號相同，同單同時有 email 與手機則連結；姓名與遮蔽號碼不用；一支電話連超過 5 個不同 email/帳號不拿來連；欄位靠名稱關鍵字猜；Excel 把長編號轉科學記號則不拿來比重複；部分退款不扣；不處理 xlsx",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "high",
+  "evidence": "全程在瀏覽器裡處理，訂單不上傳，不耗額度",
+  "notes": "Big5 解碼、欄位猜測、並查集（union-find）識別顧客與大檔處理（20 萬列）實作量大。蝦皮/momo 官方欄位名稱未公開。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "ota-review-reply",
+  "name": "OTA 評論回覆產生器",
+  "category": "hospitality",
+  "kind": "ai-core",
+  "core_function": "貼上 OTA 評論與評分，判斷拉低分數的分項，產出正式、溫度、簡短三版回覆並對照 Google 寫法",
+  "inputs": [
+   "平台（Booking、Agoda、Airbnb、Expedia、Klook、AsiaYo）",
+   "評分（選填）",
+   "評論內容",
+   "旅宿資訊與已處理事項（選填）"
+  ],
+  "outputs": [
+   "被拉低的分項（清潔、設施、位置、員工、性價比）",
+   "三版回覆（正式/溫度/簡短）",
+   "與 Google 回覆的差異"
+  ],
+  "rules": "回覆不放連結、電話與 Email（Agoda 明文禁止，其他平台保守導回平台訊息）；不寫住客全名、國籍、房型與入住日期；不要求改分數；英日文評論以原文語言回；未提供的改善寫【待填】不當成已做",
+  "ai_role": "分析評論並撰寫回覆",
+  "non_ai_fallback": "關鍵字規則判斷分項（髒、冷氣、吵、位置、早餐、貴等）＋三種語氣回覆範本填空＋禁止項檢查",
+  "feasibility": "medium",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "多語言回覆需 AI；純範本只適合中文。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "overtime-pay-calc",
+  "name": "加班費計算機",
+  "category": "hr",
+  "kind": "frontend",
+  "core_function": "依勞基法分段計算平日、休息日、國定假日與特休日出勤的加班費，並檢查每月延長工時上限",
+  "inputs": [
+   "計薪方式（月薪/時薪）",
+   "月薪或時薪（含固定加給）",
+   "出勤列（日類型、一天幾小時、天數）",
+   "是否放寬至每月 54 小時"
+  ],
+  "outputs": [
+   "各段倍率與算式",
+   "加班費合計",
+   "每月延長工時加總",
+   "是否超過 46/54 小時及 138 小時三個月上限的警示"
+  ],
+  "rules": "月薪制時薪=月薪÷30÷8。平日延長第 1、2 小時 4/3、第 3、4 小時 5/3（第 24 條第 1 項）；休息日第 1、2 小時 4/3、第 3-8 小時 5/3、第 9-12 小時 8/3；國定假日/特休日 8 小時內月薪制加發一日工資、時薪制按出勤時數加發一份，第 9、10 小時 4/3，第 11、12 小時 5/3；正常工時每日 8 小時每週 40 小時；每日正常加延長最多 12 小時；每月延長工時 46 小時，經工會/勞資會議同意可 54 小時且每三個月不超過 138 小時（第 32 條第 2 項）；休息日全部時數計入每月上限，國定假日/特休日 8 小時內不計入、超過計入；不含例假日（第 40 條）與補休（第 32 條之 1）",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "台灣勞基法在地資料，查核日 2026-12-16，法規修正需更新。休息日 9-12 小時 8/3 來自勞動部試算系統。",
+  "batch": "B4",
+  "decision_note": ""
+ },
+ {
+  "path": "page-doctor",
+  "name": "商品頁轉換率診斷",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "貼上商品頁內容，AI 從標題、賣點、規格、FAQ、信任、急迫、CTA、SEO 等維度評分並給改善建議與優先順序",
+  "inputs": [
+   "商品頁完整內容"
+  ],
+  "outputs": [
+   "10 維度評分",
+   "具體改善建議與修改範例",
+   "優先修改排序",
+   "競品對比提示"
+  ],
+  "rules": "頁面說法不一致：描述為 10 維度，FAQ 寫五大面向 20+ 項細部指標",
+  "ai_role": "閱讀內容評分並給建議",
+  "non_ai_fallback": "規則式檢查清單（標題長度、是否含數字/規格/保證/FAQ/CTA 字眼、段落長度）逐項打分＋固定改善建議；或產生 prompt",
+  "feasibility": "medium",
+  "evidence": "AI 從 10 個維度評分診斷",
+  "notes": "原站內部描述自相矛盾（10 維度 vs 五大面向 20+ 項）。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "payment-reminder",
+  "name": "未付款訂單催繳信產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依商品、金額、付款方式與保留時數產出三種力度的催繳訊息（LINE 與 Email）與建議發送時機",
+  "inputs": [
+   "商品",
+   "金額",
+   "付款方式（ATM/超商代碼）",
+   "保留時數"
+  ],
+  "outputs": [
+   "友善提醒、到期通知、最後保留三則訊息（LINE 與 Email）",
+   "建議發送時機"
+  ],
+  "rules": "三段式：下單後 4-6 小時友善提醒、保留期限剩 12 小時到期通知、取消前 2-3 小時最後保留；最多催三次；已讀率高的時段 12:00-13:00 與 20:00-21:30，避開深夜；最後一次不直接降價，可給小贈品/免運或延長保留、改付款方式；三次後改發「名額已釋出，補貨再通知」",
+  "ai_role": "撰寫三種力度訊息",
+  "non_ai_fallback": "三段式範本填空（商品、金額、期限、帳號/代碼）＋依保留時數算發送時間，確定性可完成",
+  "feasibility": "low",
+  "evidence": "AI 產出三種力度的催繳訊息",
+  "notes": "高度範本化，可 100% 規則式達到 80% 價值。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "payroll-calc",
+  "name": "月薪資試算",
+  "category": "hr",
+  "kind": "frontend",
+  "core_function": "依月薪、員工類型、健保眷屬與勞退自提，算出勞保、就保、職災、健保、勞退的員工自付與雇主負擔、實發與雇主月總成本",
+  "inputs": [
+   "計算月份（2026-2027）",
+   "員工類型（全職/兼職）",
+   "月薪資總額",
+   "健保眷屬人數",
+   "勞退自提比例",
+   "職災行業別",
+   "是否參加就保",
+   "是否在此加保健保",
+   "自訂健保數字"
+  ],
+  "outputs": [
+   "勞保、就保、職災、健保、勞退各項員工與雇主金額",
+   "員工實發",
+   "雇主每月總成本",
+   "與上月費率變動比較"
+  ],
+  "rules": "2026 / 2027：最低工資 29,500 / 30,900；勞保投保薪資 29,500-45,800 / 30,900-45,800（部分工時最低 11,100）；勞保普通事故法定費率 12.5% / 13%，分擔表實收 11.5% / 12% 加就保 1%；勞保與就保員工 20%、雇主 70%、政府 10%；職災保險雇主 100%，投保薪資 29,500-72,800 / 30,900-72,800，費率=行業別費率+上下班費率 0.07%（零售 0.17%、住宿餐飲 0.19%、批發 0.19%、食品飲料製造 0.22%、成衣 0.15%、倉儲 0.23%、郵政遞送 0.2%、資訊服務 0.12%、專業服務 0.15%、維修 0.25%、其他服務 0.19%）；積欠工資墊償基金 0.025% 雇主負擔；勞退月提繳分級 1,500-150,000（2027 年 30,300 級改 30,900），雇主至少 6%、員工自提 0-6%；健保費率 5.17%，員工 30%、雇主 60%、政府 10%，投保金額分級 29,500-313,000 共 58 級（2027 推定 30,900 起 57 級），眷屬超過 3 人以 3 人計，雇主負擔依本人加平均眷口數 0.56；健保下限不得低於最低工資（兼職亦同）；不含二代健保補充保費與薪資所得稅",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "台灣勞健保費率與級距在地資料，需每年更新（2027 健保級距為推定值、尚未公告）；各級距完整表需另行取自官方。查核日 2026-12-16。",
+  "batch": "B4",
+  "decision_note": ""
+ },
+ {
+  "path": "peak-experience",
+  "name": "峰值體驗設計器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依峰終定律設計會員儀式感：3-5 個峰值時刻、結尾體驗、產業案例、落地清單、反面教材與三種預算做法",
+  "inputs": [
+   "品牌/產業",
+   "會員旅程情境",
+   "預算"
+  ],
+  "outputs": [
+   "3-5 個峰值時刻",
+   "結尾體驗設計",
+   "產業案例",
+   "落地清單",
+   "反面教材",
+   "小/中/大三種月預算做法",
+   "可分享性評分"
+  ],
+  "rules": "Peak-End Rule（Kahneman）：記憶取決於最強烈時刻加結尾；可在 Day 14 體驗期、開箱、回購門檻設計；追蹤三指標：UGC 數量、NPS、回購率（上線前記基準）；低預算做法：手寫感謝卡、創辦人親簽、意外小禮、生日 LINE、使用故事",
+  "ai_role": "依品牌客製儀式感方案",
+  "non_ai_fallback": "峰值時刻與結尾的創意庫（依產業分類）＋三種預算等級範本＋落地檢查清單",
+  "feasibility": "low",
+  "evidence": "每次都會產出小、中、大三種月預算等級的做法",
+  "notes": "可分享性評分為 AI 主觀分數。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "persona-builder",
+  "name": "目標受眾深度畫像 Persona 產生器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "輸入產品資訊，產出含人口統計、痛點、行為模式、決策觸發的目標受眾畫像，可逐欄編輯、儲存並 A/B 對比",
+  "inputs": [
+   "產品資訊",
+   "價格區間"
+  ],
+  "outputs": [
+   "Persona 畫像（人口統計、痛點需求、行為模式、決策觸發）",
+   "可編輯欄位",
+   "A vs B 對比"
+  ],
+  "rules": "台灣在地化：行為平台用 Threads/Dcard/蝦皮/LINE，決策觸發含看評價、重客服、怕被騙；建議 2-3 個 Persona（主力 60-70% 營收、次要、新客群）；至少每季檢視；編輯儲存下載不耗額度",
+  "ai_role": "推論受眾畫像",
+  "non_ai_fallback": "Persona 空白範本＋依品類的台灣消費者共通痛點/決策觸發清單供勾選；本機 localStorage 儲存",
+  "feasibility": "low",
+  "evidence": "AI 產出完整 Persona 畫像",
+  "notes": "雲端儲存需後端，本機改用 localStorage。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "persona-compare",
+  "name": "客群對照器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "比較兩份客群輪廓，判斷該合併、分開經營或主攻其一，並給預算切分與素材角度",
+  "inputs": [
+   "兩份客群描述（可由 Persona 存檔選取）"
+  ],
+  "outputs": [
+   "結論（合併/分開/主攻其一）",
+   "重疊度估計",
+   "預算切分",
+   "素材角度分法"
+  ],
+  "rules": "重疊度由 AI 依描述估算，超過 70% 建議合併；結論只有三種：合併、分開經營、主攻其一",
+  "ai_role": "估計重疊度並產生建議",
+  "non_ai_fallback": "欄位逐項比對（年齡、地區、興趣、痛點等標籤相同比例）算重疊度，70% 規則判斷，預算依規模比例切",
+  "feasibility": "low",
+  "evidence": "重疊度是 AI 依你給的兩份描述估的",
+  "notes": "頁面顯示需登入使用，內容簡短；重疊度改用結構化欄位比對可確定性實作。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "persona-to-audience",
+  "name": "客群轉廣告受眾",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "把客群輪廓翻成 Meta/Google 廣告後台的年齡、地區、興趣標籤與排除條件，並標示哪些標籤確定存在",
+  "inputs": [
+   "客群輪廓（Persona）"
+  ],
+  "outputs": [
+   "年齡",
+   "地區",
+   "興趣標籤（標示確定存在與需到後台確認）",
+   "排除條件",
+   "第一方資料受眾建議"
+  ],
+  "rules": "不編造後台找不到的標籤；優先建議第一方資料而非猜興趣",
+  "ai_role": "將描述轉成投放設定",
+  "non_ai_fallback": "年齡/性別/地區的選單化對應表＋常見興趣標籤清單（需查證），其餘由使用者自填；或產生 prompt",
+  "feasibility": "medium",
+  "evidence": "客群輪廓 → 年齡/地區/興趣標籤/排除條件",
+  "notes": "頁面內容簡短（需登入使用），細節推測；興趣標籤是否存在需對照 Meta 實際資料，靜態站難以驗證。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "photo-guide",
+  "name": "商品攝影指南",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "依商品類型與拍攝設備產出拍攝場景、燈光、角度清單、構圖與後製建議",
+  "inputs": [
+   "商品類型",
+   "拍攝設備（手機型號等）"
+  ],
+  "outputs": [
+   "拍攝場景建議",
+   "燈光配置",
+   "可勾選拍攝鏡位清單",
+   "構圖範例",
+   "後製建議",
+   "平台裁切指南"
+  ],
+  "rules": "建議至少 5-8 張：白底主圖、多角度、尺寸對比、細節特寫、情境使用照；服飾重穿搭與材質、食品重新鮮與擺盤、3C 重質感與功能",
+  "ai_role": "依商品生成拍攝建議",
+  "non_ai_fallback": "依商品類別預寫的拍攝指南與鏡位清單（靜態內容）＋各平台圖片尺寸/裁切表，幾乎可完整取代",
+  "feasibility": "low",
+  "evidence": "AI 產生拍攝場景建議、燈光配置、角度清單",
+  "notes": "靜態知識型內容，非 AI 也能做到九成價值。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "pii-scrub",
+  "name": "貼給 AI 前的去識別化檢查器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "在瀏覽器掃出文字中的個資並換成穩定代號，產生還原對照表，AI 回覆貼回後可換回原文",
+  "inputs": [
+   "訂單清單、客服對話或名單文字",
+   "是否開啟需人工判斷的猜測類規則",
+   "AI 回覆（還原用）"
+  ],
+  "outputs": [
+   "標示個資的文字",
+   "代號化文字",
+   "還原對照表（CSV 複製）",
+   "還原後文字"
+  ],
+  "rules": "格式明確直接換：手機（含 +886）、市話（含分機、括號區碼）、Email、身分證與居留證（新舊式）、信用卡號（16 碼與 AmEx 15 碼）、有橫線車牌、地址（含樓層、之幾號、到村里鄰）、欄位標記後姓名（收件人：王小明）；猜測類另標色可取消：中文姓名（欄位標記後、動作帶出如「跟王小明確認」「王小明說」、常見姓氏與複姓開頭兩三字，附停用詞表）、八碼數字（統編或訂單號）、訂單號、無橫線車牌、LINE/社群帳號、生日（只標有「生日/出生」標記或十年以前日期）；同一原文永遠同一代號（如【客戶A】）；抓不到：內部代號、組合識別、姓氏表外姓名與英文名暱稱、圖片",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度，全程在瀏覽器",
+  "notes": "中文姓名辨識需姓氏表與停用詞表，誤判率高；對照表不存檔。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "platform-decision",
+  "name": "電商通路選擇決策樹",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "依商品類型、客單價、預算與團隊規模推薦 2-3 個電商通路（蝦皮、momo、酷澎、自建站），預估抽成並給行動計畫與風險",
+  "inputs": [
+   "商品類型",
+   "客單價",
+   "預算",
+   "團隊規模"
+  ],
+  "outputs": [
+   "推薦 2-3 個通路",
+   "2026 新制抽成預估",
+   "單一通路風險分析",
+   "第一個月行動計畫"
+  ],
+  "rules": "頁面宣稱：蝦皮 2026 新制含佣金 5-6% + 交易手續費 2-3% + 活動抽成 5-15% + 廣告費 5-20%，重廣告賣家實際 25-49%；酷澎抽成約 8-12% 但要求最低價保證；新手建議蝦皮+自建站雙軌；momo 上架審核 3 個月起跳；理想 2-3 個通路（1 主流量+1 品牌通路+選配社群）；先小規模測試 1 個月、5-10 款",
+  "ai_role": "綜合判斷並推薦通路",
+  "non_ai_fallback": "問卷式規則決策樹＋費率對照；費率請改用 platform-profit-compare 的官方數字",
+  "feasibility": "medium",
+  "evidence": "AI 依商品類型、客單價、預算、團隊規模推薦最適合的 2-3 個通路",
+  "notes": "頁面費率與 platform-profit-compare 的官方數字不同（蝦皮 5-6% 佣金等無官方出處），不宜直接採用。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "platform-profit-compare",
+  "name": "多平台實拿比較器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "同一商品在蝦皮、酷澎、momo、PChome、Yahoo、官網等平台扣除各項費用後比較實拿與毛利率，並反推各平台要賣多少毛利才一樣",
+  "inputs": [
+   "售價",
+   "商品成本",
+   "每單包材",
+   "各平台費用（成交手續費、金流費、活動方案費、運費、自訂百分比或每單費用）",
+   "各平台另訂售價與買家運費",
+   "反推基準（平台與每單毛利或毛利率）"
+  ],
+  "outputs": [
+   "各平台實拿",
+   "毛利與毛利率",
+   "排序",
+   "各平台不賠底價",
+   "反推售價"
+  ],
+  "rules": "費用依各自基準計算（多數以售價，金流費含買家付運費）。預設（查核 2026-12-16）：蝦皮金流與系統處理費 2.5%（含運費；服務條款 19.1）；蝦皮成交手續費依分類（2026-12-11 起，一般單件以 35,000 元為上限）；促銷檔期加收 一般賣家 4%、商城 5%（參加長期蝦幣回饋免收）；免運及進階賣家專案方案一 6.5%、方案二每筆 65 元（未滿 100 元改收 6.5%）；酷澎成交手續費 5.5%（不含運費）+ 金流/系統 2%（含運費），免運專案另加 7%（合計 14.5%）；官網綠界一般賣家國內信用卡 2.75% 未稅、每筆最低 5 元、另加 5% 營業稅、信用卡訂單處理費每筆 1 元含稅；開店平台抽成：SHOPLINE 2%、全通路領航員 1.5%、Shopify Basic 2%/Grow 1%/Advanced 0.6%；momo、PChome、Yahoo 購物中心無官方公開費率需自填，空白則不列入比較，不當 0",
+  "ai_role": "",
+  "non_ai_fallback": "",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度，預設費率附官方來源",
+  "notes": "費率經常變動（蝦皮最近一次 2026-12-11），需定期更新；蝦皮分類費率表在 4 份 PDF，需另行整理。反推為售價求解（線性可解析）。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "pnl-report",
+  "name": "電商損益表產生器",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入各通路營收與各項費用，自動生成電商標準損益表（毛利、營業利潤、淨利），可與上月並排比較",
+  "inputs": [
+   "各通路營收",
+   "進貨成本",
+   "物流",
+   "包材",
+   "廣告",
+   "平台手續費",
+   "人事等費用",
+   "上月數字（選填）"
+  ],
+  "outputs": [
+   "損益表（毛利、營業利潤、淨利）",
+   "與上月比較",
+   "費用占比",
+   "AI 財務健康診斷與優化建議"
+  ],
+  "rules": "毛利=營收−銷貨成本；營業利潤=毛利−營業費用；淨利=營業利潤−其他；電商特有拆分：平台抽成、物流、廣告、包材；AI 標示占比異常項目",
+  "ai_role": "財務健康診斷與成本優化建議",
+  "non_ai_fallback": "費用占比門檻規則（如廣告費占營收超過 X%）標示異常並給固定建議",
+  "feasibility": "low",
+  "evidence": "自動生成損益表（P&L）。AI 提供財務健康診斷",
+  "notes": "占比異常門檻頁面未公開。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "pos-loyalty-designer",
+  "name": "POS 線上線下整合設計師",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依店數、線上平台與目標規劃實體店與線上會員整合策略、點數互通流程、系統類型、廠商詢問清單、三階段實施計畫與回本打平條件",
+  "inputs": [
+   "店數",
+   "線上平台",
+   "目標",
+   "月預算（選填）",
+   "補充說明（客單價、毛利率）"
+  ],
+  "outputs": [
+   "會員 ID 統一策略（手機號碼、LINE 官方帳號、QR 集點卡）",
+   "點數互通流程",
+   "系統類型與要問廠商的問題",
+   "3 階段實施計畫",
+   "5 個馬上能做的動作",
+   "成本項目與回本打平條件"
+  ],
+  "rules": "不提供廠商價格與功能比較；補充客單價與毛利率可使打平條件更具體",
+  "ai_role": "撰寫整合規劃",
+  "non_ai_fallback": "整合策略檢查清單與廠商詢問題庫（靜態）＋打平條件公式：固定成本÷(每位會員增量毛利)",
+  "feasibility": "low",
+  "evidence": "AI 整合規劃：會員識別統一策略、點數互通流程",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "post-purchase",
+  "name": "售後關懷信產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依商品類型產生訂單確認、出貨通知、到貨關懷、使用教學、回購引導的售後信件序列與 LINE 版本",
+  "inputs": [
+   "商品類型",
+   "品牌資訊"
+  ],
+  "outputs": [
+   "5 封信件序列",
+   "LINE 推播版",
+   "使用教學信",
+   "回購引導"
+  ],
+  "rules": "時程：出貨當天、到貨後 1 天、使用 3 天後、7 天滿意度調查、30 天回購提醒；頁面宣稱系統性售後關懷回購率高 25-40%（無來源）",
+  "ai_role": "撰寫各封信件文案",
+  "non_ai_fallback": "五封信範本＋時程表，代入商品與品牌名",
+  "feasibility": "low",
+  "evidence": "AI 產生有溫度的售後關懷信",
+  "notes": "",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "post-purchase-friction",
+  "name": "購後使用障礙診斷",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "從客服紀錄、退貨原因與評價找出顧客卡在選尺寸、開箱、安裝、首次使用或保養的步驟，並寫出說明卡、LINE/簡訊教學與商品頁段落",
+  "inputs": [
+   "客服紀錄/退貨原因/評價（貼上或 CSV）",
+   "商品資訊（選填）"
+  ],
+  "outputs": [
+   "各使用步驟被提到筆數與顧客原話",
+   "可能是商品問題的項目（另標示、不寫說明）",
+   "說明卡文字",
+   "出貨後 LINE/簡訊教學訊息",
+   "商品頁段落"
+  ],
+  "rules": "送出前在瀏覽器遮罩電話、Email、地址、訂單編號、身分證、卡號與有稱謂/欄位名稱的姓名；一次最多 200 筆、約 7,000 字、每筆最多 400 字；一行一筆或空行分段；AI 只回提及該問題的編號，次數由程式核對後計算；AI 引用原話須逐字存在於輸入，否則刪除；未填商品資訊留【待填】",
+  "ai_role": "分類各筆回饋屬於哪個步驟並撰寫說明內容",
+  "non_ai_fallback": "關鍵字詞庫分類（尺寸、安裝、開不了、不會用、保養等）計數＋顯示原話，說明卡以範本呈現",
+  "feasibility": "medium",
+  "evidence": "送到 AI 的只有遮好的版本；每次用掉一次 AI 額度",
+  "notes": "關鍵字分類可做 70% 價值；個資遮罩可重用 pii-scrub 規則。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "predictive-score-engine",
+  "name": "預測式分數計算機",
+  "category": "crm",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入會員數、客單與回購週期，輸出 CLV、流失風險、下次下單日三類預測分數的試算表公式與五群行動劇本",
+  "inputs": [
+   "會員數",
+   "平均客單",
+   "回購週期",
+   "其他基本數據"
+  ],
+  "outputs": [
+   "CLV/Churn/Next Order 三類 Excel/Google Sheet 公式",
+   "5 群客群行動劇本",
+   "7-10 個觀察指標儀表板（人數與成效為估算）"
+  ],
+  "rules": "以平均回購週期與流失率推算；建議每週重算；驗證方式為一小群照劇本做、一小群不做，一個月後比回購率；公式本身頁面未公開",
+  "ai_role": "產生公式與客群行動劇本",
+  "non_ai_fallback": "預寫公式範本（如 CLV=客單×年購次×年數；下次下單日=上次購買日+平均回購週期；流失風險=(今天−上次購買日)÷回購週期）＋固定五群劇本（RFM 式）",
+  "feasibility": "low",
+  "evidence": "不用付費 CRM，用試算表公式做預測分數的簡易版",
+  "notes": "不確定：公式可確定性產生，但原站走 AI；暫判 addon。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "prepaid-liability",
+  "name": "預收款與課程堂數試算",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "用售價與含贈送總堂數攤算每堂單價，依已售套數與已上堂數算出未履約堂數與金額、30 天內到期名單與每堂毛利。",
+  "inputs": [
+   "方案名稱/售價/總堂數(含贈送)/效期/每堂成本",
+   "已售套數與已上堂數，或逐筆售出與上課紀錄"
+  ],
+  "outputs": [
+   "未上堂數",
+   "未履約金額(合約負債)",
+   "30天內到期名單",
+   "每堂單價與每堂毛利"
+  ],
+  "rules": "每堂單價=售價/含贈送總堂數；未履約金額=未上堂數×每堂單價；到期日=購買日+效期(月份無該日算月底，到期日當天可用)；引用商業會計處理準則第25條合約負債、消保法第17條及各行業定型化契約(僅附連結不判斷合規)",
+  "ai_role": "",
+  "non_ai_fallback": "純計算，名單可複製；法規只放連結與提醒文字。",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "法規條文連結查核日 2026-12-16，需定期檢查。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "press-release",
+  "name": "新聞稿產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依消息事實與發言素材產出新聞稿、媒體邀請信與三句重點，沒給的數字留待填。",
+  "inputs": [
+   "消息類型",
+   "品牌名稱",
+   "發生什麼事",
+   "發言素材",
+   "品牌簡介",
+   "媒體類型"
+  ],
+  "outputs": [
+   "新聞稿(主標副標導言內文引言)",
+   "記者會邀請/採訪邀請/發稿信",
+   "三句重點"
+  ],
+  "rules": "引言只從使用者提供原話改寫；缺漏數字留「待填」；姓名電話 Email 不送 AI，僅本機排版",
+  "ai_role": "由事實撰寫新聞稿與媒體信",
+  "non_ai_fallback": "新聞稿/邀請信範本填空(倒金字塔結構)，或產生 prompt 讓使用者貼到自己的 AI。",
+  "feasibility": "low",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "個資欄位本機排入，範本方式容易做。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "price-change",
+  "name": "漲價通知產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入調價資訊後產生各管道漲價通知、囤貨促銷建議與客訴話術。",
+  "inputs": [
+   "調價資訊",
+   "漲價原因"
+  ],
+  "outputs": [
+   "公告/EDM/LINE/社群文案",
+   "囤貨促銷建議",
+   "客訴應對話術",
+   "通知時程"
+  ],
+  "rules": "價值強化→原因說明→過渡方案三段式；建議提前 14-30 天，預告/正式/最後提醒三封",
+  "ai_role": "生成各管道通知文案與話術",
+  "non_ai_fallback": "三段式範本填空加提前通知時程表。",
+  "feasibility": "low",
+  "evidence": "AI 產生各管道通知文案",
+  "notes": "舊版型頁面。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "pricing",
+  "name": "商品定價策略器",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "由成本與目標利潤、平台抽成反推售價，模擬多平台與折扣下的利潤，並提供定價策略建議。",
+  "inputs": [
+   "成本",
+   "目標利潤",
+   "平台",
+   "競品價格",
+   "折扣幅度"
+  ],
+  "outputs": [
+   "建議售價",
+   "多平台定價模擬",
+   "折扣後利潤",
+   "策略建議"
+  ],
+  "rules": "成本加成/競爭/心理尾數/錨定/滲透/撇脂定價；從毛利率、市場競爭力、消費者心理評估合理性",
+  "ai_role": "競品定價分析與策略推薦",
+  "non_ai_fallback": "成本反推公式(售價=成本/(1-費率-利潤率))加尾數規則與規則式策略建議。",
+  "feasibility": "low",
+  "evidence": "根據平台抽成、競品價格帶推薦最佳售價",
+  "notes": "舊版型，核心為可計算的反推定價；平台費率需維護。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "product-image-ai",
+  "name": "商品圖 AI 強化",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "輸入商品描述與平台，產出拍攝角度、修圖步驟、主圖標語、配色的文字企劃(不處理圖片)。",
+  "inputs": [
+   "商品描述",
+   "目標平台"
+  ],
+  "outputs": [
+   "5個拍攝角度",
+   "5步修圖流程",
+   "3版主圖標語",
+   "HEX配色",
+   "3種風格參考",
+   "Quick Wins"
+  ],
+  "rules": "",
+  "ai_role": "生成整份拍攝與主圖企劃文字",
+  "non_ai_fallback": "依平台的拍攝/主圖檢查清單與角度範本，標語用句型模板。",
+  "feasibility": "low",
+  "evidence": "工具不收圖片，AI 產出文字方案",
+  "notes": "名稱有誤導，實際不修圖。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "product-lifecycle",
+  "name": "商品生命週期管理器",
+  "category": "product",
+  "kind": "frontend+ai-addon",
+  "core_function": "依每月銷量、營收、庫存趨勢判斷商品處於導入/成長/成熟/衰退哪個階段，並給行動與清倉建議。",
+  "inputs": [
+   "每月銷量",
+   "營收",
+   "庫存",
+   "上架日期",
+   "毛利率"
+  ],
+  "outputs": [
+   "生命週期階段與依據",
+   "信心度",
+   "行動建議",
+   "清倉時機與折扣路徑"
+  ],
+  "rules": "階段判斷由 AI 讀趨勢；常見定價：導入滲透、成長維持利潤、成熟組合促銷、衰退分階段降價；清倉對照庫存與銷售速度",
+  "ai_role": "判斷階段、給策略與清倉路徑",
+  "non_ai_fallback": "以銷量成長率與庫存天數的規則門檻判斷階段，套用每階段建議模板。",
+  "feasibility": "medium",
+  "evidence": "由 AI 判斷商品處於導入期...",
+  "notes": "判斷其實可規則化(成長率斜率、庫存週轉)，故歸 addon，不確定。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "product-picker",
+  "name": "爆款選品分析器",
+  "category": "product",
+  "kind": "needs-external",
+  "core_function": "依預算、品類與客群推薦選品方向，評估趨勢、競爭、利潤。",
+  "inputs": [
+   "預算",
+   "興趣品類",
+   "目標客群"
+  ],
+  "outputs": [
+   "選品方向",
+   "趨勢與競爭評估",
+   "利潤預估",
+   "供應鏈建議"
+  ],
+  "rules": "考慮需求趨勢、競爭賣家數、平均售價與利潤、季節性、進入門檻",
+  "ai_role": "AI 憑通用知識給選品建議",
+  "non_ai_fallback": "選品評分表(使用者自填競爭/毛利/季節)與檢查清單；無法取得即時市場資料。",
+  "feasibility": "medium",
+  "evidence": "AI 分析市場趨勢、競爭程度",
+  "notes": "宣稱市場數據但無外部資料來源，實際多半是 LLM 通識，故標 needs-external 是因缺即時資料；也可視為 ai-core，不確定。",
+  "batch": "DEFER",
+  "decision_note": ""
+ },
+ {
+  "path": "product-quiz-designer",
+  "name": "產品推薦測驗腳本",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "由品類、痛點與熱賣 SKU 設計 3-5 題推薦測驗、選項到 SKU 對應表、結果頁文案與後續信件。",
+  "inputs": [
+   "品類",
+   "痛點",
+   "熱賣SKU"
+  ],
+  "outputs": [
+   "3-5題測驗",
+   "IF-THEN SKU對應",
+   "結果頁文案",
+   "3封EDM/LINE",
+   "嵌入碼"
+  ],
+  "rules": "Octane AI 作法；選項對應 SKU 的 IF-THEN",
+  "ai_role": "設計題目、對應與文案",
+  "non_ai_fallback": "題目範本加使用者自填選項→SKU 對應表，前端產生可嵌入的測驗 snippet。",
+  "feasibility": "medium",
+  "evidence": "AI 出 3-5 題測驗 + 選項到 SKU 對應表",
+  "notes": "對應表與嵌入碼可確定性產生，文案才需 AI。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "product-scene-prompt",
+  "name": "AI 商品情境圖 Prompt 設計器",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "產出 15 組可貼到 Midjourney/SDXL/DALL-E/Imagen 的英文商品情境圖 prompt，含構圖、光線與負面提示詞。",
+  "inputs": [
+   "商品類別",
+   "目標客群",
+   "情境",
+   "品牌色調"
+  ],
+  "outputs": [
+   "15組英文prompt",
+   "中文情境",
+   "構圖建議",
+   "負面提示詞",
+   "各平台比例"
+  ],
+  "rules": "3 情境 × 5 變化；附構圖比例(IG/FB/商品頁)、光線、留白、負面提示詞；避免品牌侵權",
+  "ai_role": "生成 prompt",
+  "non_ai_fallback": "關鍵字模組化組合器(商品+情境+光線+構圖+負面詞庫)，純模板拼接即可。",
+  "feasibility": "low",
+  "evidence": "一次產出 15 組 prompt",
+  "notes": "模板拼接可做到大部分價值。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "profit",
+  "name": "利潤計算器 & 促銷模擬",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "由成本、售價、平台抽成、物流與包材算毛利與淨利，並模擬折扣與損益兩平。",
+  "inputs": [
+   "進貨成本",
+   "售價",
+   "平台抽成",
+   "物流費",
+   "包材",
+   "金流手續費",
+   "折扣"
+  ],
+  "outputs": [
+   "毛利率",
+   "淨利",
+   "促銷模擬(打幾折要多賣幾件)",
+   "損益兩平"
+  ],
+  "rules": "毛利率=(售價-成本)/售價；扣平台抽成、物流、包材、金流；建議毛利率 30% 以上，低於 20% 要檢視",
+  "ai_role": "AI 定價建議(附加)",
+  "non_ai_fallback": "純公式計算即可。",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入",
+  "notes": "頁面稱不經 AI 但功能清單列「AI 定價建議」，判斷核心 frontend 加 addon；舊版型。；人工抽查：頁面寫明不經過 AI，改判 frontend",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "project-kickoff",
+  "name": "接案專案啟動包",
+  "category": "other",
+  "kind": "ai-core",
+  "core_function": "依案件內容產出交付範圍與不包含項目、里程碑與驗收點、修改上限與追加費用、雙方提供資料與開案會議議程，並本機檢查里程碑日期。",
+  "inputs": [
+   "案子類型",
+   "客戶要做什麼",
+   "包含/不包含項目",
+   "開案日與結案日",
+   "里程碑",
+   "修改上限與加收",
+   "溝通管道與回覆時間",
+   "會議長度"
+  ],
+  "outputs": [
+   "專案啟動文件草稿",
+   "里程碑日期檢查(順序、超出結案日幾天)"
+  ],
+  "rules": "里程碑日期由程式檢查順序與是否早於開案日/晚於結案日；沒填的數字留「待填」；草稿非法律意見；客戶名稱聯絡方式不送 AI",
+  "ai_role": "把案情排成交付範圍/不包含/驗收條款文字",
+  "non_ai_fallback": "依案件類型的條款範本與填空，日期檢查純前端。",
+  "feasibility": "low",
+  "evidence": "里程碑日期由程式檢查，不交給 AI",
+  "notes": "分類為 other(接案管理)；範本填空可涵蓋大部分。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "promo-calendar",
+  "name": "促銷檔期日曆",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "列出全年約 30 個電商大檔期與台灣節慶，標示備貨準備期並連到相關工具。",
+  "inputs": [
+   "年份",
+   "商品類型(選填)"
+  ],
+  "outputs": [
+   "檔期清單",
+   "準備開始日與倒數",
+   "AI 分階段促銷建議",
+   "工具連結"
+  ],
+  "rules": "大型檔期(雙11)提前4-6週、中型2-3週、小型1週準備；美妝重母親節/雙11、3C重618/雙11/黑五、食品重中秋/年節",
+  "ai_role": "點選檔期依剩餘天數給促銷建議",
+  "non_ai_fallback": "靜態檔期資料加準備週數規則與階段檢查清單。",
+  "feasibility": "low",
+  "evidence": "2026 全年電商大檔期一覽...標出已進入準備期",
+  "notes": "需每年更新檔期日期(含農曆節日、平台檔期)。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "promo-cohort-check",
+  "name": "促銷新客回購檢查",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "貼訂單 CSV 與檔期日期，比較檔期新客與平常新客 30/60/90 天回購率、客單價與毛利，並給每檔再辦與否的判斷。",
+  "inputs": [
+   "訂單 CSV(顧客/日期/金額/成本/狀態)",
+   "檔期名稱與起訖日",
+   "檔期毛利率",
+   "平常毛利率",
+   "新客起算日"
+  ],
+  "outputs": [
+   "各檔 30/60/90 天回購率對照",
+   "首購客單價與毛利",
+   "每檔一句判斷",
+   "新客明細下載"
+  ],
+  "rules": "比較段從90→60→30天依序找，兩組都至少10人看滿；回購比=檔期新客回購率/平常新客回購率，>=0.8沒有比較差，<0.5明顯比較差，其間差一些；平均每人毛利>0算有賺；沒差+有賺=值得再辦，明顯差+沒賺=不建議，其他=要調整再辦；任一組<30人加註樣本少；回購=首購隔天以後的有效訂單；上限20萬列",
+  "ai_role": "",
+  "non_ai_fallback": "純前端 CSV 解析與公式。",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "門檻為工具自訂非業界標準；毛利不含廣告費。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "promo-package-designer",
+  "name": "整檔促銷方案總設計器",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "同時試算全店折、滿額階梯、買X送Y、組合包、限時折扣五種策略的營收、利潤、ROAS、客單影響與風險，並推薦組合。",
+  "inputs": [
+   "檔期",
+   "商品/成本/售價",
+   "各策略參數",
+   "預期流量或轉換假設"
+  ],
+  "outputs": [
+   "5策略並排營收/利潤/ROAS",
+   "客單影響",
+   "風險預警(打到VIP/虧本)",
+   "最佳組合推薦"
+  ],
+  "rules": "頁面未公開公式；比較全店折/滿額階梯/買X送Y/組合包/限時",
+  "ai_role": "AI 估營收利潤 ROAS 並推薦最佳組合",
+  "non_ai_fallback": "使用者自填轉換與客單假設，前端公式算五策略利潤與損益兩平，風險用規則檢查(毛利<0)。",
+  "feasibility": "medium",
+  "evidence": "AI 估營收 / 利潤 / ROAS / 客單影響",
+  "notes": "舊風格頁，AI 估算成分不明，判斷不確定；可 handoff 到其他工具。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "promo-stack",
+  "name": "優惠疊加試算",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "列出一筆訂單所有可疊用的折扣碼、滿額折、免運、會員折扣、點數與贈品組合，找出最壞賠多少、哪些優惠碰在一起轉虧，並算打平門檻。",
+  "inputs": [
+   "訂單原價",
+   "商品成本",
+   "運費成本",
+   "手續費率%",
+   "固定成本",
+   "各優惠(類型/金額或%/門檻/可否併用/互斥群組)",
+   "計算規則切換"
+  ],
+  "outputs": [
+   "所有疊用組合損益",
+   "最壞組合",
+   "轉虧的優惠組合",
+   "打平門檻",
+   "設為不可併用的改善效果"
+  ],
+  "rules": "可切套用順序(先百分比或先固定)、多個百分比(連乘或相加)、門檻看折扣前原價或折扣後；點數購物金最後扣且視為自己吸收的成本；免運與贈品不改實付只加成本；打平門檻假設成本隨訂單等比增加；無免運時運費客人自付",
+  "ai_role": "",
+  "non_ai_fallback": "對優惠集合做子集枚舉(2^n)加規則切換，純前端。",
+  "feasibility": "medium",
+  "evidence": "全部在你的瀏覽器裡算，不經過 AI",
+  "notes": "組合數需設上限(頁面選 8 筆)。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "prompt-builder",
+  "name": "AI Prompt 產生器（R-T-C-F）",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "依 Role/Task/Context/Format 公式把使用者填寫的內容組成結構化 prompt，附完整度評分與電商範例，可存本機 prompt 庫。",
+  "inputs": [
+   "角色",
+   "任務",
+   "情境",
+   "格式"
+  ],
+  "outputs": [
+   "結構化 prompt",
+   "完整度評分",
+   "3個進階變體",
+   "品牌 prompt 庫"
+  ],
+  "rules": "R-T-C-F：Role 角色/Task 任務/Context 情境/Format 格式",
+  "ai_role": "",
+  "non_ai_fallback": "純模板組字與 localStorage。",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "品牌 prompt 庫原站可能存後端，靜態站改用 localStorage。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "push-check",
+  "name": "推播訊息健檢",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "貼上 LINE/EDM/簡訊/App 推播文案，依七項檢查並給評分與改寫版。",
+  "inputs": [
+   "通路",
+   "發送對象(選填)",
+   "推播原文"
+  ],
+  "outputs": [
+   "七項健檢結果",
+   "分數與字數",
+   "改寫版"
+  ],
+  "rules": "三元素：發給誰、期限、一個動作；另加為什麼是現在、法規紅線、手機好讀、稱呼與署名(簡訊/EDM加退訂方式)；改寫版不動優惠與日期，缺的用【】；分數字數由網頁計算",
+  "ai_role": "判斷七項並改寫",
+  "non_ai_fallback": "規則式檢查：日期/期限正則、CTA 數量、字數行數、法規紅線詞庫、退訂字樣；改寫用範本。",
+  "feasibility": "medium",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "字數分數等確定性部分已在前端；語意判斷依賴 AI，介於 ai-core 與 addon，不確定。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "qr-code-maker",
+  "name": "QR Code 產生器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "把網址或文字轉成可換色、可放 Logo 的靜態 QR Code，下載 PNG 與 SVG。",
+  "inputs": [
+   "網址或文字",
+   "顏色與底色",
+   "Logo 圖片(2MB內)",
+   "容錯等級"
+  ],
+  "outputs": [
+   "QR Code 預覽",
+   "PNG",
+   "SVG"
+  ],
+  "rules": "容錯 L約7%/M約15%/Q約25%/H約30%；放 Logo 自動拉到最高容錯；靜態碼不轉址不過期",
+  "ai_role": "",
+  "non_ai_fallback": "qrcode 函式庫加 canvas/SVG，純前端。",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "本站也可直接用現成 QR 函式庫。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "remit-match",
+  "name": "匯款對帳小幫手",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "貼上訂單清單與網銀入帳明細，依金額與匯款帳號後五碼配對，分出已付、未付、金額不符、重複匯款與找不到訂單。",
+  "inputs": [
+   "訂單清單(編號/姓名/應付金額/後五碼)",
+   "銀行入帳明細 CSV/貼上",
+   "欄位對應"
+  ],
+  "outputs": [
+   "已付/未付/金額不符/重複匯款/無法判定/找不到訂單",
+   "未付名單",
+   "對帳 CSV"
+  ],
+  "rules": "1.金額相同且後五碼相同=已付確定(先做)；2.同後五碼同金額第二筆=重複匯款；3.後五碼同金額不同=金額不符(算多/少付)，同後五碼分次合計剛好算已付請確認；4.訂單無後五碼且該金額唯一=已付但只靠金額請確認；5.同金額多筆分不出=無法判定列候選；剩餘入帳=找不到訂單，剩餘訂單=未付；一筆入帳只配一張訂單；每邊上限2萬列；不支援xlsx",
+  "ai_role": "",
+  "non_ai_fallback": "純前端 CSV 解析與配對演算法。",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "各銀行格式不同，需欄位對應 UI。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "restaurant-content-calendar",
+  "name": "社群內容月曆排程器",
+  "category": "restaurant",
+  "kind": "ai-core",
+  "core_function": "依店型與每週篇數排出一個月的餐廳社群貼文，四類內容輪播，每篇附發文日、標題、文案骨架與平台時間。",
+  "inputs": [
+   "店型",
+   "每週篇數(2-5)",
+   "週數(1-4)"
+  ],
+  "outputs": [
+   "依週分組貼文排程",
+   "標題與文案骨架",
+   "建議平台與時間",
+   "CSV匯出"
+  ],
+  "rules": "四類固定輪播：菜色故事/後場幕後/顧客見證/限時活動；僅限時活動與菜色故事帶「加 LINE 享○○」導流句，見證與幕後用柔性互動；預設每週3篇排4週，總篇數上限20",
+  "ai_role": "生成各篇標題與文案骨架",
+  "non_ai_fallback": "輪播排程與骨架全用範本，依店型換填空詞，幾乎可純前端。",
+  "feasibility": "low",
+  "evidence": "四類內容固定輪播...每篇附文案骨架",
+  "notes": "排程邏輯為確定性，AI 只填文案；可視為 frontend+ai-addon，不確定。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "restaurant-quiz-funnel",
+  "name": "LINE 心理測驗導購產生器",
+  "category": "restaurant",
+  "kind": "ai-core",
+  "core_function": "輸入 2-5 個商品與測驗主題，生成選項一對一對應商品的 LINE 心理測驗、性格解答、生圖 prompt 與關鍵字自動回覆對照表。",
+  "inputs": [
+   "2-5個商品",
+   "測驗主題(財運/性格/今日運勢/戀愛)"
+  ],
+  "outputs": [
+   "測驗題目與選項",
+   "性格解答加導購CTA",
+   "每選項生圖prompt",
+   "關鍵字→自動回覆對照表"
+  ],
+  "rules": "選項數=商品數，一對一不重複對應；顧客回傳英文字母觸發對應解答",
+  "ai_role": "生成測驗內容與解答文案",
+  "non_ai_fallback": "測驗範本庫加選項→商品對應表，自動產生關鍵字回覆表。",
+  "feasibility": "medium",
+  "evidence": "每個選項一對一對應一個商品",
+  "notes": "對應表可確定性產生；解答文字靠範本庫。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "restaurant-reservation",
+  "name": "餐廳訂位話術產生器",
+  "category": "restaurant",
+  "kind": "ai-core",
+  "core_function": "依店型、客單價與翻桌策略產出訂位接收、確認、提醒、no-show、餐後感謝與邀評共 6 段 LINE/電話話術與評論回應模板。",
+  "inputs": [
+   "店型",
+   "客單價",
+   "翻桌策略"
+  ],
+  "outputs": [
+   "6段訂位SOP話術",
+   "LINE加好友引導",
+   "5種評論回應模板"
+  ],
+  "rules": "",
+  "ai_role": "生成客製話術",
+  "non_ai_fallback": "6 段話術範本加店型/客單價變數填空。",
+  "feasibility": "low",
+  "evidence": "AI 產 LINE / 電話訂位完整 SOP",
+  "notes": "舊風格頁；範本填空可達成。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "restaurant-review-reply",
+  "name": "餐廳評論回覆與邀評小卡產生器",
+  "category": "restaurant",
+  "kind": "ai-core",
+  "core_function": "貼上 Google 評論依星等生成 3 版客製回覆，並產出桌邊邀評小卡文案、店員話術與 QR 擺放建議。",
+  "inputs": [
+   "Google 評論原文",
+   "星等(可留空)",
+   "店家資訊"
+  ],
+  "outputs": [
+   "3版回覆",
+   "邀評小卡文案",
+   "店員口說話術",
+   "QR擺放建議"
+  ],
+  "rules": "好評具體感謝+邀回訪；負評順序：先道歉→承認→說明改善→邀私訊，公開不寫賠償金額；邀評不附折扣贈品(Google 不允許以好處換評論)",
+  "ai_role": "依評論內容客製回覆",
+  "non_ai_fallback": "情緒詞判星等，好評/負評範本填空，使用者自行改寫具體細節。",
+  "feasibility": "low",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "評論回覆需貼合內容，範本版品質較低。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "restaurant-segment-broadcast",
+  "name": "四類客人分眾推播產生器",
+  "category": "restaurant",
+  "kind": "ai-core",
+  "core_function": "輸入活動後，為新客/熟客/沉睡客/VIP 各生成一版 LINE 推播，附分眾標籤、發送時機與字數控制。",
+  "inputs": [
+   "本次活動",
+   "客單價",
+   "店型"
+  ],
+  "outputs": [
+   "四版推播文案",
+   "建議分眾標籤條件",
+   "發送時機",
+   "字數控制"
+  ],
+  "rules": "新客給體驗降門檻、熟客專屬感、沉睡客限時喚回(一檔只單發一次)、VIP尊榮；客單價控制誘因深度",
+  "ai_role": "生成四版文案",
+  "non_ai_fallback": "四客群範本加活動名/誘因金額填空，誘因上限依客單價比例計算。",
+  "feasibility": "low",
+  "evidence": "新客/熟客/沉睡客/VIP 四版 LINE 推播",
+  "notes": "誘因比例規則同 restaurant-welcome 的 5%。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "restaurant-welcome",
+  "name": "加好友歡迎訊息產生器",
+  "category": "restaurant",
+  "kind": "ai-core",
+  "core_function": "生成親切、活潑、簡潔 3 版 LINE 加好友歡迎訊息，並建議含成本與核銷方式的小誘因。",
+  "inputs": [
+   "店型",
+   "客群",
+   "客單價(選填)"
+  ],
+  "outputs": [
+   "3版歡迎訊息",
+   "2-3個小誘因(成本/原因/核銷)"
+  ],
+  "rules": "歡迎語+一句店家特色+小誘因+下一步引導；誘因成本控制在客單價5%內；首次折扣建議固定金額而非打折(九折已佔一成)；LINE 歡迎訊息數量上限(頁面截斷)",
+  "ai_role": "生成訊息與誘因建議",
+  "non_ai_fallback": "三種語氣範本加誘因庫，成本=客單價×5% 自動篩選。",
+  "feasibility": "low",
+  "evidence": "每次用掉一次全站每日免費 AI 額度",
+  "notes": "LINE 訊息數上限與費用規則需另確認。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "return-analysis",
+  "name": "退貨率分析器",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "上傳退貨數據，找出退貨率最高商品與主要退貨原因，看月度趨勢並給降低退貨建議。",
+  "inputs": [
+   "退貨數據 CSV(商品/原因/月份)"
+  ],
+  "outputs": [
+   "退貨原因分類佔比",
+   "高退貨商品排行",
+   "月度趨勢",
+   "改善建議"
+  ],
+  "rules": "同業參考：台灣電商平均退貨率約 5-10%，服飾 15-20%，3C 3-5%；對症下藥(描述不符→優化圖文、尺寸→尺寸表、品質→出貨檢驗)",
+  "ai_role": "產生降低退貨改善建議",
+  "non_ai_fallback": "CSV 彙總統計加原因→建議對照表。",
+  "feasibility": "low",
+  "evidence": "上傳退貨數據...AI 建議改善方案",
+  "notes": "舊版型；退貨率參考值為經驗值非官方。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "return-analyzer",
+  "name": "退貨健檢分類器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼上退貨原因或客服對話，自動分到尺寸、品質、照騙、物流損壞、送錯商品等類，統計佔比並指出該修的環節與優先序。",
+  "inputs": [
+   "退貨紀錄(一行一筆)",
+   "商品品類"
+  ],
+  "outputs": [
+   "分類統計與佔比",
+   "業界水位對照",
+   "根因與修正環節",
+   "改善優先序"
+  ],
+  "rules": "類別：尺寸問題/品質落差/照騙落差/物流損壞/送錯商品/其他；各類加總須等於總筆數；業界水位為區間估算(如服飾尺寸因素常佔三到五成)；建議10筆以上",
+  "ai_role": "語意分類口語紀錄並歸納根因",
+  "non_ai_fallback": "關鍵字詞庫分類(破損/太小/色差)加使用者手動校正，佔比自動算。",
+  "feasibility": "medium",
+  "evidence": "AI 自動分類統計：尺寸問題/品質落差...",
+  "notes": "關鍵字分類可涵蓋多數但口語歧義較多，不確定歸 ai-core。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "return-policy",
+  "name": "退換貨政策產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依商品類別與平台產生符合消保法的退換貨政策全文、各平台格式與爭議處理指南。",
+  "inputs": [
+   "商品類別",
+   "平台"
+  ],
+  "outputs": [
+   "退換貨政策全文",
+   "各平台格式",
+   "爭議處理指南",
+   "客服快速回覆"
+  ],
+  "rules": "網購 7 天鑑賞期(無條件退貨)，生鮮食品、個人衛生用品、客製化商品等有例外；依商品類別標示適用條款",
+  "ai_role": "產生政策全文與客服回覆",
+  "non_ai_fallback": "依類別選用條款範本(7天鑑賞期與例外清單)，確定性組裝。",
+  "feasibility": "low",
+  "evidence": "根據商品類別和平台，產生...政策全文",
+  "notes": "舊版型；法規例外清單需定期核對消保法與通訊交易解除權合理例外情事適用準則，非法律意見。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "revenue-backcast",
+  "name": "營收目標全通路反推器",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "填目標月營收與各通路流量、轉換率、客單價，反推各通路要補多少流量、轉換或客單才達標，並排序最好補的通路。",
+  "inputs": [
+   "目標月營收",
+   "各通路月流量",
+   "轉換率%",
+   "客單價"
+  ],
+  "outputs": [
+   "現況合計與目標倍數",
+   "缺口通路排序",
+   "三個槓桿各要補到多少",
+   "一個月做不做得到的判斷"
+  ],
+  "rules": "通路營收=流量×轉換率×客單價；目標倍數=目標/現況合計；單槓桿所需倍數相同(三選一)；多槓桿用乘法非加法(各加兩成=1.2³≈1.73倍)；超過兩倍提示單靠優化到不了；槓桿順序客單價→轉換率→流量為經驗順序",
+  "ai_role": "",
+  "non_ai_fallback": "純公式。",
+  "feasibility": "low",
+  "evidence": "零 AI 不耗額度、不用登入",
+  "notes": "兩槓桿一起動各加幅度=倍數開方。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "review-alert",
+  "name": "AI 差評預警分析",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼上近期買家評價，偵測情緒趨勢、問題分類與預警等級並建議應對策略。",
+  "inputs": [
+   "買家評價文字(蝦皮/MOMO/PChome/Google)",
+   "評分"
+  ],
+  "outputs": [
+   "情緒趨勢",
+   "問題分類歸因(品質/物流/服務)",
+   "預警等級",
+   "應對建議與回覆範本"
+  ],
+  "rules": "分析情緒傾向、關鍵問題詞頻、評分趨勢變化，負面趨勢上升時預警",
+  "ai_role": "情緒與問題分類、預警判定",
+  "non_ai_fallback": "情緒詞典加關鍵詞頻、評分移動平均，閾值觸發預警。",
+  "feasibility": "medium",
+  "evidence": "AI 偵測負面趨勢、品質問題信號",
+  "notes": "詞頻與評分趨勢可確定性計算，語意分類精度較低；舊版型。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "review-reply",
+  "name": "買家評價回覆產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "貼上買家評價，判斷情緒與星等並生成 3 種口吻的公開回覆與差評挽回策略。",
+  "inputs": [
+   "買家評價原文",
+   "星等"
+  ],
+  "outputs": [
+   "3種語氣回覆",
+   "差評挽回策略",
+   "話術升級建議",
+   "不能說的話提醒"
+  ],
+  "rules": "差評回覆四段：感謝留評→點出具體問題→補救動作→邀私訊並說明回覆時間；一次處理一則；蝦皮回覆送出後不可修改",
+  "ai_role": "產生客製化回覆",
+  "non_ai_fallback": "好評/差評四段式範本填空加禁語清單。",
+  "feasibility": "low",
+  "evidence": "貼上買家評價，AI 判斷情緒和星等",
+  "notes": "蝦皮回覆規則可能變動。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "review-request-designer",
+  "name": "評論索取 SOP 設計師",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依品類給出請評論最佳時機，並產出 EDM/LINE/SMS 三頻道話術、二次提醒與 QR 線下版。",
+  "inputs": [
+   "品類",
+   "客單",
+   "是否需使用週期",
+   "邀評訴求"
+  ],
+  "outputs": [
+   "最佳時機",
+   "三頻道話術",
+   "二次提醒",
+   "QR線下版",
+   "回收率估算"
+  ],
+  "rules": "依品類決定時機(5-7天/21天/30天；保養21天、3C 14天)；不以折扣積分抽獎換評論(Google 政策)；回收率=評論數÷出貨訂單數",
+  "ai_role": "生成話術與回收率估算",
+  "non_ai_fallback": "品類→天數對照表加三頻道範本，回收率公式自算。",
+  "feasibility": "low",
+  "evidence": "依品類決定請評論時機，三頻道並用",
+  "notes": "時機對照可確定性，話術為範本；估算標明為估算。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "rfm",
+  "name": "會員 RFM 分群分析",
+  "category": "crm",
+  "kind": "frontend+ai-addon",
+  "core_function": "上傳訂單 CSV 自動算 R/F/M 並分成 VIP、活躍、沉睡、流失等客群，並給再行銷建議。",
+  "inputs": [
+   "訂單 CSV(會員/日期/金額)"
+  ],
+  "outputs": [
+   "R/F/M 數值",
+   "約10個客群分類",
+   "各群人數與金額",
+   "CSV匯出",
+   "再行銷建議"
+  ],
+  "rules": "R=最近消費時間、F=消費頻率、M=消費金額；VIP給專屬優惠、潛力客加強推薦、沉睡客喚醒券、新客設計回購誘因",
+  "ai_role": "再行銷策略建議",
+  "non_ai_fallback": "分位數打分(1-5)與分群規則表，策略建議用對照範本。",
+  "feasibility": "medium",
+  "evidence": "上傳訂單 CSV，自動計算 RFM 分群",
+  "notes": "頁面稱 10 群/案例稱 8 群，具體切分規則未公開。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "roi-calculator",
+  "name": "KOL 合作 ROI 計算器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "用毛利而非營收計算多位 KOL 合作的真實 ROI，含贈品成本，給續約/邊緣/不划算判定。",
+  "inputs": [
+   "毛利率",
+   "合作費用",
+   "贈品成本",
+   "帶來訂單數",
+   "帶來營收"
+  ],
+  "outputs": [
+   "淨利",
+   "ROI",
+   "續約燈號",
+   "整體損益兩平營收",
+   "比較表CSV"
+  ],
+  "rules": "ROI=(營收×毛利率-總成本)÷總成本；總成本=合作費+贈品成本(成本價×數量)；ROI>=30%綠燈(續約)，0~30%黃燈(邊緣)，<0紅燈(不划算)",
+  "ai_role": "",
+  "non_ai_fallback": "純公式。",
+  "feasibility": "low",
+  "evidence": "本機計算,不耗 AI 額度",
+  "notes": "損益兩平營收=總成本/毛利率。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "run-of-show",
+  "name": "活動流程表產生器",
+  "category": "other",
+  "kind": "frontend+ai-addon",
+  "core_function": "填活動類型、時段、環節與人力角色，排出當天時間軸、前置準備清單與備案，並逐列檢查時間衝突。",
+  "inputs": [
+   "活動類型",
+   "日期",
+   "起訖時間",
+   "場地類型",
+   "主要環節(含固定時間)",
+   "人力角色與人數",
+   "預估人潮",
+   "其他條件"
+  ],
+  "outputs": [
+   "時間軸(時間/環節/角色/物品)",
+   "前一週/前一天/當天準備清單",
+   "下雨遲到設備故障人潮備案",
+   "衝突檢查"
+  ],
+  "rules": "時間順序/重疊/超時/同一角色分身由程式逐列檢查；固定時間照排不移動；結束早於開始視為跨夜；沒寫的場地規定列入還要確認的事",
+  "ai_role": "排出時間軸、準備清單與備案",
+  "non_ai_fallback": "活動類型範本加時間檢查，備案用固定清單。",
+  "feasibility": "medium",
+  "evidence": "時間檢查在你的瀏覽器裡跑，不另外耗額度",
+  "notes": "分類 other(活動企劃)；排程與檢查可確定性，內容用範本，介於 addon 與 ai-core，不確定。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "s2tw",
+  "name": "簡體轉繁體（台灣用語）",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "把簡體商品資料轉成繁體並換成台灣用語，列出替換詞可逐一取消，可切換只轉字不換詞。",
+  "inputs": [
+   "簡體文字",
+   "轉換模式",
+   "是否加電商補充詞表",
+   "臺/台選項"
+  ],
+  "outputs": [
+   "繁體文字",
+   "替換詞清單(含請確認標記)"
+  ],
+  "rules": "opencc-js(MIT)加 opencc-data(Apache-2.0)詞表；補充電商詞表 46 詞(充電寶→行動電源、保質期→保存期限、包郵等)；預設臺→台；彎引號預設不轉；易換過頭詞(支持/程序/項目/菜單/運行/文件/窗口/查看/優化)標請確認",
+  "ai_role": "",
+  "non_ai_fallback": "opencc-js 純前端，額外補詞表。",
+  "feasibility": "low",
+  "evidence": "全程在瀏覽器執行，文字不上傳",
+  "notes": "詞表需維護；可直接引入 opencc-js。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "sales-pitch",
+  "name": "銷售話術產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依單一客戶資料從 2-4 個候選商品選出最適合者，並寫出個人化提案與 LINE/Email/電話三版成交腳本。",
+  "inputs": [
+   "客戶資料(年齡/職業/購買歷史/偏好)",
+   "2-4個候選商品"
+  ],
+  "outputs": [
+   "推薦商品與理由、信心度",
+   "破冰/核心提案/異議處理/行動呼籲",
+   "三版腳本",
+   "建議發送時機",
+   "Markdown/純文字匯出"
+  ],
+  "rules": "評價、數據、價格只用使用者提供的資料",
+  "ai_role": "選品推薦與腳本生成",
+  "non_ai_fallback": "產生 prompt 或用標籤匹配分數選品加腳本範本。",
+  "feasibility": "low",
+  "evidence": "AI 先選出最適合這位客戶的商品",
+  "notes": "僅 AI 能做到個人化。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "schema-generator",
+  "name": "Schema.org 結構化資料產生器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "圖形化填寫後產生 Product、FAQPage、Article、LocalBusiness、Organization、BreadcrumbList 六種 JSON-LD 與 script 標籤。",
+  "inputs": [
+   "六種類型的欄位(名稱/價格/FAQ 問答/地址等)"
+  ],
+  "outputs": [
+   "JSON-LD",
+   "可複製的 script 標籤"
+  ],
+  "rules": "六類 Schema.org 型別；建議放 head；同頁可放多個，各用獨立 script；以 Google Rich Results Test 驗證",
+  "ai_role": "",
+  "non_ai_fallback": "純前端表單轉 JSON。",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "可再加必填欄位檢查。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "scv",
+  "name": "SCV 會員視圖",
+  "category": "crm",
+  "kind": "frontend",
+  "core_function": "上傳訂單 CSV，依 email 合併為一人一列，算 RFM、CLV、生命週期分群、流失風險，輸出九宮格、VIP 榜與沉睡名單。",
+  "inputs": [
+   "訂單 CSV(email/日期/金額/通路)"
+  ],
+  "outputs": [
+   "會員一人一行視圖",
+   "RFM 九宮格",
+   "CLV 與流失風險分數",
+   "生命週期5階段",
+   "VIP榜與挽回名單下載"
+  ],
+  "rules": "依 email 合併；日期認得 2026-11-03、2026/11/03、2026年11月3日與民國年；CLV、流失風險、5階段的公式頁面未公開",
+  "ai_role": "",
+  "non_ai_fallback": "純前端 CSV 解析與統計；資料存 IndexedDB/localStorage。",
+  "feasibility": "medium",
+  "evidence": "純前端運算不上傳；這支不經過 AI",
+  "notes": "頁面稱 CSV 存在瀏覽器；CLV/流失風險公式需自訂。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "sentiment-analyzer",
+  "name": "社群輿情分析器",
+  "category": "analytics",
+  "kind": "ai-core",
+  "core_function": "貼入社群留言，分析情緒光譜、關鍵字、競品提及、危機訊號與品牌健康分數。",
+  "inputs": [
+   "IG/FB/Threads/PTT/Dcard 留言(每則一行，30則以上)"
+  ],
+  "outputs": [
+   "6種情緒光譜",
+   "關鍵字雲",
+   "競品提及",
+   "危機訊號分級",
+   "品牌健康分"
+  ],
+  "rules": "建議 30 則以上，50-200 則最具代表性",
+  "ai_role": "情緒與危機語意判斷",
+  "non_ai_fallback": "情緒詞典加關鍵詞頻與競品名單比對(使用者提供)。",
+  "feasibility": "medium",
+  "evidence": "AI 分析正負情緒、情緒光譜",
+  "notes": "詞典式情緒判斷準確度有限(反諷等)。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "seo-longform",
+  "name": "部落格 SEO 長文產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入關鍵字生成 3500-5000 字 SEO 長文，含 H2/H3 結構、TL;DR、FAQ 與 E-E-A-T 訊號。",
+  "inputs": [
+   "關鍵字"
+  ],
+  "outputs": [
+   "長文",
+   "H2/H3 結構",
+   "每節TL;DR與Quick Answer",
+   "FAQ",
+   "Schema建議"
+  ],
+  "rules": "",
+  "ai_role": "全文生成",
+  "non_ai_fallback": "產生文章大綱範本與 SEO 檢查清單，或輸出 prompt 讓使用者貼到自己的 AI。",
+  "feasibility": "low",
+  "evidence": "輸入關鍵字，AI 產出 3500-5000 字",
+  "notes": "長文只有 AI 能寫，靜態版建議只做大綱/prompt。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "shift-scheduler",
+  "name": "門市與兼職排班表",
+  "category": "hr",
+  "kind": "frontend",
+  "core_function": "填每個時段需求人數與每人可上時段，貪婪法排出一週班表草稿與工時，並依勞基法提醒連續上班、間隔、工時上限。",
+  "inputs": [
+   "時段(上下班/休息)",
+   "每日各時段需求人數",
+   "人員與可上時段",
+   "每週上限",
+   "上週結尾連上幾天",
+   "週一日期"
+  ],
+  "outputs": [
+   "一週排班草稿",
+   "每人工時",
+   "人力不足時段",
+   "勞基法提醒",
+   "CSV/文字/圖片匯出"
+  ],
+  "rules": "貪婪法：先排可上人數最少的時段，優先「優先排滿」者，再取工時占上限比例最低者，再做換人補救；草稿比法律保守：日<=8h、週<=40h(或自訂)、週<=5天、兩天間隔>=11h；提醒依據勞基法：每日正常8h含加班<=12h(第30、32條)、每週40h、每七天一例一休(第24、34、36條)、換班間隔11h(第34條)；部分工時適用勞動部注意事項",
+  "ai_role": "",
+  "non_ai_fallback": "純前端排程與規則檢查，資料存 localStorage。",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "條文查核日 2026-12-16，勞基法修法需追蹤；排班演算法為貪婪法。",
+  "batch": "B4",
+  "decision_note": ""
+ },
+ {
+  "path": "ship-date",
+  "name": "出貨工作天計算機",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "選下單日與備貨工作天數，扣掉週末與國定假日算出實際出貨日，也可反推最晚下單日，附 2027 全年放假一覽。",
+  "inputs": [
+   "下單日",
+   "備貨工作天數(0-90)",
+   "下單當天是否算第1天",
+   "模式(正算/反推)"
+  ],
+  "outputs": [
+   "出貨日",
+   "最晚下單日",
+   "可貼給客人的一句話",
+   "連假與每月上班天數一覽"
+  ],
+  "rules": "工作天=扣週末與國定假日；資料來源行政院人事行政總處辦公日曆表民國115、116年(2026-2027)，取得日2026-12-02；填0代表當天出貨(遇假日順延)；範圍2026-01-01~2027-12-31，2028 後尚未公告不推算；不含颱風停班",
+  "ai_role": "",
+  "non_ai_fallback": "靜態假日 JSON 加日期運算。",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "需台灣國定假日資料，每年更新；補班日需處理。",
+  "batch": "B4",
+  "decision_note": ""
+ },
+ {
+  "path": "ship-sla-check",
+  "name": "出貨時效檢查",
+  "category": "service",
+  "kind": "frontend",
+  "core_function": "貼上訂單清單與承諾出貨天數，算出每張應出貨期限，列出已超時與快到期的訂單，並依物流商或負責人比較準時率。",
+  "inputs": [
+   "訂單清單 CSV(下單時間/出貨時間/單號/物流商/負責人)",
+   "出貨期限天數",
+   "工作天或日曆天",
+   "截單時間",
+   "基準日"
+  ],
+  "outputs": [
+   "已超時與快超時訂單",
+   "分組準時率與平均出貨天數",
+   "CSV下載"
+  ],
+  "rules": "應出貨期限=下單日(過截單時間算隔天)往後數N天；工作天算法同出貨工作天計算機；出貨日在期限當天或以前算準時；未出貨：期限<基準日=已超時，=基準日或隔天=快超時；超時天數以日曆天；上限5萬列；假日資料同 ship-date；時間無時區視為台北",
+  "ai_role": "",
+  "non_ai_fallback": "純前端，重用 ship-date 假日資料。",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "與 ship-date 共用日曆資料。",
+  "batch": "B4",
+  "decision_note": ""
+ },
+ {
+  "path": "shipping",
+  "name": "物流成本比較器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "輸入包裹尺寸與重量，比較黑貓、新竹物流、7-11、全家、蝦皮店到店、郵局等物流費用與到貨時間，含免運門檻。",
+  "inputs": [
+   "長寬高",
+   "重量",
+   "月出貨量"
+  ],
+  "outputs": [
+   "各物流運費",
+   "到貨時間",
+   "免運門檻計算",
+   "月度成本",
+   "最佳方案"
+  ],
+  "rules": "實際重量與材積重量取較大值計費；材積重量=長×寬×高(cm)÷材積係數(各物流不同)",
+  "ai_role": "",
+  "non_ai_fallback": "靜態費率表加公式。",
+  "feasibility": "medium",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "費率表需定期人工更新，不是即時資料；舊版型。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "shipping-label-maker",
+  "name": "出貨標籤產生器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "貼上訂單清單批次產生含 CODE128 條碼與揀貨格位的出貨標籤，可每張一頁或 A4 十格列印。",
+  "inputs": [
+   "訂單清單(單號/收件人/品名/格位，逗號或tab分隔)",
+   "版型"
+  ],
+  "outputs": [
+   "出貨標籤(條碼)",
+   "可列印版面"
+  ],
+  "rules": "CODE128 條碼；版型：單張一頁或 A4 十格",
+  "ai_role": "",
+  "non_ai_fallback": "JsBarcode 加 CSS 列印版型。",
+  "feasibility": "low",
+  "evidence": "全程在瀏覽器本機完成，訂單資料不上傳",
+  "notes": "非各物流官方託運單格式。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "shopee-fee-calc",
+  "name": "蝦皮手續費試算器",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入售價與成本算出蝦皮各項手續費、實拿金額與毛利率，也可由目標利潤率反推建議售價，費率可自行修改。",
+  "inputs": [
+   "售價",
+   "商品成本",
+   "成交手續費%",
+   "金流費%",
+   "活動加成%",
+   "免運方案費%",
+   "蝦幣回饋%",
+   "目標利潤率"
+  ],
+  "outputs": [
+   "費用明細",
+   "實拿金額",
+   "毛利與毛利率",
+   "建議售價",
+   "(選用)AI定價建議"
+  ],
+  "rules": "實拿=售價×(1-總費率)；總費率=成交手續費+金流與系統處理費+活動加成+免運方案服務費(有加入)+蝦幣回饋；毛利率以售價為分母；建議售價=成本/(1-總費率-目標利潤率)，總費率+利潤率>=100%則不可能；預設範例 6%+2.5%+6.5%=15%",
+  "ai_role": "按鈕「AI 定價建議」建議是否進免運方案、湊整數定價",
+  "non_ai_fallback": "「有加入/沒加入免運」兩種各算一次比較毛利差；整數尾數規則建議。",
+  "feasibility": "low",
+  "evidence": "計算在瀏覽器本機完成,不上傳、不耗額度",
+  "notes": "預設費率需隨蝦皮公告更新。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "short-video-script",
+  "name": "短影音腳本產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "為 Reels/TikTok/Shorts 產出 2-3 版 15-60 秒腳本，每 3-5 秒一段含畫面、旁白、字卡、音樂、轉場、鉤子與 hashtag。",
+  "inputs": [
+   "商品/主題",
+   "平台",
+   "長度",
+   "(可選)爆款結構框架"
+  ],
+  "outputs": [
+   "2-3版腳本分鏡",
+   "Hook 強度評分",
+   "hashtag",
+   "A/B 測試點子"
+  ],
+  "rules": "前3秒必須有強鉤子(懸念/反差/痛點/數據衝擊)，不能「大家好我是xxx」；每3秒一段",
+  "ai_role": "生成腳本與 hook 評分",
+  "non_ai_fallback": "分鏡骨架範本(鉤子→痛點→示範→CTA)加使用者填空，或輸出 prompt。",
+  "feasibility": "low",
+  "evidence": "AI 產出 2-3 版本短影音腳本",
+  "notes": "hook 評分僅能用規則式啟發。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "sleep-detector",
+  "name": "沉睡用戶 SQL Helper",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依電商平台與沉睡天數，給出撈 N 天沒買會員的實際做法(Shopify 區隔條件、SHOPLINE/91APP 分群條件、WooCommerce/自架 SQL、CYBERBIZ 試算表公式)。",
+  "inputs": [
+   "電商平台",
+   "沉睡天數",
+   "會員等級",
+   "總會員數"
+  ],
+  "outputs": [
+   "各平台撈名單做法(可複製)",
+   "名單欄位建議",
+   "沉睡名單規模估算"
+  ],
+  "rules": "SHOPLINE 與 91APP 不能下 SQL，給後台分群條件；名單規模以總會員數乘假設比例估算，未讀訂單資料",
+  "ai_role": "依平台生成操作說明與 SQL",
+  "non_ai_fallback": "各平台範本表，用天數/等級變數代入 SQL 與條件字串，純模板即可。",
+  "feasibility": "low",
+  "evidence": "AI 依平台給實際做得到的做法",
+  "notes": "全部可模板化；各平台後台介面需定期維護。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "social-cover-maker",
+  "name": "社群封面製作器",
+  "category": "other",
+  "kind": "frontend+ai-addon",
+  "core_function": "在 6 個社群平台正確尺寸的畫布上套範本編輯封面，顯示安全區輔助線並下載 PNG/WebP/JPEG。",
+  "inputs": [
+   "平台尺寸",
+   "範本",
+   "文字/Logo/顏色",
+   "(選用)AI 背景"
+  ],
+  "outputs": [
+   "封面圖片",
+   "安全區輔助線"
+  ],
+  "rules": "尺寸：FB 820×312、LinkedIn 1584×396、YouTube 2560×1440、X 1500×500、IG Stories 1080×1920、Threads 1080×1080；安全區：FB 手機中央 640×360、YouTube 手機中央 1546×423",
+  "ai_role": "AI 生成背景圖",
+  "non_ai_fallback": "canvas 範本編輯加現成漸層/素材背景。",
+  "feasibility": "medium",
+  "evidence": "內建 8 款範本、AI 生成背景、安全區提示",
+  "notes": "分類 other(設計工具)；需 canvas 編輯器；AI 生圖無法離線。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "social-post",
+  "name": "社群貼文產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入商品或活動資訊，為 IG/FB/LINE/Threads 各平台生成貼文，含 hashtag 與最佳發文時間。",
+  "inputs": [
+   "商品或活動資訊",
+   "平台",
+   "目的"
+  ],
+  "outputs": [
+   "多平台貼文",
+   "hashtag",
+   "發文時間建議"
+  ],
+  "rules": "依各平台字數限制與風格調整；區分品牌標籤與通用標籤",
+  "ai_role": "生成貼文與 hashtag",
+  "non_ai_fallback": "各平台字數限制與結構範本填空，hashtag 用分類詞庫。",
+  "feasibility": "low",
+  "evidence": "AI 為各平台產生最適貼文格式",
+  "notes": "舊版型。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "social-rewriter",
+  "name": "社群多平台改寫器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "把八行事實清單或一篇底稿改寫成 FB 長文、IG caption、Threads 短串、LINE 推播、EDM 五種版本。",
+  "inputs": [
+   "八行事實(是什麼/給誰/時間/地點/價格/限制/賣點/行動)或底稿"
+  ],
+  "outputs": [
+   "FB長文(200-400字)",
+   "IG caption+Hashtag",
+   "Threads短串",
+   "LINE推播+emoji",
+   "EDM信件"
+  ],
+  "rules": "事實清單模式：清單沒有的內容一律不准出現，缺少的用中括號佔位符標出；各平台字數限制",
+  "ai_role": "改寫成各平台語氣",
+  "non_ai_fallback": "依事實欄位套用五平台範本填空，缺漏以【】占位。",
+  "feasibility": "low",
+  "evidence": "清單裡沒有的一律不准出現，缺的用中括號",
+  "notes": "事實清單範本化是很好的非 AI 版本。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "soho-pricing",
+  "name": "SOHO 接案報價計算機",
+  "category": "finance",
+  "kind": "ai-core",
+  "core_function": "依案型、經驗與交期估出市場 25/50/75% 分位行情與建議報價，並產出報價信、拒絕砍價話術、合約條款、時薪體檢與風險分數。",
+  "inputs": [
+   "案型(設計/工程/文案/剪輯/顧問)",
+   "經驗",
+   "交期",
+   "案件範圍"
+  ],
+  "outputs": [
+   "市場三段行情",
+   "建議報價與結構",
+   "Email報價信",
+   "3組拒絕砍價話術",
+   "合約條款",
+   "時薪體檢",
+   "專案風險分數"
+  ],
+  "rules": "市場行情參考台灣 2024-2026 SOHO 接案實務(104 外包、Fiverr Taiwan、接案社團)，以 25/50/75% 分位對應新手/中階/資深",
+  "ai_role": "估行情與撰寫報價信、話術",
+  "non_ai_fallback": "案型×經驗的行情對照表加急件加成公式，信件話術範本填空。",
+  "feasibility": "medium",
+  "evidence": "AI 算市場 25/50/75% 分位行情 + 建議報價",
+  "notes": "行情數據為估算且無來源明細；介於 ai-core 與 addon，不確定。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "srt-maker",
+  "name": "口播稿轉 SRT 字幕檔",
+  "category": "copywriting",
+  "kind": "frontend",
+  "core_function": "把口播稿依中文語速與標點斷句、算好時間軸，下載 SRT 或 VTT，可配合影片長度反推語速。",
+  "inputs": [
+   "口播稿",
+   "語速",
+   "每行最多字數",
+   "起始偏移",
+   "句末停頓",
+   "影片長度(選填)"
+  ],
+  "outputs": [
+   "SRT 檔",
+   "VTT 檔",
+   "字幕行數與字數統計"
+  ],
+  "rules": "語速：慢 240/正常 300/快 360 字/分(不含標點)；可用影片長度反推語速；手機直式建議每行 13-18 字，預設 16；依標點斷句",
+  "ai_role": "",
+  "non_ai_fallback": "純前端斷句與時間軸計算。",
+  "feasibility": "low",
+  "evidence": "全部在你的瀏覽器計算，稿子不會上傳、不呼叫 AI",
+  "notes": "可考慮 CJK 禁則處理標點。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "stock-planner",
+  "name": "庫存備貨計算機",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "由日均銷量、波動與補貨天數算安全庫存、再訂購點與每次叫貨量，並用報童模型算檔期備貨量。",
+  "inputs": [
+   "日均銷量",
+   "銷量波動(低/中/高)",
+   "補貨前置天數",
+   "服務水準",
+   "補貨週期",
+   "檔期悲觀/最可能/樂觀銷量",
+   "毛利",
+   "壓貨成本"
+  ],
+  "outputs": [
+   "安全庫存",
+   "再訂購點",
+   "每次叫貨量",
+   "白話結論",
+   "檔期備貨量"
+  ],
+  "rules": "日標準差σ=波動係數×日均銷量；SS=z×σ×√前置天數；ROP=日均×前置天數+SS；叫貨量=日均×補貨週期；z值：90%=1.28、95%=1.65、99%=2.33；報童模型關鍵比率=毛利/(毛利+壓貨成本)取需求分位數；三點估計μ=(悲觀+4×最可能+樂觀)/6，σ=(樂觀-悲觀)/6；波動係數低/中/高對應的數值頁面未列(範例中中=0.4)",
+  "ai_role": "AI 白話解讀結果",
+  "non_ai_fallback": "模板化白話結論。",
+  "feasibility": "low",
+  "evidence": "計算在瀏覽器本機完成；AI 白話解讀",
+  "notes": "需常態分位函數(可查表)。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "store-checkup",
+  "name": "電商與實體店體檢報告",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "回答 10 題診斷電商或實體店健康度，產出分數、六維度雷達圖與改善建議及分享圖卡。",
+  "inputs": [
+   "10 題問卷(電商或實體店兩套)"
+  ],
+  "outputs": [
+   "健康分數",
+   "六維度雷達圖",
+   "改善建議",
+   "實體店7件明天可做的事",
+   "分享圖卡"
+  ],
+  "rules": "對照同業標準計分：90以上優秀、70-89良好、50-69待改善、50以下立即處理；實體店六維度：店面力/線上曝光力/口碑評價力/內容力/顧客留存力/數據力",
+  "ai_role": "個人化改善建議",
+  "non_ai_fallback": "每題選項固定配分，弱項對應預寫建議庫。",
+  "feasibility": "medium",
+  "evidence": "AI 產出健康分數、六維度雷達圖與個人化改善建議",
+  "notes": "評分疑似規則式，AI 角色不確定；題庫與建議庫需自撰。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "store-efficiency",
+  "name": "門市坪效與時段效率計算機",
+  "category": "analytics",
+  "kind": "frontend",
+  "core_function": "由坪數、租金與各時段營收和在班人數算坪效、每小時與每人時營收，並標出虧錢與無法分攤租金的時段。",
+  "inputs": [
+   "坪數",
+   "月租金",
+   "其他固定成本",
+   "變動成本率%",
+   "每人每小時人力成本",
+   "營業時段",
+   "各時段平均營收(按星期/平日假日/不分)或 POS 明細",
+   "在班人數"
+  ],
+  "outputs": [
+   "每坪月營收",
+   "每小時營收",
+   "每人時營收",
+   "各時段貢獻",
+   "紅黃色標示時段"
+  ],
+  "rules": "坪效=平均月營收÷坪數；平均月營收=一週營收×52÷12；每小時營收=營收÷營業時數；每人時營收=營收÷(在班人數×時數)；固定成本依營業時數平均分攤；紅=扣變動成本與人力後為負，黃=為正但不足分攤租金；無業界標準",
+  "ai_role": "",
+  "non_ai_fallback": "純前端；POS 貼上需依星期幾與時段彙總。",
+  "feasibility": "medium",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "分類為 finance 或 restaurant 皆可。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "subscription-box-recommender",
+  "name": "訂閱箱方案設計器",
+  "category": "product",
+  "kind": "ai-core",
+  "core_function": "輸入品類、月費、SKU 池與主客群，產出 S/M/L 三層箱型、個人化推薦邏輯、新品輪換比例、跳箱換貨條款、首箱特惠與估算 churn/LTV。",
+  "inputs": [
+   "品類(保健/零食/美妝/咖啡/寵物)",
+   "月費",
+   "SKU池",
+   "主客群"
+  ],
+  "outputs": [
+   "S/M/L箱型結構",
+   "推薦邏輯",
+   "新品輪換比例",
+   "跳箱/換貨/暫停/取消條款",
+   "首箱特惠",
+   "估算churn與LTV"
+  ],
+  "rules": "網路訂閱屬通訊交易，消保法第19條七日解除權，例外須符合通訊交易解除權合理例外情事適用準則並事先告知；churn/LTV/CAC 是 AI 依條件估算，未用訂單資料",
+  "ai_role": "生成設計建議與估算指標",
+  "non_ai_fallback": "三層箱型範本加規則式輪換比例(如固定新品占比)，LTV=月費×毛利率/churn 公式可前端算。",
+  "feasibility": "medium",
+  "evidence": "產出的是設計建議,不串接訂閱或金流系統",
+  "notes": "不連動系統；法規條文需查證。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "subscription-designer",
+  "name": "訂閱制電商設計器",
+  "category": "finance",
+  "kind": "ai-core",
+  "core_function": "依商品、成本與目標客群設計訂閱制度：定價方案、MRR/LTV/churn 財務模型、客戶旅程、銷售頁文案與風險緩解。",
+  "inputs": [
+   "商品",
+   "成本",
+   "目標客群"
+  ],
+  "outputs": [
+   "3階定價",
+   "財務模型(MRR/ARR/LTV/churn)",
+   "客戶旅程",
+   "銷售頁文案",
+   "FAQ",
+   "風險緩解"
+  ],
+  "rules": "",
+  "ai_role": "生成方案與文案",
+  "non_ai_fallback": "三階定價公式(月/季/年折扣)加 MRR/LTV 試算與文案範本。",
+  "feasibility": "medium",
+  "evidence": "AI 設計訂閱制度：定價方案、財務模型",
+  "notes": "與 subscription-tier-designer 高度重疊。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "subscription-pricer",
+  "name": "訂閱定價計算機",
+  "category": "finance",
+  "kind": "frontend+ai-addon",
+  "core_function": "輸入商品成本、目標 churn 與月/季/年三種定價，算每方案 breakeven 月數、12 個月 LTV、年付折扣紅線與推薦定價結構。",
+  "inputs": [
+   "商品成本",
+   "目標churn%",
+   "月付/季付/年付價格",
+   "品類"
+  ],
+  "outputs": [
+   "breakeven月數",
+   "12個月LTV",
+   "年付折扣紅線",
+   "推薦定價結構",
+   "風險場景"
+  ],
+  "rules": "頁面未公開公式；可推：LTV=Σ(每月價格×存活率)-成本，存活率=(1-churn)^t；breakeven=首次累積毛利轉正的月數；年付折扣紅線=使折扣後月均毛利仍>=0",
+  "ai_role": "AI 產生報告與推薦結構",
+  "non_ai_fallback": "純公式計算(存活率與累積毛利)加規則式推薦。",
+  "feasibility": "low",
+  "evidence": "算出 breakeven 月數、12 個月 LTV",
+  "notes": "公式頁面未公開，是推論；頁面稱 AI 算但本質確定性，不確定。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "subscription-save-flow",
+  "name": "訂閱挽留腳本樹",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依商品、月費與流失率設計 5-7 個取消原因分支、對應挽留方案、暫停設定、d30/d60/d90 winback 計畫與預期挽留率。",
+  "inputs": [
+   "商品類型",
+   "月費",
+   "目前流失率",
+   "可給的挽留選項"
+  ],
+  "outputs": [
+   "取消原因分支樹",
+   "暫停設定",
+   "d30/d60/d90 winback 計畫",
+   "預期挽留率",
+   "P0/P1/P2行動項"
+  ],
+  "rules": "Recharge/Stay AI 做法；Recharge 稱降 churn 39%；健康挽留率 20-40%",
+  "ai_role": "生成分支與挽留話術",
+  "non_ai_fallback": "取消原因→挽留方案的固定對照表(太貴→折扣、用不完→暫停、不喜歡→換品)。",
+  "feasibility": "low",
+  "evidence": "每個原因對應 save offer + 暫停選項",
+  "notes": "對照表即可做出大部分價值。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "subscription-tier-designer",
+  "name": "訂閱模式設計器",
+  "category": "finance",
+  "kind": "ai-core",
+  "core_function": "為商品設計月/季/年等 2-4 階訂閱方案，含定價、福利、升降級邏輯與解約挽回 SOP。",
+  "inputs": [
+   "商品類別",
+   "預估LTV",
+   "訂閱頻次"
+  ],
+  "outputs": [
+   "2-4階方案",
+   "每階定價與福利",
+   "續訂誘因",
+   "升降級邏輯",
+   "暫停/降階/折扣挽回話術"
+  ],
+  "rules": "月繳吸引嘗鮮、季繳折 10-15%、年繳折 20-30%；挽回三層：暫停1-3個月→降階→特殊優惠；平均挽回 20-35%",
+  "ai_role": "設計方案與話術",
+  "non_ai_fallback": "折扣區間公式加挽回三層話術範本。",
+  "feasibility": "low",
+  "evidence": "AI 設計 2-4 階訂閱方案",
+  "notes": "舊版型。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "supplier-email",
+  "name": "供應商議價信產生器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "依報價、目標價、訂購量與合作期間產出首次/追蹤/最終三封議價信、比價話術與長期合約條件建議。",
+  "inputs": [
+   "報價",
+   "目標價",
+   "訂購量",
+   "合作期間",
+   "其他報價"
+  ],
+  "outputs": [
+   "三封議價信",
+   "比價話術",
+   "合約建議",
+   "底線計算"
+  ],
+  "rules": "議價信要素：合作誠意、訂購量承諾、市場價格佐證、期望條件、替代方案；除單價也談付款條件與帳期",
+  "ai_role": "撰寫信件與談判策略",
+  "non_ai_fallback": "三封信範本填空，議價空間以(報價-目標價)/報價 與階梯式讓步計算。",
+  "feasibility": "low",
+  "evidence": "輸入報價和目標價，AI 產生議價信件序列",
+  "notes": "舊版型。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "survey-builder",
+  "name": "滿意度問卷產生器",
+  "category": "service",
+  "kind": "ai-core",
+  "core_function": "依商品類型與調查目的生成 NPS+CSAT+CES 問卷題目、選項與後續追蹤建議，可複製到 Google 表單。",
+  "inputs": [
+   "商品類型",
+   "調查目的"
+  ],
+  "outputs": [
+   "問卷(8-12題)",
+   "問卷說明與感謝語",
+   "追蹤建議",
+   "Google Form 格式"
+  ],
+  "rules": "預設 8-12 題，建議不超過 15 題；控制 3 分鐘內完成；購買後 3-7 天發送",
+  "ai_role": "客製題目與文案",
+  "non_ai_fallback": "NPS/CSAT/CES 標準題庫加商品名變數代入。",
+  "feasibility": "low",
+  "evidence": "AI 生成 NPS + CSAT + CES 三種問卷範本",
+  "notes": "標準量表題可固定，AI 價值低；舊版型。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "tag-system",
+  "name": "會員標籤系統設計",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依產業、商品與銷售場景產生基本層/行為層/價值層三層會員標籤架構、命名規範、自動化規則與 RFM 對應表。",
+  "inputs": [
+   "產業",
+   "商品類型",
+   "銷售場景"
+  ],
+  "outputs": [
+   "3層標籤架構",
+   "命名規範",
+   "自動化規則",
+   "RFM分群對應表",
+   "標籤清單CSV"
+  ],
+  "rules": "三層：基本層/行為層/價值層",
+  "ai_role": "生成標籤與規則",
+  "non_ai_fallback": "各產業標籤庫範本與命名規則(層級_類別_值)，RFM 對應表固定。",
+  "feasibility": "low",
+  "evidence": "AI 產生 3 層標籤架構",
+  "notes": "範本庫可覆蓋。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "tax-calc",
+  "name": "營業稅試算器",
+  "category": "finance",
+  "kind": "frontend",
+  "core_function": "試算台灣電商營業稅：判斷免稅門檻與開立發票義務，計算一般稅額(銷項-進項)與小規模營業人查定課稅。",
+  "inputs": [
+   "營業額",
+   "進項稅額",
+   "營業人類型"
+  ],
+  "outputs": [
+   "應納營業稅",
+   "免稅門檻判斷",
+   "進項扣抵模擬",
+   "節稅建議"
+  ],
+  "rules": "一般營業人稅率5%，應納=銷項稅額-進項稅額；小規模營業人查定課稅稅率1%；月營業額超過8萬(貨物)或4萬(勞務)需辦稅籍登記",
+  "ai_role": "",
+  "non_ai_fallback": "公式加門檻判斷，純前端。",
+  "feasibility": "low",
+  "evidence": "這支不經過 AI，不需要登入也不消耗 AI 額度",
+  "notes": "門檻與稅率隨法規調整，需定期核對；舊版型。",
+  "batch": "B1",
+  "decision_note": ""
+ },
+ {
+  "path": "tax-id-checker",
+  "name": "統一編號驗證器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "依財政部新制規則檢查台灣統編 8 碼檢查碼，可批次；單筆通過後另向公司登記資料查名稱與登記現況。",
+  "inputs": [
+   "統一編號(單筆或批次)"
+  ],
+  "outputs": [
+   "檢查碼是否合法",
+   "(單筆)公司名稱與登記現況",
+   "商工登記連結"
+  ],
+  "rules": "各碼權重 1,2,1,2,1,2,4,1，乘積十位與個位相加後總和，可被5整除即合法(2023新制，舊號也合法)；第7碼為7時乘積28，十位和個位可算1或0兩種，任一可被5整除亦合法",
+  "ai_role": "",
+  "non_ai_fallback": "檢查碼純前端；公司登記查詢需後端或 CORS 允許的政府開放資料 API。",
+  "feasibility": "low",
+  "evidence": "檢查碼在瀏覽器計算；單筆送伺服器查登記",
+  "notes": "核心可純前端，登記現況查詢為外部資料(靜態站可能受 CORS 限制)，不確定。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "tax-id-generator",
+  "name": "統一編號產生器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "一鍵產生檢核碼合法的測試統編(1-50 筆)，並可即時驗證任一 8 碼統編是否合法。",
+  "inputs": [
+   "產生數量",
+   "待驗證的8碼統編"
+  ],
+  "outputs": [
+   "測試統編清單",
+   "驗證結果"
+  ],
+  "rules": "權重[1,2,1,2,1,2,4,1]，乘積逐位相加後總和可被5整除即合法(2023新制)，第7碼為7有特例；產生的號碼可能剛好是真實公司，僅供測試環境",
+  "ai_role": "",
+  "non_ai_fallback": "隨機產生後以檢核碼過濾，純前端。",
+  "feasibility": "low",
+  "evidence": "純前端運算、不上傳、不耗額度",
+  "notes": "與 tax-id-checker 可合併成同一頁。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "testimonial",
+  "name": "客戶見證收集器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "貼上好評素材，整理成官網/社群/廣告三種見證文案、使用者故事模板與影片見證問題腳本，並產生邀評信。",
+  "inputs": [
+   "好評素材",
+   "品牌/商品"
+  ],
+  "outputs": [
+   "三種格式見證文案",
+   "使用者故事",
+   "影片見證問題腳本",
+   "展示建議",
+   "好評邀請信"
+  ],
+  "rules": "邀請最佳時機為收貨後3-7天；見證放在商品描述之後、加入購物車之前；卡片含姓名、使用天數、具體改善數據",
+  "ai_role": "整理改寫評價素材",
+  "non_ai_fallback": "見證卡片版型範本與問題腳本清單，使用者貼原文自行編修。",
+  "feasibility": "low",
+  "evidence": "貼上好評素材，AI 整理為見證文案",
+  "notes": "舊版型；好評返現機制需注意平台政策。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "tier-discount-designer",
+  "name": "階梯折扣 + 買X送Y 設計器",
+  "category": "marketing",
+  "kind": "frontend+ai-addon",
+  "core_function": "試算滿額階梯折、買X送Y、第N件折三種促銷機制的 3 階門檻、利潤對照與預估參與率，並附蝦皮/momo/官網設定範例。",
+  "inputs": [
+   "平均客單價",
+   "毛利率",
+   "月訂單數(選填)",
+   "商品類型(選填)",
+   "促銷目標",
+   "機制偏好",
+   "主要通路"
+  ],
+  "outputs": [
+   "3階門檻建議",
+   "利潤對照表",
+   "預估參與率",
+   "平台設定範例"
+  ],
+  "rules": "公式未公開；利潤對照可由毛利率與折扣讓利推算",
+  "ai_role": "AI 給門檻建議與參與率預估",
+  "non_ai_fallback": "門檻=客單價×1.2/1.5/2 的規則，利潤=售價×毛利率-折扣額，參與率用固定假設。",
+  "feasibility": "medium",
+  "evidence": "一鍵試算 3 階門檻 + 利潤對照",
+  "notes": "參與率為 AI 估計；各平台後台設定截圖/步驟需維護。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "title-ab",
+  "name": "產品標題 A/B 變體機",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入產品名、賣點與平台，產出 5 種策略各 2 條共 10 個標題變體，附 CTR 預估、適用情境、平台適配雷達與禁忌字警告。",
+  "inputs": [
+   "產品名",
+   "賣點",
+   "平台"
+  ],
+  "outputs": [
+   "10條標題變體",
+   "CTR 預估分數(1-10自評)",
+   "平台適配雷達",
+   "禁忌字警告"
+  ],
+  "rules": "依蝦皮/momo/PChome/FB/IG 字數規範自動套用",
+  "ai_role": "生成標題變體並預估 CTR",
+  "non_ai_fallback": "標題句型庫(數字型、痛點型、場景型等)填空，字數與禁忌字用前端檢查。",
+  "feasibility": "low",
+  "evidence": "AI 一次產出 5 種策略各 2 條共 10 個標題",
+  "notes": "CTR 為 AI 自評，不是實測。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "title-scorer",
+  "name": "商品標題 SEO 評分器",
+  "category": "product",
+  "kind": "frontend+ai-addon",
+  "core_function": "貼上商品標題，從關鍵字覆蓋、長度、品牌詞位置、賣點、搜尋意圖五面向評分 0-100，並給 3 個改寫版本。",
+  "inputs": [
+   "商品標題",
+   "平台",
+   "目標關鍵字"
+  ],
+  "outputs": [
+   "總分0-100",
+   "五面向分數",
+   "關鍵字分析",
+   "3個改寫版本",
+   "多平台適配檢查"
+  ],
+  "rules": "五面向各20分共100：關鍵字覆蓋率、標題長度、品牌詞位置、賣點描述、搜尋意圖匹配；蝦皮建議60字內、MOMO 40字內；70分以上及格，低於60有明顯問題，80以上相當優化",
+  "ai_role": "改寫標題與意圖判斷",
+  "non_ai_fallback": "長度、關鍵字覆蓋、品牌詞位置、賣點詞典的規則評分，改寫改為建議清單。",
+  "feasibility": "low",
+  "evidence": "每個面向 20 分，總分 100 分",
+  "notes": "意圖匹配較難規則化；平台字數規範需更新。",
+  "batch": "B5",
+  "decision_note": ""
+ },
+ {
+  "path": "tov-designer",
+  "name": "品牌調性 TOV 設定器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "輸入品牌定位與 Persona，產出四維度語氣量化、可用/違規詞清單、五場景範例對話與一頁紙守則。",
+  "inputs": [
+   "品牌名",
+   "定位",
+   "目標Persona"
+  ],
+  "outputs": [
+   "4維度TOV分數",
+   "可用詞/違規詞",
+   "5場景範例對話",
+   "一頁紙守則"
+  ],
+  "rules": "四維度：專業/親切、正式/隨興、嚴肅/幽默、傳統/創新；範例文案不寫療效不暗示",
+  "ai_role": "生成量化與範例文案",
+  "non_ai_fallback": "四維度滑桿(使用者自選)搭配守則模板與違規詞庫(療效、誇大)。",
+  "feasibility": "low",
+  "evidence": "AI 自動定 TOV 4 維度分數 + 可用/違規詞清單",
+  "notes": "存檔供下游工具載入需要帳號儲存，靜態站改 localStorage。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "trend-keyword-planner",
+  "name": "即時熱門關鍵字規劃器",
+  "category": "marketing",
+  "kind": "needs-external",
+  "core_function": "抓 Google 熱搜、台灣媒體焦點、PTT、YouTube 台灣四個即時熱榜，讓使用者勾選熱點並配對自家商品，產出可用的 SEO 關鍵字、搜尋意圖、時效與投廣建議。",
+  "inputs": [
+   "勾選熱點",
+   "商品",
+   "客群"
+  ],
+  "outputs": [
+   "5-8個SEO關鍵字",
+   "搜尋意圖與內容形式",
+   "熱度剩餘時間",
+   "廣告建議與起手預算",
+   "接不起來的熱點",
+   "常青關鍵字",
+   "CSV"
+  ],
+  "rules": "四熱榜共約75條，30分鐘快取；排除中國與海外熱榜；災難、刑案、政治、名人八卦建議不蹭",
+  "ai_role": "將熱點與商品配對並產生關鍵字",
+  "non_ai_fallback": "無後端無法即時抓榜；可改為使用者貼上熱點加規則式篩選，或連 Google Trends RSS(需 CORS 代理)。",
+  "feasibility": "high",
+  "evidence": "自動抓...四個即時熱榜",
+  "notes": "即時資料需後端爬取。",
+  "batch": "DEFER",
+  "decision_note": ""
+ },
+ {
+  "path": "trend-monitor",
+  "name": "熱搜關鍵字爆紅監測",
+  "category": "analytics",
+  "kind": "ai-core",
+  "core_function": "輸入品牌、競品與行業詞，由 AI 依平台傳播特性推估聲量與爆紅潛力，並建議追蹤指標、警報門檻與本週行動(推估，非實測)。",
+  "inputs": [
+   "品牌",
+   "競品",
+   "行業關鍵字",
+   "平台(Google Trends/Dcard/PTT/Threads)"
+  ],
+  "outputs": [
+   "聲量推估",
+   "0-100爆紅潛力分數",
+   "追蹤指標",
+   "警報門檻與動作",
+   "本週3個優先行動"
+  ],
+  "rules": "",
+  "ai_role": "推估聲量與給出監測建議",
+  "non_ai_fallback": "監測規劃表範本(指標、門檻、動作)加 Google Trends 連結，不提供推估。",
+  "feasibility": "low",
+  "evidence": "是推估不是實際抓取",
+  "notes": "實際為 LLM 通識推估，可信度有限；靜態版建議只做監測規劃範本。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "trend-piggyback",
+  "name": "熱點借勢決策台",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "針對一個熱點評估品牌相關性、安全性與時效性給「蹭/觀望/跳過」判斷，並產出 IG/Threads/FB 三平台借勢貼文與翻車風險提醒。",
+  "inputs": [
+   "熱點(可從輿情雷達帶入)",
+   "品牌",
+   "商品"
+  ],
+  "outputs": [
+   "可蹭度評分",
+   "三面向理由",
+   "切入角度",
+   "三平台貼文",
+   "翻車風險與替代做法"
+  ],
+  "rules": "三面向：品牌相關性、安全性、時效性；天災傷亡、疾病、刑案、政治與族群爭議一律建議跳過；原則：沾得上邊、避敏感議題、冷卻10分鐘；免註冊每日每IP 5次",
+  "ai_role": "評分判斷與生成貼文",
+  "non_ai_fallback": "敏感詞黑名單加檢核清單(是否相關/是否敏感/時效)，貼文用範本。",
+  "feasibility": "medium",
+  "evidence": "可蹭度評分 + 三平台貼文",
+  "notes": "熱點來源原本由站內雷達供應，靜態版需使用者手動輸入熱點。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "trend-radar",
+  "name": "TrendRadar 熱搜雷達",
+  "category": "marketing",
+  "kind": "needs-external",
+  "core_function": "每日自動抓 Google Trends、Threads、Dcard、PTT 熱搜，依關鍵字過濾並由 AI 寫借勢角度與貼文草稿，每天 Email 推播早報。",
+  "inputs": [
+   "關注關鍵字",
+   "Email"
+  ],
+  "outputs": [
+   "每日熱點早報",
+   "借勢/謹慎評估/不建議標籤",
+   "IG貼文與EDM主旨草稿"
+  ],
+  "rules": "免費版每天3則，付費版 NT$299/月每日10則；過濾政治、災難、爭議事件",
+  "ai_role": "評估借勢適合度並寫草稿",
+  "non_ai_fallback": "無；需排程後端、爬蟲與 Email 服務。",
+  "feasibility": "high",
+  "evidence": "每天自動抓取 ... 並用 Email 推播",
+  "notes": "需訂閱、排程與外部資料，靜態站無法做；頁面抽取內容少。",
+  "batch": "DEFER",
+  "decision_note": ""
+ },
+ {
+  "path": "tw-id-checker",
+  "name": "手機條碼驗證器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "貼上單筆或整欄號碼，自動判斷並驗證手機條碼、捐贈碼、自然人憑證條碼、身分證/外來人口統一證號、統一編號的格式與檢查碼，說明錯在哪一碼。",
+  "inputs": [
+   "號碼清單(一行一筆，最多2000筆)",
+   "號碼種類(自動判斷或指定)"
+  ],
+  "outputs": [
+   "逐筆是否合法",
+   "錯誤原因",
+   "行號標示"
+  ],
+  "rules": "手機條碼：8碼，第1碼為/，後7碼為數字、大寫英文或+-.；自然人憑證：2碼大寫英文+14碼數字；捐贈碼：3-7碼數字可0開頭；身分證/外來人口統一證號：10碼含檢查碼(標準檢核演算法)；統一編號：8碼含檢查碼；手機條碼、捐贈碼、憑證條碼僅能驗格式，通過不代表真實存在",
+  "ai_role": "",
+  "non_ai_fallback": "純前端正則加檢查碼演算法。",
+  "feasibility": "low",
+  "evidence": "判斷全部在你的瀏覽器裡做，沒有任何一行傳到伺服器",
+  "notes": "身分證檢查碼演算法頁面未寫出，需另依公開演算法實作。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "unbox-designer",
+  "name": "開箱體驗設計器",
+  "category": "marketing",
+  "kind": "ai-core",
+  "core_function": "輸入商品類型與品牌定位，規劃包裝清單、感謝卡文案、好評引導與社群打卡引導的完整開箱體驗。",
+  "inputs": [
+   "商品類型",
+   "品牌定位",
+   "預算範圍"
+  ],
+  "outputs": [
+   "包裝清單",
+   "感謝卡文案",
+   "好評引導卡",
+   "社群打卡設計"
+  ],
+  "rules": "宣稱好開箱體驗提升回購率 20-30%(未標來源)",
+  "ai_role": "生成開箱體驗規劃與卡片文案",
+  "non_ai_fallback": "依預算分級的包材與小卡範本清單，文案範本填空。",
+  "feasibility": "low",
+  "evidence": "輸入商品類型和品牌定位，AI 規劃完整開箱體驗",
+  "notes": "舊版型；回購率數字無來源。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "utm-builder",
+  "name": "UTM 追蹤連結產生器",
+  "category": "marketing",
+  "kind": "frontend",
+  "core_function": "依情境自動帶入建議參數產生 UTM 連結，自動清洗大小寫與空白，批次模式為多位 KOL 各產一條專屬連結。",
+  "inputs": [
+   "要推廣的網址",
+   "情境(KOL/FB/IG/LINE/EDM/付費廣告)",
+   "utm_source/medium/campaign",
+   "content/term(選填)",
+   "KOL 名單"
+  ],
+  "outputs": [
+   "UTM 追蹤連結",
+   "批次複製",
+   "CSV下載"
+  ],
+  "rules": "一個 KOL 一組 source；同檔期 campaign 一致；統一小寫(GA4 區分大小寫)；Google Ads 自動標記時不要再加 UTM；建議配 KOL 專屬折扣碼",
+  "ai_role": "",
+  "non_ai_fallback": "純字串組裝與 URL 編碼。",
+  "feasibility": "low",
+  "evidence": "本機即時產生，不上傳、不耗額度",
+  "notes": "情境預設值表需自訂。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "video-repurpose",
+  "name": "短影音多平台改寫器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "把一支短影音腳本改成各平台適用的長度與節奏版本(Reels/TikTok/Shorts)。",
+  "inputs": [
+   "短影音腳本",
+   "目標平台"
+  ],
+  "outputs": [
+   "各平台改寫版腳本"
+  ],
+  "rules": "",
+  "ai_role": "改寫腳本",
+  "non_ai_fallback": "各平台長度節奏規格表加手動裁切範本。",
+  "feasibility": "low",
+  "evidence": "一支腳本，改成各平台各自吃得下的版本",
+  "notes": "頁面抽取內容極少(僅標題與導覽)，功能由其他頁面描述推斷，不確定。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "viral-video-breakdown",
+  "name": "爆款影片拆解器",
+  "category": "copywriting",
+  "kind": "ai-core",
+  "core_function": "貼上爆紅短影音逐字稿或 SRT/VTT，拆出前 3 秒鉤子、逐段時間軸、換畫面節奏、中段留人技巧，整理成可重用框架與句型。",
+  "inputs": [
+   "逐字稿或 SRT/VTT 字幕檔"
+  ],
+  "outputs": [
+   "前3秒鉤子分析",
+   "逐段時間軸",
+   "節奏與留人技巧",
+   "可重用框架與句型",
+   "可存框架庫並帶進腳本工具"
+  ],
+  "rules": "只收文字不下載影片；SRT/VTT 在瀏覽器轉逐字稿；框架去除原品牌與數字；免費存1個，PRO 20個",
+  "ai_role": "結構化拆解逐字稿",
+  "non_ai_fallback": "SRT/VTT 解析、時間軸分段、自動標註段落長度，框架存 localStorage；語意拆解需人工。",
+  "feasibility": "medium",
+  "evidence": "貼上逐字稿，AI 拆出前 3 秒鉤子",
+  "notes": "字幕解析前端可做，結構分析靠 AI。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "voc-persona-enricher",
+  "name": "真實顧客原話回填器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "貼上真實顧客留言或評論，撈出顧客原話回填到客型的痛點、用語與反對意見，每欄附原話佐證，並產出顧客用語銀行。",
+  "inputs": [
+   "真實留言/評價/私訊",
+   "persona 草稿"
+  ],
+  "outputs": [
+   "痛點/用語/反對意見(附原話)",
+   "顧客真實用語銀行"
+  ],
+  "rules": "每個欄位附真實原話；找不到就標註不捏造",
+  "ai_role": "語意歸納原話",
+  "non_ai_fallback": "關鍵詞與 n-gram 詞頻、使用者手動標註分類，保留原句。",
+  "feasibility": "medium",
+  "evidence": "AI 撈出顧客自己講的原話，回填到客型",
+  "notes": "語意分類難以規則化。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "weekly-planner",
+  "name": "每週工作計畫生成器",
+  "category": "other",
+  "kind": "ai-core",
+  "core_function": "貼上 5-15 件待辦，依重要度與能量時段排到週一至週五 10 個半日時段，含深度工作批次、過載預警與 A/B/C 優先度。",
+  "inputs": [
+   "本週待辦(5-15件)",
+   "能量類型(早鳥/夜型)"
+  ],
+  "outputs": [
+   "10個半日slot排程",
+   "深度工作批次",
+   "過載預警",
+   "ABC優先度",
+   "可複製 JSON"
+  ],
+  "rules": "3 小時以上任務標為深度工作，排在高能量時段(早鳥→上午，夜型→下午)且該 slot 不再塞其他任務",
+  "ai_role": "判斷優先度與時段",
+  "non_ai_fallback": "使用者自填優先度與預估時數，貪婪排程與過載檢查(總時數>可用時數)。",
+  "feasibility": "medium",
+  "evidence": "按重要度 + 能量時段排到 10 個半日 slot",
+  "notes": "分類 other(個人時間管理)；若要求使用者填時數可轉為純前端。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "weekly-report",
+  "name": "AI 營運週報產生器",
+  "category": "analytics",
+  "kind": "frontend+ai-addon",
+  "core_function": "手動填本期與上期營收、訂單、通路營收、退貨、廣告與新舊客數，產出對比週報與通路營收圖表，可列印成 PDF 或下載文字。",
+  "inputs": [
+   "本期/上期營收與訂單數",
+   "各通路營收",
+   "退貨金額",
+   "廣告花費",
+   "新客與回購客數",
+   "重點事件備註"
+  ],
+  "outputs": [
+   "本期與上期對比",
+   "通路營收圖表",
+   "業績摘要與洞察文字",
+   "PDF/文字檔"
+  ],
+  "rules": "頁面未公開公式；業績摘要含營收、訂單、客單價及與上期比較",
+  "ai_role": "AI 寫成摘要、問題診斷與下週建議",
+  "non_ai_fallback": "數字對比與成長率自動計算、規則式洞察(跌幅超過門檻標示)、圖表。",
+  "feasibility": "low",
+  "evidence": "手動填入數字，AI 寫成營運週報，附通路營收圖表",
+  "notes": "核心對比與圖表可確定性做；文字洞察靠 AI。",
+  "batch": "B3",
+  "decision_note": ""
+ },
+ {
+  "path": "wifi-qr",
+  "name": "WiFi QR Code 產生器",
+  "category": "utility",
+  "kind": "frontend",
+  "core_function": "輸入 WiFi 名稱、密碼與加密方式，產生客人掃碼即連的 QR Code，附可列印 A6 桌卡與 PNG 下載。",
+  "inputs": [
+   "SSID",
+   "密碼",
+   "加密方式(WPA/WEP/無)",
+   "是否隱藏網路",
+   "店名",
+   "是否印出名稱與密碼"
+  ],
+  "outputs": [
+   "WiFi QR Code",
+   "A6桌卡",
+   "PNG"
+  ],
+  "rules": "WIFI:T:WPA;S:名稱;P:密碼;; 格式，密碼中分號、冒號等特殊字元自動跳脫；靜態碼不過期",
+  "ai_role": "",
+  "non_ai_fallback": "qrcode 函式庫加列印 CSS。",
+  "feasibility": "low",
+  "evidence": "純計算・免登入・不耗額度",
+  "notes": "與 qr-code-maker 可共用元件。",
+  "batch": "B2",
+  "decision_note": ""
+ },
+ {
+  "path": "winback-sop",
+  "name": "沉睡會員喚醒 SOP 產生器",
+  "category": "crm",
+  "kind": "ai-core",
+  "core_function": "依 P/S/L 級沉睡會員設計軟喚醒、誘因、最後通知三階段 SOP，產出 LINE/Email 文案、預期回應率與停損點。",
+  "inputs": [
+   "回購週期",
+   "產業",
+   "客單價",
+   "沉睡名單規模(選填)"
+  ],
+  "outputs": [
+   "P/S/L三級SOP",
+   "LINE/Email文案",
+   "誘因設計",
+   "預期回應率",
+   "停損點"
+  ],
+  "rules": "P級(沉睡)=超過回購週期1.5倍未購；S級(流失)=超過3倍；L級(放棄)=超過1年無互動；三階段走完仍無回應(約3-4週)停止主動推送；誘因依毛利回推，美妝折扣、食品折扣加贈品、3C滿額折、訂閱給試用",
+  "ai_role": "生成文案與回應率估算",
+  "non_ai_fallback": "P/S/L 分級公式與三階段文案範本及誘因對照表。",
+  "feasibility": "low",
+  "evidence": "AI 依 P/S/L 差異化設計 3 階段喚醒 SOP",
+  "notes": "分級可確定性算；預期回應率為估算。",
+  "batch": "AI",
+  "decision_note": ""
+ },
+ {
+  "path": "workflow",
+  "name": "一鍵流程",
+  "category": "other",
+  "kind": "ai-core",
+  "core_function": "把多個 AI 工具串成一鍵流程(例：文案產生→標題評分→多平台轉換→翻譯出海)依序自動執行。",
+  "inputs": [
+   "流程選擇",
+   "起始輸入"
+  ],
+  "outputs": [
+   "串接後的各步驟輸出"
+  ],
+  "rules": "",
+  "ai_role": "串接並執行多個 AI 工具",
+  "non_ai_fallback": "改為提供流程清單與逐步連結，使用者在各工具間手動接續。",
+  "feasibility": "medium",
+  "evidence": "4 個 AI 工具自動串跑",
+  "notes": "頁面抽取內容幾乎只有導覽列；為流程編排入口而非單一工具，不確定。",
+  "batch": "SKIP",
+  "decision_note": "原站多工具串接入口，等各工具完成後再評估"
+ },
+ {
+  "path": "workflow-templates",
+  "name": "AI 工作流範本庫",
+  "category": "other",
+  "kind": "frontend",
+  "core_function": "提供新品上市、雙11、品牌0→1等 7 大電商工作流範本與自訂流程，每步驟含任務、負責人、AI Prompt、檢查點與風險管理。",
+  "inputs": [
+   "範本選擇",
+   "自訂步驟"
+  ],
+  "outputs": [
+   "多步驟 SOP",
+   "每步驟任務/負責人/Prompt/檢查點/風險"
+  ],
+  "rules": "七範本：新品上市14天、雙11檔期30天、品牌0→1啟動90天、會員制度建立、換季促銷、KOL合作、節慶禮盒",
+  "ai_role": "",
+  "non_ai_fallback": "純靜態範本內容加勾選進度(localStorage)。",
+  "feasibility": "low",
+  "evidence": "7 大經典工作流 + 自訂，每步驟含 AI Prompts",
+  "notes": "頁面未寫明是否耗額度，推測為靜態範本；範本內容需自行撰寫，不確定。",
+  "batch": "B5",
+  "decision_note": ""
+ }
+]

@@ -1,0 +1,31 @@
+---
+id: STW-44.2
+title: 以自有商業工具專區取代外部連結目錄
+status: To Do
+assignee: []
+created_date: '2026-12-19T18:17:00Z'
+labels:
+  - business-tools
+dependencies:
+  - STW-44.1
+parent_task_id: STW-44
+priority: high
+type: enhancement
+ordinal: 9137
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+STW-43 在 tools/ecom/ 做了一個外部連結目錄，233 個連結全部點回 ecom.atmarketing.tw，還保留了原站的名稱和說明文字。本站跟原站沒有合作關係，使用者不希望連到對方網站，也不應該照用對方的文案。這個專區要改成只列出本站自己實作的商業工具，分類結構參照原站。
+
+可以跟第一批實作工具一起上線，避免專區上線時是空的。
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 移除外部連結目錄，以及從原站擷取的名稱和說明資料；站內不再有指向原站的連結
+- [ ] #2 側欄和手機選單有商業工具分類，分類頁只列本站已實作的工具，子分類參照研究結論
+- [ ] #3 舊網址 tools/ecom/ 有合理的處理（轉到新專區或改成新專區本身），不會變成 404
+- [ ] #4 README 和 e2e 測試同步更新，pnpm verify 通過
+<!-- AC:END -->

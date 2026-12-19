@@ -91,7 +91,7 @@
 
 ## 後續門檻與本輪驗證
 
-方法採用專案內 [mk-013](../../.agents/skills/mk-013/SKILL.md) 與 [mk-243](../../.agents/skills/mk-243/SKILL.md)。本專案尚未實作，因此下列利益是待驗證的產品假說，不是本產品已勝過競品。
+方法採用專案內 [mk-013](../../.agents/skills/thinkwithblack-marketing/references/packs/mk-013.md) 與 [mk-243](../../.agents/skills/thinkwithblack-marketing/references/packs/mk-243.md)。本專案尚未實作，因此下列利益是待驗證的產品假說，不是本產品已勝過競品。
 
 | 事實特點 | 顧客任務 | 可感受利益 | 比較依據 | 適合切角 | 主打／支持／待查 | 理由 |
 |---|---|---|---|---|---|---|

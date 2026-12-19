@@ -154,6 +154,50 @@ test('Cron DST preview is a real worker calculation with downloadable and copyab
   await page.locator('#clear').click();
   await expect(page.locator('#expression')).toHaveValue('');
 });
+test('cron follows the tool page template: compact header, input and primary action in the first screen', async ({
+  page,
+}) => {
+  for (const [width, height, maxInputTop] of [
+    [1440, 900, 260],
+    [390, 844, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('tools/cron/');
+    await expect(page.locator('#route-loading')).toBeHidden();
+    const header = page.locator('.ui-page-header');
+    await expect(header.locator('.ui-eyebrow')).toHaveText('部署與排程');
+    await expect(header.locator('h1')).toHaveCSS('font-size', width > 800 ? '28px' : '24px');
+    await expect(page.locator('#app-view .intro-tags, #app-view .tool-intro')).toHaveCount(0);
+    expect((await page.locator('#expression').boundingBox())!.y).toBeLessThanOrEqual(maxInputTop);
+    const run = (await page.locator('#run').boundingBox())!;
+    expect(run.y + run.height).toBeLessThanOrEqual(height);
+  }
+  const limits = page.locator('#workspace .ui-disclosure');
+  await expect(page.getByRole('heading', { name: '支援範圍與限制' })).toBeAttached();
+  await expect(limits.getByText('不支援秒欄位')).toBeHidden();
+  await limits.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(limits.getByText('不支援秒欄位')).toBeVisible();
+  await page.locator('#demo').click();
+  await expect(page.locator('#status')).toHaveText('已載入範例，按「預覽排程」查看結果。');
+  await page.locator('#run').click();
+  await expect(page.locator('#output-title')).toBeFocused();
+  const readout = page.locator('#result > .ui-readout');
+  await expect(readout.locator('.ui-readout-value')).toHaveText('10');
+  await expect(readout.locator('.ui-readout-conditions')).toContainText('cron-parser 5.10.2');
+  await expect(readout.locator('.ui-readout-conditions')).toContainText(
+    '排程時區 America/New_York',
+  );
+  await expect(page.locator('#result .ui-table-scroll')).toHaveAttribute('tabindex', '0');
+  await expect(page.locator('#status')).toHaveText('列出 10 次執行時間。');
+  await page.locator('#expression').fill('0 0 0 * * *');
+  await page.locator('#run').click();
+  await expect(page.locator('#status')).toHaveAttribute('data-tone', 'error');
+  await expect(page.locator('#error')).toHaveClass(/ui-notice--danger/);
+  expect(await page.locator('body').innerText()).not.toMatch(
+    /資料不上傳|只在這個頁面的記憶體|準備好後即可開始/,
+  );
+});
 test('new tool demos run on mobile without horizontal page overflow or network submission', async ({
   page,
 }) => {

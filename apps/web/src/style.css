@@ -1,20 +1,21 @@
 :root {
-  font-family:
-    Inter,
-    'Noto Sans TC',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
-  color: #263c35;
-  background: #f8f8f3;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  color-scheme: light;
   font-synthesis: none;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
+  -webkit-tap-highlight-color: transparent;
+  /* Legacy aliases still read by tool pages that have not moved to tokens.css. */
   --green: #214f43;
   --muted: #718078;
   --line: #dfe5db;
   --paper: #fff;
   --accent: #dfeacb;
+}
+::selection {
+  background: var(--color-accent-subtle);
+  color: var(--color-ink);
 }
 * {
   box-sizing: border-box;
@@ -25,6 +26,7 @@ html {
 }
 body {
   margin: 0;
+  background: var(--color-canvas);
 }
 a {
   color: inherit;
@@ -58,8 +60,8 @@ input:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 .drop-zone:focus-within {
-  outline: 3px solid #8cae64;
-  outline-offset: 4px;
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
 input,
 select {
@@ -69,45 +71,35 @@ select {
 .wordmark {
   display: flex;
   align-items: center;
-  font-size: 25px;
-  letter-spacing: -1px;
-  font-weight: 750;
-  gap: 5px;
+  gap: var(--space-2);
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
 }
 .wordmark-light {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-2);
 }
 .brand-mark {
-  background: var(--green);
-  color: #fff;
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
-  font-size: 30px;
-  line-height: 28px;
-  padding-left: 8px;
-  margin-right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
 }
 .brand-mark span {
-  color: #bdd389;
+  color: var(--color-brand-dot);
 }
 
-.local-badge {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #56705e;
-  font-size: 12px;
-}
-.local-badge > span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #78995b;
-}
 main {
-  max-width: 1184px;
+  max-width: var(--layout-content);
   margin: auto;
 }
 .intro {
@@ -740,25 +732,27 @@ fieldset > label:first-of-type {
   margin-top: 12px;
   max-width: 860px;
 }
-footer {
-  max-width: 1184px;
-  margin: 0 auto;
-  padding: 26px 0 32px;
-  border-top: 1px solid var(--line);
+.site-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #8b9682;
-  font-size: 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  max-width: var(--layout-content);
+  margin: var(--space-12) auto 0;
+  padding: var(--space-4) 0 var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-3);
+}
+.site-footer p {
+  margin: 0;
 }
 .footer-brand {
-  font-size: 14px;
-  color: #546b4d;
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-2);
 }
-.footer-brand span {
-  font-size: 10px;
-  color: #98a08f;
-  margin-left: 20px;
+.footer-brand:hover {
+  color: var(--color-accent);
 }
 .sr-only,
 .skip-link:not(:focus) {
@@ -773,9 +767,11 @@ footer {
 }
 .skip-link:focus {
   display: block;
-  padding: 12px;
-  background: var(--green);
-  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-medium);
 }
 .checker {
   background-color: #f7f7f4;
@@ -2218,7 +2214,7 @@ dialog > p {
   cursor: default;
 }
 .palette-main :is(input, select, button, pre):focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 3px;
 }
 .palette-source-grid {
@@ -2620,7 +2616,7 @@ dialog > p {
   cursor: default;
 }
 .selectors-main :is(button, textarea, select):focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 3px;
 }
 .selectors-boundary {
@@ -2890,7 +2886,7 @@ dialog > p {
   line-height: 1.9;
 }
 .sdl-main :is(button, select, input, textarea):focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 3px;
 }
 .sdl-main button:disabled {
@@ -3232,7 +3228,7 @@ dialog > p {
   color: #657a60;
 }
 .oas-main :is(button, input, select, textarea):focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 3px;
 }
 .oas-main button:disabled {
@@ -3593,7 +3589,7 @@ dialog > p {
   min-height: 40px;
 }
 .fx-main :is(button, input, select, textarea):focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 3px;
 }
 .fx-main button:disabled {
@@ -3889,7 +3885,7 @@ dialog > p {
   min-height: 40px;
 }
 .ddl-main :is(button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 3px;
 }
 .ddl-main button:disabled {
@@ -4002,7 +3998,7 @@ dialog > p {
   filter: brightness(0.94);
 }
 .ddl-graph svg [role='button']:focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 2px;
 }
 .ddl-main h3 {
@@ -4236,7 +4232,7 @@ dialog > p {
   min-height: 40px;
 }
 .cmp-main :is(button, select, textarea):focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 3px;
 }
 .cmp-main button:disabled {
@@ -4792,7 +4788,7 @@ dialog > p {
   min-height: 88px;
 }
 .utility-panel textarea:focus-visible {
-  outline: 3px solid #8cae64;
+  outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 2px;
 }
 .utility-panel input[type='file'] {
@@ -4826,7 +4822,7 @@ dialog > p {
 .tool-actions {
   margin-top: 26px;
 }
-#status {
+#status:not(.ui-status) {
   font-size: 13px;
   color: #607269;
 }
@@ -4925,28 +4921,21 @@ dialog > p {
   }
 }
 .route-loading {
-  max-width: 1184px;
-  margin: 16px auto;
-  padding: 12px 24px;
-  border: 1px solid var(--line);
-  background: #eef3e8;
-  border-radius: 8px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  font-size: 14px;
+  gap: var(--space-3);
+  max-width: var(--layout-content);
+  margin: var(--space-4) auto;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
 }
 #app-view[aria-busy='true'] {
   opacity: 0.65;
-}
-
-.privacy-note {
-  max-width: 1184px;
-  margin: 0 auto 24px;
-  padding: 0 24px;
-  font-size: 12px;
-  line-height: 1.8;
-  color: #607269;
 }
 
 .dependency-graph-main .utility-panel {

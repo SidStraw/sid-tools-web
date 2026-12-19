@@ -203,3 +203,74 @@ test('a tap before the media change event opens the drawer and its late event ca
   await expect(page).toHaveURL(/tools\/cron\/$/);
   await expect(page.getByRole('navigation')).toBeHidden();
 });
+
+test('the shell states privacy once, in a footer without a tagline', async ({ page }) => {
+  for (const path of ['./', 'tools/cron/']) {
+    await page.goto(path);
+    await expect(page.locator('#route-loading')).toBeHidden();
+    const footer = page.locator('.site-footer');
+    await expect(footer).toContainText('資料在你的瀏覽器處理，不經過本站伺服器。');
+    await expect(footer).toContainText('Cloudflare Web Analytics');
+    await expect(footer).not.toContainText('開發與營運的小工具');
+    await expect(page.locator('#tool-menu-panel')).not.toContainText('在你的裝置處理');
+    const shellText = await page.evaluate(() =>
+      [...document.querySelectorAll('.site-header, .site-footer, #route-loading, noscript')]
+        .map((el) => el.textContent ?? '')
+        .join('\n'),
+    );
+    expect(shellText.match(/瀏覽器處理|裝置處理|資料不上傳/g)).toHaveLength(1);
+  }
+});
+
+test('the shell matches the page canvas and marks the current tool with a tint, not a side bar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('tools/cron/');
+  await expect(page.locator('#route-loading')).toBeHidden();
+  const shell = await page.evaluate(() => {
+    const probe = (name: string) => {
+      const el = document.createElement('span');
+      el.style.color = `var(--color-${name})`;
+      document.body.append(el);
+      const value = getComputedStyle(el).color;
+      el.remove();
+      return value;
+    };
+    const active = getComputedStyle(document.querySelector('.tool-nav [aria-current="page"]')!);
+    const footer = document.querySelector<HTMLElement>('.site-footer')!;
+    const heading = getComputedStyle(document.querySelector('.nav-group h2')!);
+    return {
+      themeColor: document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content,
+      colorSchemeMeta: document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!.content,
+      colorScheme: getComputedStyle(document.documentElement).colorScheme,
+      body: getComputedStyle(document.body).backgroundColor,
+      canvas: probe('canvas'),
+      activeBg: active.backgroundColor,
+      activeWeight: active.fontWeight,
+      activeShadow: active.boxShadow,
+      activeBorder: active.borderLeftWidth,
+      subtle: probe('accent-subtle'),
+      footerSize: parseFloat(getComputedStyle(footer).fontSize),
+      footerLines: Math.round(
+        footer.querySelector('p')!.getBoundingClientRect().height /
+          parseFloat(getComputedStyle(footer.querySelector('p')!).lineHeight),
+      ),
+      headingSize: parseFloat(heading.fontSize),
+    };
+  });
+  expect(shell.themeColor).toBe('#f7f8f7');
+  expect(shell.colorSchemeMeta).toBe('light');
+  expect(shell.colorScheme).toBe('light');
+  expect(shell.body).toBe(shell.canvas);
+  expect(shell.activeBg).toBe(shell.subtle);
+  expect(shell.activeWeight).toBe('600');
+  expect(shell.activeShadow).toBe('none');
+  expect(shell.activeBorder).toBe('0px');
+  expect(shell.footerSize).toBeGreaterThanOrEqual(12);
+  expect(shell.headingSize).toBeGreaterThanOrEqual(12);
+  expect(shell.footerLines).toBe(1);
+  const footerBox = await page.locator('.site-footer p').boundingBox();
+  const brandBox = await page.locator('.footer-brand').boundingBox();
+  expect(Math.abs(footerBox!.y - brandBox!.y)).toBeLessThan(4);
+});

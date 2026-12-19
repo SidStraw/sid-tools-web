@@ -15,6 +15,7 @@ export function mountTools(root: HTMLElement) {
     timer: ReturnType<typeof setTimeout> | undefined,
     exported = '';
   const run = el<HTMLButtonElement>('run');
+  const runLabel = run.textContent?.trim() ?? '';
   function invalidate() {
     worker?.terminate();
     worker = undefined;
@@ -24,11 +25,13 @@ export function mountTools(root: HTMLElement) {
     el('output').hidden = true;
     el('result').replaceChildren();
     el('error').hidden = true;
-    el('status').textContent = '輸入已更新，請重新執行。';
+    delete el('status').dataset.tone;
+    el('status').textContent = `輸入已變更，按「${runLabel}」重新計算。`;
   }
   function error(message: string) {
     el('error').textContent = message;
     el('error').hidden = false;
+    el('status').dataset.tone = 'error';
     el('status').textContent = '請修正輸入後重試。';
   }
   function node(tag: string, text: string, parent: HTMLElement = el('result'), className = '') {
@@ -38,9 +41,15 @@ export function mountTools(root: HTMLElement) {
     parent.append(n);
     return n;
   }
-  function table(headers: string[], rows: unknown[][], parent: HTMLElement = el('result')) {
-    const wrap = node('div', '', parent, 'table-scroll'),
-      t = node('table', '', wrap, 'result-table'),
+  function table(
+    headers: string[],
+    rows: unknown[][],
+    parent: HTMLElement = el('result'),
+    cellClass = '',
+  ) {
+    const ui = Boolean(cellClass);
+    const wrap = node('div', '', parent, ui ? 'ui-table-scroll' : 'table-scroll'),
+      t = node('table', '', wrap, ui ? 'ui-table' : 'result-table'),
       head = node('thead', '', t),
       h = node('tr', '', head);
     for (const header of headers) {
@@ -59,8 +68,10 @@ export function mountTools(root: HTMLElement) {
               ? cell
               : JSON.stringify(cell, null, 2),
           tr,
+          cellClass,
         );
     }
+    return wrap;
   }
   type Row = Record<string, unknown>;
   function render(json: string) {
@@ -138,13 +149,40 @@ export function mountTools(root: HTMLElement) {
         ]),
       );
     } else {
-      node('p', String(data.rules), el('result'), 'result-notice');
-      node('p', `從 ${String(data.start)} 之後的 10 次執行；同一列為同一時刻。`);
-      node('p', (data.describe as string[]).join('\n'), el('result'), 'result-detail');
-      table(
+      const result = el('result');
+      const times = data.times as Row[];
+      const readout = node('div', '', result, 'ui-readout');
+      const stat = node('p', '', readout, 'ui-readout-stat');
+      node('span', String(times.length), stat, 'ui-readout-value');
+      node('span', '次執行', stat, 'ui-readout-unit');
+      const conditions = node('ul', '', readout, 'ui-readout-conditions');
+      conditions.setAttribute('aria-label', '計算條件');
+      const engine = /cron-parser [\d.]+/.exec(String(data.rules))?.[0];
+      for (const text of [
+        `排程時區 ${String(data.zone)}`,
+        `對照時區 ${String(data.displayZone)}`,
+        `起算 ${String(data.start)}`,
+        ...(engine ? [`依 ${engine}`] : []),
+      ])
+        node('li', text, conditions);
+      const scroll = table(
         [String(data.zone), String(data.displayZone), 'UTC'],
-        (data.times as Row[]).map((r) => [r.schedule, r.local, r.utc]),
+        times.map((r) => [r.schedule, r.local, r.utc]),
+        result,
+        'is-time',
       );
+      scroll.tabIndex = 0;
+      scroll.setAttribute('role', 'region');
+      scroll.setAttribute('aria-label', '執行時間表');
+      const fields = node('details', '', result, 'ui-disclosure');
+      const summary = node('summary', '', fields);
+      node('h3', '欄位解析', summary, 'ui-disclosure-title');
+      const list = node('dl', '', node('div', '', fields, 'ui-disclosure-body'), 'ui-detail-list');
+      for (const line of data.describe as string[]) {
+        const [name = '', value = ''] = line.split('：');
+        node('dt', name, list);
+        node('dd', value, list);
+      }
       exported = [
         `Cron: ${String(data.expression)}`,
         `排程時區: ${String(data.zone)}`,
@@ -153,13 +191,13 @@ export function mountTools(root: HTMLElement) {
         String(data.rules),
         ...(data.describe as string[]),
         '',
-        ...(data.times as Row[]).map(
-          (r) => `${String(r.utc)} | ${String(r.schedule)} | ${String(r.local)}`,
-        ),
+        ...times.map((r) => `${String(r.utc)} | ${String(r.schedule)} | ${String(r.local)}`),
       ].join('\n');
     }
     el('output').hidden = false;
-    el('status').textContent = '處理完成，結果僅保留於目前頁面。';
+    el('status').textContent =
+      tool === 'cron' ? `列出 ${(data.times as Row[]).length} 次執行時間。` : '比較完成。';
+    root.querySelector<HTMLElement>('#output-title')?.focus();
   }
   for (const input of root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
     'input:not([type=file]),textarea',
@@ -194,7 +232,7 @@ export function mountTools(root: HTMLElement) {
   run.addEventListener('click', () => {
     invalidate();
     run.disabled = true;
-    el('status').textContent = '在本機處理中…';
+    el('status').textContent = '處理中…';
     const args =
       tool === 'cron'
         ? ['expression', 'zone', 'display-zone', 'start-time'].map(value)
@@ -215,7 +253,7 @@ export function mountTools(root: HTMLElement) {
     ) => {
       done();
       if (!event.data.ok || !event.data.json) {
-        error(event.data.error ?? '處理失敗。');
+        error(event.data.error ?? '無法完成計算。請檢查輸入後再試一次。');
         return;
       }
       exported = event.data.json;
@@ -223,7 +261,7 @@ export function mountTools(root: HTMLElement) {
     };
     worker.onerror = () => {
       done();
-      error('背景處理失敗，請重新載入頁面。');
+      error('背景計算停止了。請重新整理頁面再試；目前輸入會清除。');
     };
     timer = setTimeout(() => {
       done();
@@ -264,7 +302,7 @@ export function mountTools(root: HTMLElement) {
         if (!disposed) el('status').textContent = '已複製排程與時區。';
       })
       .catch(() => {
-        if (!disposed) el('status').textContent = '瀏覽器不允許複製，請使用下載排程 TXT。';
+        if (!disposed) el('status').textContent = '瀏覽器不允許複製，請改用「下載 TXT」。';
       });
   });
   el('demo').addEventListener('click', () => {
@@ -313,7 +351,7 @@ export function mountTools(root: HTMLElement) {
       report.audits['largest-contentful-paint'].numericValue = 2400;
       set('after', JSON.stringify(report, null, 2));
     }
-    el('status').textContent = '已載入人造示範，按執行查看結果。';
+    el('status').textContent = `已載入範例，按「${runLabel}」查看結果。`;
   });
   if (tool === 'cron') {
     set('start-time', new Date().toISOString());

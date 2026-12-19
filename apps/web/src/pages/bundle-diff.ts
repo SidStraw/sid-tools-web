@@ -33,10 +33,19 @@ export function mount(root: HTMLElement) {
     result: BundleComparison | undefined,
     offset = 0;
   const urls = new Set<string>();
-  const node = (tag: string, text: string) => {
+  const node = (tag: string, text: string, className = '') => {
     const el = document.createElement(tag);
     el.textContent = text;
+    if (className) el.className = className;
     return el;
+  };
+  const compare = get<HTMLButtonElement>('compare');
+  const busy = (on: boolean) =>
+    on ? compare.setAttribute('aria-busy', 'true') : compare.removeAttribute('aria-busy');
+  // Clearing a file input fires no event; dispatch one so FilePicker drops the file name.
+  const resetFile = (input: HTMLInputElement) => {
+    input.value = '';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   };
   const number = (value: number | null) =>
     value === null ? '未知' : value.toLocaleString('en-US');
@@ -46,6 +55,7 @@ export function mount(root: HTMLElement) {
     revision++;
     worker?.terminate();
     worker = undefined;
+    busy(false);
     result = undefined;
     for (const url of urls) URL.revokeObjectURL(url);
     urls.clear();
@@ -162,39 +172,60 @@ export function mount(root: HTMLElement) {
   function render(data: BundleComparison) {
     result = data;
     get('output').hidden = false;
-    get('comparability').textContent = data.comparable
+    busy(false);
+    const comparability = get('comparability');
+    comparability.className = `ui-notice ${data.comparable ? 'ui-notice--success' : 'ui-notice--warning'}`;
+    comparability.textContent = data.comparable
       ? '已記錄的量測條件一致，可以比較。'
       : '量測條件不完整或不同，不能直接比較；數字只供參考，原因見「量測環境與附註」。';
     get('totals').replaceChildren(
-      ...(['raw', 'gzip', 'brotli'] as const).map((m) =>
-        node(
-          'p',
-          `${metricName[m]}：${number(data.totals.before[m])} → ${number(data.totals.after[m])} bytes（${signed(data.totals.delta[m])}）`,
-        ),
-      ),
+      ...(['raw', 'gzip', 'brotli'] as const).map((m) => {
+        const stat = node('p', '', 'ui-readout-stat');
+        stat.append(
+          node('span', signed(data.totals.delta[m]), 'ui-readout-value'),
+          node(
+            'span',
+            `${metricName[m]} bytes（${number(data.totals.before[m])} → ${number(data.totals.after[m])}）`,
+            'ui-readout-unit',
+          ),
+        );
+        return stat;
+      }),
     );
     get('budget-result').textContent = data.budget
       ? `預算 ${metricName[data.budget.metric]} ${number(data.budget.limit)} bytes：${budgetStatus[data.budget.status]}`
-      : '沒有設定預算。';
-    get('warnings').replaceChildren(...data.warnings.map((w) => node('p', w)));
+      : '沒有設定預算';
+    const list = (items: string[]) => {
+      const ul = node('ul', '');
+      ul.append(...items.map((item) => node('li', item)));
+      return ul;
+    };
+    get('warnings').replaceChildren(...(data.warnings.length ? [list(data.warnings)] : []));
+    const environment = node('dl', '', 'ui-detail-list');
+    for (const k of Object.keys(data.environments.before)) {
+      const key = k as keyof typeof data.environments.before;
+      environment.append(
+        node('dt', key),
+        node(
+          'dd',
+          `${data.environments.before[key] ?? '缺少'} → ${data.environments.after[key] ?? '缺少'}`,
+        ),
+      );
+    }
     get('environment').replaceChildren(
-      ...data.reasons.map((r) => node('p', r)),
-      ...Object.keys(data.environments.before).map((k) => {
-        const key = k as keyof typeof data.environments.before;
-        return node(
-          'p',
-          `${key}：${data.environments.before[key] ?? '缺少'} → ${data.environments.after[key] ?? '缺少'}`,
-        );
-      }),
+      ...(data.reasons.length ? [list(data.reasons)] : []),
+      environment,
     );
     get('status').textContent =
       `找到 ${data.assets.filter((a) => a.status !== 'unchanged').length} 個變動的產物。`;
     get<HTMLButtonElement>('download').disabled = false;
     rows();
+    get('output-title').focus();
   }
   const fail = () => {
     worker?.terminate();
     worker = undefined;
+    busy(false);
     get('error').hidden = false;
     get('error').textContent =
       '無法比較。請選兩份有效的建置報告（每份最多 8 MB）；預算要是 0 到 1,000,000,000 的整數。';
@@ -225,6 +256,7 @@ export function mount(root: HTMLElement) {
             ? null
             : { metric: metric.value as ByteMetric, limit: Number(budget.value) };
       get('status').textContent = '處理中…';
+      busy(true);
       void Promise.all([a.text(), b.text()])
         .then(([aText, bText]) => {
           if (token !== revision) return;
@@ -249,8 +281,10 @@ export function mount(root: HTMLElement) {
     },
     { signal: events.signal },
   );
-  for (const field of [before, after, budget, metric])
+  for (const field of [budget, metric])
     field.addEventListener('input', invalidate, { signal: events.signal });
+  for (const field of [before, after])
+    field.addEventListener('change', invalidate, { signal: events.signal });
   search.addEventListener('input', () => rows(), { signal: events.signal });
   group.addEventListener('change', () => rows(), { signal: events.signal });
   get('more').addEventListener('click', () => rows(false), { signal: events.signal });
@@ -258,8 +292,8 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       invalidate();
-      before.value = '';
-      after.value = '';
+      resetFile(before);
+      resetFile(after);
       budget.value = '';
       search.value = '';
       get('status').textContent = '資料已清除。';

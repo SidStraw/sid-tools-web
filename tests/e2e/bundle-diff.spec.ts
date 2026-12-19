@@ -81,3 +81,49 @@ test('real build pair compares privately with source drilldown, incompatibility,
     await pair.cleanup();
   }
 });
+test('local report tools follow the tool page template with styled file and select controls', async ({
+  page,
+}) => {
+  for (const tool of [
+    'bundle-diff',
+    'component-docs',
+    'dependency-graph',
+    'dockerfile-review',
+    'unused-review',
+  ])
+    for (const [width, height, maxInputTop] of [
+      [1440, 900, 260],
+      [390, 844, 320],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`tools/${tool}/`);
+      await expect(page.locator('#route-loading')).toBeHidden();
+      const view = page.locator('#app-view');
+      await expect(view.locator('.ui-page-header h1')).toHaveCSS(
+        'font-size',
+        width > 800 ? '28px' : '24px',
+      );
+      await expect(view.locator('.tool-intro, .intro-tags, .utility-panel')).toHaveCount(0);
+      expect((await view.locator('.ui-filepicker').first().boundingBox())!.y).toBeLessThanOrEqual(
+        maxInputTop,
+      );
+      expect(
+        await view.evaluate((root) => ({
+          nativeFiles: root.querySelectorAll('input[type=file]:not(.ui-filepicker-input)').length,
+          nativeSelects: root.querySelectorAll('select:not(.ui-select > select)').length,
+        })),
+      ).toEqual({ nativeFiles: 0, nativeSelects: 0 });
+      await expect(page.getByRole('heading', { name: '支援範圍與限制' })).toBeAttached();
+      if (width < 800) {
+        const heights = await page
+          .locator('#workspace :is(.ui-button, input:not([type=file]), select, textarea, summary)')
+          .evaluateAll((nodes) =>
+            nodes
+              .filter((node) => node.getClientRects().length)
+              .map((node) => node.getBoundingClientRect().height),
+          );
+        expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+      }
+      expect(await page.locator('body').innerText()).not.toMatch(/資料不上傳|本頁記憶體/);
+    }
+});

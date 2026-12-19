@@ -24,21 +24,39 @@ export function mount(root: HTMLElement) {
     report: UnusedReport | undefined,
     review: Review | undefined,
     offset = 0;
-  const node = (tag: string, text: string) => {
+  const node = (tag: string, text: string, className = '') => {
     const el = document.createElement(tag);
     el.textContent = text;
+    if (className) el.className = className;
     return el;
+  };
+  const inspect = get<HTMLButtonElement>('inspect');
+  const busy = (on: boolean) =>
+    on ? inspect.setAttribute('aria-busy', 'true') : inspect.removeAttribute('aria-busy');
+  // Clearing a file input fires no event; dispatch one so FilePicker drops the file name.
+  const resetFile = (input: HTMLInputElement) => {
+    input.value = '';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   };
   function invalidate() {
     revision++;
     worker?.terminate();
     worker = undefined;
+    busy(false);
     report = undefined;
     review = undefined;
     accepted.clear();
     for (const url of urls) URL.revokeObjectURL(url);
     urls.clear();
-    for (const id of ['context', 'compatibility', 'warnings', 'settings', 'counts', 'items'])
+    for (const id of [
+      'context',
+      'stats',
+      'compatibility',
+      'warnings',
+      'settings',
+      'counts',
+      'items',
+    ])
       get(id).replaceChildren();
     get('output').hidden = true;
     get('error').hidden = true;
@@ -53,7 +71,6 @@ export function mount(root: HTMLElement) {
   function item(row: UnusedRow) {
     const f = row.finding,
       box = document.createElement('details');
-    box.className = 'unused-candidate';
     box.append(node('summary', `${labels[row.status]} · ${f.type} · ${f.name}`));
     let loaded = false;
     box.ontoggle = () => {
@@ -72,20 +89,26 @@ export function mount(root: HTMLElement) {
       );
       if (f.namespace) box.append(node('p', `Namespace：${f.namespace}`));
       if (row.status === 'resolved') return;
-      const label = node('label', '接受理由（必填，最多 1,000 字）'),
-        reason = document.createElement('textarea');
+      const label = node('label', '', 'ui-field'),
+        reason = node('textarea', '', 'ui-textarea') as HTMLTextAreaElement;
       reason.maxLength = 1000;
       reason.rows = 3;
       reason.value = accepted.get(f.id) ?? '';
-      label.append(reason);
+      reason.addEventListener('input', () => reason.removeAttribute('aria-invalid'));
+      label.append(node('span', '接受理由（必填，最多 1,000 字）', 'ui-field-label'), reason);
       box.append(label);
-      const save = node('button', '接受並保留理由') as HTMLButtonElement;
-      save.className = 'button secondary';
+      const save = node(
+        'button',
+        '接受並保留理由',
+        'ui-button ui-button--secondary ui-button--sm',
+      ) as HTMLButtonElement;
+      save.type = 'button';
       save.disabled = !f.sourceHash;
       save.onclick = () => {
         if (!reason.value.trim()) {
           get('error').textContent = '請填寫接受理由，不能只標記忽略。';
           get('error').hidden = false;
+          reason.setAttribute('aria-invalid', 'true');
           reason.focus();
           return;
         }
@@ -94,16 +117,19 @@ export function mount(root: HTMLElement) {
         rows();
         get('status').textContent = '已記錄接受理由。下載新基準，下次才能沿用。';
       };
-      const undo = node('button', '撤銷接受') as HTMLButtonElement;
-      undo.className = 'button secondary';
+      const undo = node(
+        'button',
+        '撤銷接受',
+        'ui-button ui-button--ghost ui-button--sm',
+      ) as HTMLButtonElement;
+      undo.type = 'button';
       undo.disabled = !accepted.has(f.id);
       undo.onclick = () => {
         accepted.delete(f.id);
         rows();
         get('status').textContent = '已撤銷接受。';
       };
-      const actions = node('div', '');
-      actions.className = 'tool-actions';
+      const actions = node('div', '', 'report-item-actions');
       actions.append(save, undo);
       box.append(actions);
     };
@@ -129,6 +155,20 @@ export function mount(root: HTMLElement) {
     get('counts').textContent =
       `${all.length} 個項目 · ${all.filter((r) => r.status === 'accepted').length} 個已接受 · 符合 ${found.length} 個，顯示 ${Math.min(offset, found.length)} 個。`;
     get('more').hidden = offset >= found.length;
+    get('stats').replaceChildren(
+      ...(
+        [
+          [report?.findings.length ?? 0, '個本次候選'],
+          [all.filter((r) => r.status === 'new').length, '個新增'],
+          [all.filter((r) => r.status === 'accepted').length, '個已接受'],
+        ] as const
+      ).map(([value, unit]) => {
+        const stat = node('p', '', 'ui-readout-stat');
+        stat.append(node('span', String(value), 'ui-readout-value'));
+        stat.append(node('span', unit, 'ui-readout-unit'));
+        return stat;
+      }),
+    );
   }
   function render(data: UnusedReport, comparison: Review) {
     report = data;
@@ -136,21 +176,34 @@ export function mount(root: HTMLElement) {
     for (const row of comparison.rows)
       if (row.status === 'accepted' && row.reason) accepted.set(row.finding.id, row.reason);
     get('output').hidden = false;
-    get('context').textContent =
-      `${data.scope} · Knip ${data.engine.version} · 本次 ${data.findings.length} 個候選`;
+    busy(false);
+    get('context').replaceChildren(
+      ...[`scope ${data.scope}`, `Knip ${data.engine.version}`, '未刪除任何檔案'].map((text) =>
+        node('li', text),
+      ),
+    );
+    get('compatibility').className = `ui-notice${
+      !comparison.hasBaseline
+        ? ''
+        : comparison.comparable
+          ? ' ui-notice--success'
+          : ' ui-notice--warning'
+    }`;
     get('compatibility').textContent = !comparison.hasBaseline
       ? '沒有載入基準，本次候選都列為新增。'
       : comparison.comparable
         ? '基準條件一致；來源摘要改變的項目仍要重新審查。'
         : `基準不相容：${comparison.reasons.join(' ')} ${comparison.unverifiedBaselineCount} 個舊項目沒有判定為已消失。`;
-    get('warnings').replaceChildren(...data.warnings.map((w) => node('p', w)));
+    get('warnings').replaceChildren(...data.warnings.map((w) => node('li', w)));
     get('settings').textContent = JSON.stringify(data.settings, null, 2);
     rows();
     get('status').textContent = `列出 ${data.findings.length} 個候選。`;
+    get('output-title').focus();
   }
   function fail() {
     worker?.terminate();
     worker = undefined;
+    busy(false);
     get('error').hidden = false;
     get('error').textContent = '無法載入。請確認報告和基準是有效的 JSON，且每份不超過 8 MB。';
     get('status').dataset.tone = 'error';
@@ -168,6 +221,7 @@ export function mount(root: HTMLElement) {
       }
       const token = revision;
       get('status').textContent = '處理中…';
+      busy(true);
       void Promise.all([a.text(), b ? b.text() : Promise.resolve(null)])
         .then(([text, base]) => {
           if (token !== revision) return;
@@ -195,7 +249,7 @@ export function mount(root: HTMLElement) {
     { signal: events.signal },
   );
   for (const field of [reportFile, baselineFile])
-    field.addEventListener('input', invalidate, { signal: events.signal });
+    field.addEventListener('change', invalidate, { signal: events.signal });
   search.addEventListener('input', () => rows(), { signal: events.signal });
   filter.addEventListener('change', () => rows(), { signal: events.signal });
   get('more').addEventListener('click', () => rows(false), { signal: events.signal });
@@ -262,8 +316,8 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       invalidate();
-      reportFile.value = '';
-      baselineFile.value = '';
+      resetFile(reportFile);
+      resetFile(baselineFile);
       search.value = '';
       filter.value = 'all';
       get('status').textContent = '資料已清除。';

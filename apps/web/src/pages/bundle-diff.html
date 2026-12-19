@@ -1,46 +1,76 @@
-<main id="workspace" class="utility-main bundle-diff-main">
-  <section class="tool-intro">
-    <p class="eyebrow">程式碼與套件</p>
+<main class="tool-page report-tool">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">程式碼與套件</p>
     <h1>Bundle 體積比較</h1>
-    <p class="intro-copy">比較兩次 Vite 建置報告的大小，找出變大的 chunk、module 和套件。</p>
-  </section>
-  <section class="utility-panel">
-    <h2>兩份建置報告</h2>
-    <label for="base-file">舊版報告（Base）</label
-    ><input
-      id="base-file"
-      type="file"
-      accept=".json,application/json"
-      aria-describedby="report-help"
-    />
-    <label for="candidate-file">新版報告（Candidate）</label
-    ><input
-      id="candidate-file"
-      type="file"
-      accept=".json,application/json"
-      aria-describedby="report-help"
-    />
-    <p id="report-help">
-      <code translate="no">@sid-tools/bundle-report</code> 產生的 JSON，每份最多 8 MB。
-    </p>
-    <label for="metric">預算採用的大小</label
-    ><select id="metric">
-      <option value="gzip">gzip</option>
-      <option value="raw">raw（未壓縮）</option>
-      <option value="brotli">Brotli</option>
-    </select>
-    <label for="budget">預算上限（bytes）</label
-    ><input
-      id="budget"
-      type="number"
-      min="0"
-      max="1000000000"
-      step="1"
-      inputmode="numeric"
-      placeholder="250000"
-      aria-describedby="budget-help"
-    />
-    <p id="budget-help">留空就不判定預算。</p>
+    <p class="ui-page-lede">比較兩次 Vite 建置報告的大小，找出變大的 chunk、module 和套件。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">兩份建置報告</h2>
+    </div>
+    <div class="ui-field-grid">
+      <div class="ui-field">
+        <span id="base-file-label" class="ui-field-label">舊版報告（Base）</span>
+        <div class="ui-filepicker">
+          <input
+            id="base-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="base-file-label"
+            aria-describedby="report-help"
+          />
+          <label for="base-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+      </div>
+      <div class="ui-field">
+        <span id="candidate-file-label" class="ui-field-label">新版報告（Candidate）</span>
+        <div class="ui-filepicker">
+          <input
+            id="candidate-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="candidate-file-label"
+            aria-describedby="report-help"
+          />
+          <label for="candidate-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+      </div>
+      <p id="report-help" class="ui-field-help ui-field--wide">
+        <code translate="no">@sid-tools/bundle-report</code> 產生的 JSON，每份最多 8 MB。
+      </p>
+      <label class="ui-field">
+        <span class="ui-field-label">預算採用的大小</span>
+        <span class="ui-select">
+          <select id="metric">
+            <option value="gzip">gzip</option>
+            <option value="raw">raw（未壓縮）</option>
+            <option value="brotli">Brotli</option>
+          </select>
+        </span>
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">預算上限（bytes）</span>
+        <input
+          id="budget"
+          class="ui-input"
+          type="number"
+          min="0"
+          max="1000000000"
+          step="1"
+          inputmode="numeric"
+          placeholder="250000"
+          autocomplete="off"
+          aria-describedby="budget-help"
+        />
+        <span id="budget-help" class="ui-field-help">留空就不判定預算。</span>
+      </label>
+    </div>
     <details class="ui-disclosure">
       <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
       <div class="ui-disclosure-body">
@@ -68,33 +98,69 @@
         </ul>
       </div>
     </details>
-    <div class="tool-actions">
-      <button id="compare" class="button primary">比較報告</button
-      ><button id="clear" class="button secondary">清除</button
-      ><button id="download" class="button secondary" disabled>下載 JSON</button>
+    <div class="ui-actions">
+      <button id="compare" type="button" class="ui-button ui-button--primary">比較報告</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">選擇兩份建置報告。</p>
     </div>
-    <p id="status" role="status" aria-live="polite">選擇兩份建置報告。</p>
-    <p id="error" role="alert" hidden></p>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="output" class="utility-panel" hidden>
-    <h2>比較結果</h2>
-    <p id="comparability"></p>
-    <div id="totals"></div>
-    <p id="budget-result"></p>
-    <div id="warnings"></div>
-    <details>
-      <summary>量測環境與附註</summary>
-      <div id="environment"></div>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">比較結果</h2>
+      <div class="ui-panel-actions">
+        <button
+          id="download"
+          type="button"
+          class="ui-button ui-button--secondary ui-button--sm"
+          disabled
+        >
+          下載 JSON
+        </button>
+      </div>
+    </div>
+    <div class="ui-readout">
+      <div id="totals" class="ui-readout-stats"></div>
+      <ul class="ui-readout-conditions" aria-label="比較條件">
+        <li id="budget-result"></li>
+        <li>各產物分別壓縮後加總</li>
+      </ul>
+    </div>
+    <p id="comparability" class="ui-notice"></p>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">量測環境與附註</h3></summary>
+      <div class="ui-disclosure-body">
+        <div id="environment"></div>
+        <div id="warnings"></div>
+      </div>
     </details>
-    <label for="search">搜尋名稱</label><input id="search" type="search" placeholder="main.js" />
-    <label for="group">檢視</label
-    ><select id="group">
-      <option value="assets">產物（chunk／asset）</option>
-      <option value="modules">Module</option>
-      <option value="packages">套件</option>
-    </select>
-    <p id="count"></p>
-    <div id="items"></div>
-    <button id="more" class="button secondary" hidden>顯示更多</button>
+    <div class="ui-field-grid report-filters">
+      <label class="ui-field">
+        <span class="ui-field-label">搜尋名稱</span>
+        <input
+          id="search"
+          class="ui-input"
+          type="search"
+          placeholder="main.js"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">檢視</span>
+        <span class="ui-select">
+          <select id="group">
+            <option value="assets">產物（chunk／asset）</option>
+            <option value="modules">Module</option>
+            <option value="packages">套件</option>
+          </select>
+        </span>
+      </label>
+    </div>
+    <p id="count" class="report-count"></p>
+    <div id="items" class="report-list"></div>
+    <button id="more" type="button" class="ui-button ui-button--secondary report-more" hidden>
+      顯示更多
+    </button>
   </section>
 </main>

@@ -31,14 +31,24 @@ export function mount(root: HTMLElement) {
   let report: PropsReport | undefined,
     review: Review | undefined,
     proposal: PropsDocument | null = null;
-  const node = (tag: string, text: string) => {
+  const node = (tag: string, text: string, className = '') => {
     const el = document.createElement(tag);
     el.textContent = text;
+    if (className) el.className = className;
     return el;
+  };
+  const inspect = get<HTMLButtonElement>('inspect');
+  const busy = (on: boolean) =>
+    on ? inspect.setAttribute('aria-busy', 'true') : inspect.removeAttribute('aria-busy');
+  // Clearing a file input fires no event; dispatch one so FilePicker drops the file name.
+  const resetFile = (input: HTMLInputElement) => {
+    input.value = '';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   };
   function stop() {
     worker?.terminate();
     worker = undefined;
+    busy(false);
     clearTimeout(timer);
     timer = undefined;
   }
@@ -55,6 +65,8 @@ export function mount(root: HTMLElement) {
     urls.clear();
     for (const id of [
       'context',
+      'stats',
+      'notices',
       'coverage',
       'warnings',
       'items',
@@ -92,7 +104,6 @@ export function mount(root: HTMLElement) {
   }
   function item(row: PropsChange) {
     const box = document.createElement('details');
-    box.className = 'unused-candidate';
     box.append(node('summary', `${labels[row.status]} · ${row.name}`));
     let loaded = false;
     box.ontoggle = () => {
@@ -123,16 +134,26 @@ export function mount(root: HTMLElement) {
           ),
           node('p', p.description),
         );
-        const source = node('button', '查看 Props 定義') as HTMLButtonElement;
-        source.className = 'button secondary';
+        const actions = node('div', '', 'report-item-actions');
+        const source = node(
+          'button',
+          '查看 Props 定義',
+          'ui-button ui-button--secondary ui-button--sm',
+        ) as HTMLButtonElement;
+        source.type = 'button';
         source.onclick = () => showSource(p.name, p.definition);
-        box.append(source);
+        actions.append(source);
         if (p.defaultSource) {
-          const def = node('button', '查看預設值來源') as HTMLButtonElement;
-          def.className = 'button secondary';
+          const def = node(
+            'button',
+            '查看預設值來源',
+            'ui-button ui-button--secondary ui-button--sm',
+          ) as HTMLButtonElement;
+          def.type = 'button';
           def.onclick = () => showSource(p.name, p.defaultSource!);
-          box.append(def);
+          actions.append(def);
         }
+        box.append(actions);
         if (p.check.kind === 'unknown')
           box.append(node('p', '範例值型別：無法檢查，這個型別超出支援範圍。'));
       }
@@ -174,14 +195,39 @@ export function mount(root: HTMLElement) {
     review = data.review;
     proposal = data.proposal;
     get('output').hidden = false;
-    get('context').textContent =
-      `${report.scope} · ${report.component} · ${report.source.file} · @babel/parser ${report.engine.version}`;
+    busy(false);
+    get('stats').replaceChildren(
+      ...(['added', 'removed', 'changed', 'unverified'] as const).map((status) => {
+        const stat = node('p', '', 'ui-readout-stat');
+        stat.append(
+          node(
+            'span',
+            String(data.review.rows.filter((r) => r.status === status).length),
+            'ui-readout-value',
+          ),
+          node('span', labels[status], 'ui-readout-unit'),
+        );
+        return stat;
+      }),
+    );
+    get('context').replaceChildren(
+      ...[
+        `元件 ${report.component}`,
+        `scope ${report.scope}`,
+        report.source.file,
+        `依 @babel/parser ${report.engine.version}`,
+      ].map((text) => node('li', text)),
+    );
+    get('coverage').className = `ui-notice ${report.complete ? '' : 'ui-notice--warning'}`;
     get('coverage').textContent = report.complete
       ? '支援範圍內的 Props 清單完整；未知的值和型別仍要自行確認。'
       : '分析不完整：找不到的舊 Props 不會當成刪除，也不能下載建議文件。';
-    get('warnings').replaceChildren(
-      ...[...report.issues, ...review.notices].map((w) => node('p', w)),
-    );
+    // Analysis issues can make the result incomplete, so they stay visible; fixed notices fold away.
+    const notice = node('div', '', 'ui-notice ui-notice--warning');
+    notice.append(node('ul', ''));
+    notice.firstElementChild!.append(...report.issues.map((w) => node('li', w)));
+    get('warnings').replaceChildren(...(report.issues.length ? [notice] : []));
+    get('notices').replaceChildren(...review.notices.map((w) => node('li', w)));
     rows();
     get('example-summary').textContent = review.exampleCount
       ? `${review.exampleCount} 個範例：${review.examples.filter((e) => e.state === 'invalid').length} 個問題、${review.examples.filter((e) => e.state === 'unknown').length} 個未知。`
@@ -192,6 +238,7 @@ export function mount(root: HTMLElement) {
     get<HTMLButtonElement>('document-download').disabled = !proposal;
     get('status').textContent =
       `列出 ${review.rows.length} 個 Props，${review.rows.filter((r) => r.status !== 'same').length} 個有差異。`;
+    get('output-title').focus();
   }
   get('examples-more').addEventListener('click', exampleRows, { signal: events.signal });
   get('inspect').addEventListener(
@@ -206,6 +253,7 @@ export function mount(root: HTMLElement) {
       }
       const token = revision;
       get('status').textContent = '處理中…';
+      busy(true);
       void Promise.all([a.text(), b ? b.text() : Promise.resolve(null)])
         .then(([text, doc]) => {
           if (token !== revision) return;
@@ -240,7 +288,7 @@ export function mount(root: HTMLElement) {
     { signal: events.signal },
   );
   for (const input of [reportFile, documentFile])
-    input.addEventListener('input', invalidate, { signal: events.signal });
+    input.addEventListener('change', invalidate, { signal: events.signal });
   search.addEventListener('input', () => rows(), { signal: events.signal });
   filter.addEventListener('change', () => rows(), { signal: events.signal });
   get('more').addEventListener('click', () => rows(false), { signal: events.signal });
@@ -290,8 +338,8 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       invalidate();
-      reportFile.value = '';
-      documentFile.value = '';
+      resetFile(reportFile);
+      resetFile(documentFile);
       search.value = '';
       filter.value = 'all';
       get('status').textContent = '資料已清除。';

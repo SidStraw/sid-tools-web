@@ -1,31 +1,53 @@
-<main id="workspace" class="utility-main unused-review-main">
-  <section class="tool-intro">
-    <p class="eyebrow">程式碼與套件</p>
+<main class="tool-page report-tool">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">程式碼與套件</p>
     <h1>未使用程式碼審查</h1>
-    <p class="intro-copy">
+    <p class="ui-page-lede">
       審查 Knip 找到的未使用檔案、export 和套件，記下保留理由，並和舊基準比較。
     </p>
-  </section>
-  <section class="utility-panel">
-    <h2>分析報告</h2>
-    <label for="report-file">本次分析報告</label
-    ><input
-      id="report-file"
-      type="file"
-      accept=".json,application/json"
-      aria-describedby="report-help"
-    />
-    <p id="report-help">
-      <code translate="no">unused-review scan</code> 產生的 JSON，每份最多 8 MB。
-    </p>
-    <label for="baseline-file">舊基準（選填）</label
-    ><input
-      id="baseline-file"
-      type="file"
-      accept=".json,application/json"
-      aria-describedby="baseline-help"
-    />
-    <p id="baseline-help">上次從這裡下載的基準 JSON。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">分析報告</h2>
+    </div>
+    <div class="ui-field-grid">
+      <div class="ui-field">
+        <span id="report-file-label" class="ui-field-label">本次分析報告</span>
+        <div class="ui-filepicker">
+          <input
+            id="report-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="report-file-label"
+            aria-describedby="report-help"
+          />
+          <label for="report-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+        <span id="report-help" class="ui-field-help"
+          ><code translate="no">unused-review scan</code> 產生的 JSON，每份最多 8 MB。</span
+        >
+      </div>
+      <div class="ui-field">
+        <span id="baseline-file-label" class="ui-field-label">舊基準（選填）</span>
+        <div class="ui-filepicker">
+          <input
+            id="baseline-file"
+            class="ui-filepicker-input"
+            type="file"
+            accept=".json,application/json"
+            aria-labelledby="baseline-file-label"
+            aria-describedby="baseline-help"
+          />
+          <label for="baseline-file" class="ui-button ui-button--secondary">選擇檔案</label>
+          <span class="ui-filepicker-hint">或拖到這裡</span>
+          <ul class="ui-filepicker-files" data-file-list></ul>
+        </div>
+        <span id="baseline-help" class="ui-field-help">上次從這裡下載的基準 JSON。</span>
+      </div>
+    </div>
     <details class="ui-disclosure">
       <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
       <div class="ui-disclosure-body">
@@ -48,39 +70,65 @@
         </ul>
       </div>
     </details>
-    <div class="tool-actions">
-      <button id="inspect" class="button primary">載入報告</button
-      ><button id="clear" class="button secondary">清除</button>
+    <div class="ui-actions">
+      <button id="inspect" type="button" class="ui-button ui-button--primary">載入報告</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">選擇本次分析報告。</p>
     </div>
-    <p id="status" role="status" aria-live="polite">選擇本次分析報告。</p>
-    <p id="error" role="alert" hidden></p>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="output" class="utility-panel" hidden>
-    <h2>審查結果</h2>
-    <p id="context"></p>
-    <p id="compatibility"></p>
-    <div id="warnings"></div>
-    <details>
-      <summary>入口、範圍與設定</summary>
-      <pre id="settings"></pre>
-    </details>
-    <label for="search">搜尋來源、符號或理由</label><input id="search" type="search" />
-    <label for="filter">審查狀態</label
-    ><select id="filter">
-      <option value="all">全部</option>
-      <option value="new">新增</option>
-      <option value="existing">既有待處理</option>
-      <option value="changed">來源已改變</option>
-      <option value="accepted">已接受</option>
-      <option value="resolved">已消失</option>
-      <option value="review-needed">條件不同，待重新審查</option>
-    </select>
-    <p id="counts"></p>
-    <div id="items"></div>
-    <button id="more" class="button secondary" hidden>顯示更多</button>
-    <div class="tool-actions">
-      <button id="baseline-download" class="button primary">下載新基準</button
-      ><button id="review-download" class="button secondary">下載審查結果</button>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">審查結果</h2>
+      <div class="ui-panel-actions">
+        <button
+          id="baseline-download"
+          type="button"
+          class="ui-button ui-button--secondary ui-button--sm"
+        >
+          下載新基準
+        </button>
+        <button id="review-download" type="button" class="ui-button ui-button--ghost ui-button--sm">
+          下載審查結果
+        </button>
+      </div>
     </div>
+    <div class="ui-readout">
+      <div id="stats" class="ui-readout-stats"></div>
+      <ul id="context" class="ui-readout-conditions" aria-label="分析條件"></ul>
+    </div>
+    <p id="compatibility" class="ui-notice"></p>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">報告附註與設定</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul id="warnings"></ul>
+        <pre id="settings" class="report-pre"></pre>
+      </div>
+    </details>
+    <div class="ui-field-grid report-filters">
+      <label class="ui-field">
+        <span class="ui-field-label">搜尋來源、符號或理由</span>
+        <input id="search" class="ui-input" type="search" spellcheck="false" autocomplete="off" />
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">審查狀態</span>
+        <span class="ui-select">
+          <select id="filter">
+            <option value="all">全部</option>
+            <option value="new">新增</option>
+            <option value="existing">既有待處理</option>
+            <option value="changed">來源已改變</option>
+            <option value="accepted">已接受</option>
+            <option value="resolved">已消失</option>
+            <option value="review-needed">條件不同，待重新審查</option>
+          </select>
+        </span>
+      </label>
+    </div>
+    <p id="counts" class="report-count"></p>
+    <div id="items" class="report-list"></div>
+    <button id="more" type="button" class="ui-button ui-button--secondary report-more" hidden>
+      顯示更多
+    </button>
   </section>
 </main>

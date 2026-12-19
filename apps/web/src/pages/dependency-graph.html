@@ -1,21 +1,35 @@
-<main id="workspace" class="utility-main dependency-graph-main">
-  <section class="tool-intro">
-    <p class="eyebrow">程式碼與套件</p>
+<main class="tool-page report-tool">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">程式碼與套件</p>
     <h1>套件相依圖</h1>
-    <p class="intro-copy">查出套件由哪些 workspace 引入，並列出多版本和 peer 組合。</p>
-  </section>
-  <section class="utility-panel">
-    <h2>相依報告</h2>
-    <label for="report-file">JSON 報告</label
-    ><input
-      id="report-file"
-      type="file"
-      accept=".json,application/json"
-      aria-describedby="report-help"
-    />
-    <p id="report-help">
-      <code translate="no">apps/dependency-graph</code> CLI 產生的 JSON，每份最多 8 MB。
-    </p>
+    <p class="ui-page-lede">查出套件由哪些 workspace 引入，並列出多版本和 peer 組合。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">相依報告</h2>
+      <button id="demo" type="button" class="ui-button ui-button--ghost ui-button--sm">
+        載入範例
+      </button>
+    </div>
+    <div class="ui-field">
+      <span id="report-file-label" class="ui-field-label">JSON 報告</span>
+      <div class="ui-filepicker">
+        <input
+          id="report-file"
+          class="ui-filepicker-input"
+          type="file"
+          accept=".json,application/json"
+          aria-labelledby="report-file-label"
+          aria-describedby="report-help"
+        />
+        <label for="report-file" class="ui-button ui-button--secondary">選擇檔案</label>
+        <span class="ui-filepicker-hint">或拖到這裡，選好後會直接載入</span>
+        <ul class="ui-filepicker-files" data-file-list></ul>
+      </div>
+      <span id="report-help" class="ui-field-help"
+        ><code translate="no">apps/dependency-graph</code> CLI 產生的 JSON，每份最多 8 MB。</span
+      >
+    </div>
     <details class="ui-disclosure">
       <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
       <div class="ui-disclosure-body">
@@ -45,24 +59,41 @@
         </ul>
       </div>
     </details>
-    <div class="tool-actions">
-      <button id="demo" class="button secondary">載入範例</button
-      ><button id="clear" class="button secondary">清除</button>
+    <div class="ui-actions">
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">
+        選擇 JSON 報告，或載入範例。
+      </p>
     </div>
-    <p id="status" role="status" aria-live="polite">選擇 JSON 報告，或載入範例。</p>
-    <p id="error" role="alert" hidden></p>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="output" class="utility-panel" hidden>
-    <h2>相依關係</h2>
-    <p id="summary"></p>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">相依關係</h2>
+    </div>
+    <div id="summary" class="ui-readout"></div>
     <div id="diagnostics"></div>
-    <details>
-      <summary>多版本與 peer 組合</summary>
-      <div id="variants"></div>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">多版本與 peer 組合</h3></summary>
+      <div id="variants" class="ui-disclosure-body report-lines"></div>
     </details>
-    <label for="query">搜尋套件或 workspace</label
-    ><input id="query" type="search" placeholder="yaml" /> <label for="node">節點</label
-    ><select id="node"></select>
-    <div id="detail"></div>
+    <div class="ui-field-grid report-filters">
+      <label class="ui-field">
+        <span class="ui-field-label">搜尋套件或 workspace</span>
+        <input
+          id="query"
+          class="ui-input"
+          type="search"
+          placeholder="yaml"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">節點</span>
+        <span class="ui-select"><select id="node"></select></span>
+      </label>
+    </div>
+    <div id="detail" class="report-detail"></div>
   </section>
 </main>

@@ -160,4 +160,39 @@ export const entries: readonly CatalogEntry[] = [
     summary:
       '依月營收、毛利率、季節係數、備貨付款和平台撥款天數推算 12 個月的現金餘額，標出最低點和轉負的月份。',
   },
+  // finance/accounting.ts
+  {
+    id: 'pnl-statement',
+    group: 'finance',
+    module: 'finance',
+    title: '電商損益表',
+    label: '電商損益表',
+    summary: '輸入各通路營收和各項費用，產生毛利、營業利益和淨利的損益表，並和上個月比較。',
+  },
+  {
+    id: 'prepaid-sessions',
+    group: 'finance',
+    module: 'finance',
+    title: '預收課程堂數試算',
+    label: '預收堂數',
+    summary: '依課程方案售價和總堂數攤算每堂單價，算出未上堂數、未履約金額和 30 天內到期的名單。',
+  },
+  {
+    id: 'business-tax',
+    group: 'finance',
+    module: 'finance',
+    title: '營業稅試算',
+    label: '營業稅',
+    summary:
+      '依營業額和進項稅額算出一般營業人或小規模營業人的應納營業稅，並判斷是否達到稅籍登記門檻。',
+  },
+  {
+    id: 'remit-match',
+    group: 'finance',
+    module: 'finance',
+    title: '匯款對帳',
+    label: '匯款對帳',
+    summary:
+      '貼上訂單清單和銀行入帳明細，依金額和帳號後五碼配對，分出已付、未付、金額不符和重複匯款。',
+  },
 ];

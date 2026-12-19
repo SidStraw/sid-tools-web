@@ -50,6 +50,35 @@ const cases: readonly Case[] = [
     value: '250000',
     after: 'NT$460,000',
   },
+  // finance/accounting.ts
+  {
+    id: 'pnl-statement',
+    before: 'NT$75,000',
+    label: '本月銷貨成本',
+    value: '400000',
+    after: 'NT$65,000',
+  },
+  {
+    id: 'prepaid-sessions',
+    before: 'NT$26,191',
+    label: '售出紀錄',
+    value: '甲,10堂方案,2026-12-01,0',
+    after: 'NT$7,200',
+  },
+  {
+    id: 'business-tax',
+    before: 'NT$1,200',
+    label: '每月銷售貨物金額',
+    value: '250000',
+    after: 'NT$9,500',
+  },
+  {
+    id: 'remit-match',
+    before: '2 筆',
+    label: '訂單清單',
+    value: 'A1,甲,100,11111',
+    after: '1 筆',
+  },
 ];
 
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);

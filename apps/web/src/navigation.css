@@ -101,13 +101,6 @@
 .tool-nav a:focus-visible {
   outline-offset: -3px;
 }
-.site-header .local-badge {
-  display: flex;
-  margin: 24px 12px 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: 11px;
-}
 .skip-link:focus {
   position: fixed;
   top: 8px;

@@ -120,7 +120,7 @@ async function navigate(route: Route, push: boolean, initial = false) {
     }
   } catch {
     if (token !== transition) return;
-    message!.textContent = `${route.label}載入失敗。請檢查網路，再重新載入工具；目前輸入會清除。`;
+    message!.textContent = `${route.label}載入失敗。請檢查網路後重新載入；目前輸入會清除。`;
     retry!.hidden = false;
     // Browsers cache failed module imports. A user-triggered document reload also
     // recovers stale chunk URLs after a Pages deployment without a reload loop.

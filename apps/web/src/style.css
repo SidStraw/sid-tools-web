@@ -92,20 +92,6 @@ select {
   color: #bdd389;
 }
 
-.local-badge {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #56705e;
-  font-size: 12px;
-}
-.local-badge > span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #78995b;
-}
 main {
   max-width: 1184px;
   margin: auto;
@@ -754,11 +740,6 @@ footer {
 .footer-brand {
   font-size: 14px;
   color: #546b4d;
-}
-.footer-brand span {
-  font-size: 10px;
-  color: #98a08f;
-  margin-left: 20px;
 }
 .sr-only,
 .skip-link:not(:focus) {
@@ -4938,15 +4919,6 @@ dialog > p {
 }
 #app-view[aria-busy='true'] {
   opacity: 0.65;
-}
-
-.privacy-note {
-  max-width: 1184px;
-  margin: 0 auto 24px;
-  padding: 0 24px;
-  font-size: 12px;
-  line-height: 1.8;
-  color: #607269;
 }
 
 .dependency-graph-main .utility-panel {

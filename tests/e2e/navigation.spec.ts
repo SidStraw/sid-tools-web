@@ -203,3 +203,21 @@ test('a tap before the media change event opens the drawer and its late event ca
   await expect(page).toHaveURL(/tools\/cron\/$/);
   await expect(page.getByRole('navigation')).toBeHidden();
 });
+
+test('the shell states privacy once, in a footer without a tagline', async ({ page }) => {
+  for (const path of ['./', 'tools/cron/']) {
+    await page.goto(path);
+    await expect(page.locator('#route-loading')).toBeHidden();
+    const footer = page.locator('.site-footer');
+    await expect(footer).toContainText('資料在你的瀏覽器處理，不經過本站伺服器。');
+    await expect(footer).toContainText('Cloudflare Web Analytics');
+    await expect(footer).not.toContainText('開發與營運的小工具');
+    await expect(page.locator('#tool-menu-panel')).not.toContainText('在你的裝置處理');
+    const shellText = await page.evaluate(() =>
+      [...document.querySelectorAll('.site-header, .site-footer, #route-loading, noscript')]
+        .map((el) => el.textContent ?? '')
+        .join('\n'),
+    );
+    expect(shellText.match(/瀏覽器處理|裝置處理|資料不上傳/g)).toHaveLength(1);
+  }
+});

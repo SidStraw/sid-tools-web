@@ -467,7 +467,8 @@
   background: var(--color-sunken);
   color: var(--color-ink);
   font-family: var(--font-mono);
-  font-size: 0.93em;
+  /* Slightly smaller than surrounding text, but never below the 12px floor. */
+  font-size: max(var(--text-meta), 0.93em);
 }
 
 /* StatusBar */

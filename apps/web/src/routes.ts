@@ -16,7 +16,7 @@ const devRoutes = [
     path: '',
     label: '圖片壓縮',
     title: '批次圖片壓縮',
-    description: '批次壓到指定大小、尺寸與格式，逐張確認結果並下載 ZIP。圖片不上傳。',
+    description: '批次壓到指定大小、尺寸與格式，逐張確認結果並下載 ZIP。',
   },
   {
     id: 'lighthouse',
@@ -24,7 +24,7 @@ const devRoutes = [
     path: 'tools/lighthouse/',
     label: 'Lighthouse 比較',
     title: 'Lighthouse 報告比較',
-    description: '比較兩份 Lighthouse 報告的分數、指標與測試條件。報告不上傳。',
+    description: '比較兩份 Lighthouse 報告的分數、指標與測試條件。',
   },
   {
     id: 'json-diff',
@@ -32,7 +32,7 @@ const devRoutes = [
     path: 'tools/json-diff/',
     label: 'JSON 差異',
     title: 'JSON 差異比較',
-    description: '比較兩份 API JSON，可忽略路徑、依 ID 對齊陣列，大整數不失真。資料不上傳。',
+    description: '比較兩份 API JSON，可忽略路徑、依 ID 對齊陣列，大整數不失真。',
   },
   {
     id: 'cron',
@@ -88,7 +88,7 @@ const devRoutes = [
     path: 'tools/palette/',
     label: '圖片配色',
     title: '圖片配色與 WCAG 對比',
-    description: '從圖片取色，檢查文字與底色的 WCAG 對比，匯出 CSS 變數。圖片不上傳。',
+    description: '從圖片取色，檢查文字與底色的 WCAG 對比，匯出 CSS 變數。',
   },
   {
     id: 'selectors',

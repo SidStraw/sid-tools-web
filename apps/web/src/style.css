@@ -2490,10 +2490,6 @@ fieldset > label:first-of-type {
 .ui-textarea.compact-textarea {
   min-height: 96px;
 }
-/* Inline code at 0.93em would drop field help below the 12px floor. */
-:is(#ignore-help, #mock-endpoint-help) code {
-  font-size: inherit;
-}
 .result-heading {
   margin: var(--space-6) 0 0;
   font: var(--weight-semibold) var(--text-body) / var(--leading-label) var(--font-sans);

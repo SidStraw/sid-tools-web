@@ -1,0 +1,51 @@
+# 新增商業工具
+
+商業工具專區（`/biz/`）的工具由 `packages/biz` 的規格產生頁面。背景與工具清單見 `research/ecom-toolbox-review-2026-12-20/`。
+
+## 檔案位置
+
+每個實作批次擁有一個模組，只改自己的檔案，避免平行作業時衝突：
+
+| 模組        | 批次                    | 規格                            | 目錄片段                                |
+| ----------- | ----------------------- | ------------------------------- | --------------------------------------- |
+| `finance`   | B1 財務與定價試算       | `packages/biz/src/finance.ts`   | `packages/biz/src/catalog/finance.ts`   |
+| `utility`   | B2 通用小工具           | `packages/biz/src/utility.ts`   | `packages/biz/src/catalog/utility.ts`   |
+| `analytics` | B3 數據分析與會員       | `packages/biz/src/analytics.ts` | `packages/biz/src/catalog/analytics.ts` |
+| `taiwan`    | B4 人事薪資與台灣日曆   | `packages/biz/src/taiwan.ts`    | `packages/biz/src/catalog/taiwan.ts`    |
+| `rules`     | B5 行銷、商品、客服規則 | `packages/biz/src/rules.ts`     | `packages/biz/src/catalog/rules.ts`     |
+
+模組檔變大時，可以拆到 `packages/biz/src/<模組>/` 子目錄，再由模組檔匯出 `tools`。測試放在同目錄的 `*.test.ts`，e2e 放在 `tests/e2e/biz-<模組>.spec.ts`。
+
+## 一個工具需要什麼
+
+1. **目錄項目**（`catalog/<模組>.ts`）：`id`（網址，小寫英文加連字號）、`group`（顯示在哪個分類）、`module`、`title`（H1）、`label`（10 字以內）、`summary`（一句陳述句）。
+2. **規格**（`<模組>.ts`）：`fields`、`compute(values)`、`limits`、`sources`。`compute` 回傳 `metrics`（第一個是主要答案）、`tables`、`notes`。使用者要修正的輸入問題丟 `InputError`。
+3. **單元測試**：用手算驗證過的數字，涵蓋一般情況、邊界值和錯誤輸入。`catalog.test.ts` 會自動檢查每個工具用預設值能算出結果。
+4. **e2e**：至少改一個欄位，確認結果更新。
+
+範例：`packages/biz/src/finance.ts` 的 `roas` 和 `discountProfit`。
+
+### 需要自訂介面的工具
+
+要處理檔案、畫布、圖片或下載的工具（例如 HEIC 轉檔、去背、電子簽名、QR Code），在目錄項目加上 `custom: true`，再新增 `apps/web/src/biz/custom/<id>.html`（SSG 用的完整 `<main>`）和 `<id>.ts`（匯出 `html` 與 `mount(root)`，參考 `apps/web/src/pages/cron.ts`）。router 會用 `import.meta.glob` 自動找到它，不用改共用檔案。樣式優先沿用 `biz.css` 的 `biz-*` class。
+
+## 欄位
+
+- 數字欄位用 `money`、`percent`、`integer`、`number`。百分比輸入整數（15 代表 15%），`readNumber` 會回傳比例（0.15）。
+- 一定要設 `min`／`max`，讓錯誤訊息自動產生。
+- 貼上資料用 `textarea`，預設值放可以直接算的範例資料。
+
+## 文字
+
+遵循 `AGENTS.md` 的「介面文字」規則和 `ux-writing` skill：
+
+- `title` 用名詞，例如「廣告 ROAS 計算」；`summary` 一句話講清楚算什麼，不用問句。
+- 欄位標籤用名詞，不加冒號；`hint` 只在需要時寫一句。
+- 不寫標語、口號和行銷形容詞（「輕鬆」「一鍵」「強大」「專業級」「全方位」）。
+- `notes` 寫依數字得出的觀察，例如「ROAS 比損益兩平點低 0.5 倍，這筆廣告在虧錢。」
+- 限制、假設和適用範圍寫進 `limits`，會收在「計算方式與限制」。
+- 全站人稱用「你」。名稱和文案都自己寫，不照抄任何其他網站。
+
+## 有時效性的資料
+
+費率、法規門檻、國定假日、中獎號碼這類資料，要在 `sources` 寫官方來源網址和查核日期（`checked`，ISO 日期）。查不到官方來源時，讓使用者自己輸入，預設值寫明是範例。

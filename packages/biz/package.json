@@ -20,33 +20,21 @@
       "types": "./dist/finance.d.mts",
       "import": "./dist/finance.mjs"
     },
+    "./utility": {
+      "types": "./dist/utility.d.mts",
+      "import": "./dist/utility.mjs"
+    },
     "./analytics": {
       "types": "./dist/analytics.d.mts",
       "import": "./dist/analytics.mjs"
     },
-    "./crm": {
-      "types": "./dist/crm.d.mts",
-      "import": "./dist/crm.mjs"
+    "./taiwan": {
+      "types": "./dist/taiwan.d.mts",
+      "import": "./dist/taiwan.mjs"
     },
-    "./product": {
-      "types": "./dist/product.d.mts",
-      "import": "./dist/product.mjs"
-    },
-    "./marketing": {
-      "types": "./dist/marketing.d.mts",
-      "import": "./dist/marketing.mjs"
-    },
-    "./service": {
-      "types": "./dist/service.d.mts",
-      "import": "./dist/service.mjs"
-    },
-    "./hr": {
-      "types": "./dist/hr.d.mts",
-      "import": "./dist/hr.mjs"
-    },
-    "./utility": {
-      "types": "./dist/utility.d.mts",
-      "import": "./dist/utility.mjs"
+    "./rules": {
+      "types": "./dist/rules.d.mts",
+      "import": "./dist/rules.mjs"
     }
   },
   "scripts": {

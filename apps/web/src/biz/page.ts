@@ -1,23 +1,23 @@
-import { bizCatalog, type BizGroup } from '@sid-tools/biz/catalog';
+import { bizCatalog, type BizGroup, type BizModule } from '@sid-tools/biz/catalog';
 import { defaultValues, type ToolSpec } from '@sid-tools/biz/format';
 import { evaluate, renderIndex, renderResult, renderTool, resultText, type Href } from './render';
 
 type ToolModule = { html: string; mount: (root: HTMLElement) => () => void };
 
 /** One loader per group module keeps each group's compute code in its own chunk. */
-const groupModules: Record<BizGroup, () => Promise<{ tools: readonly ToolSpec[] }>> = {
+const specModules: Record<BizModule, () => Promise<{ tools: readonly ToolSpec[] }>> = {
   finance: () => import('@sid-tools/biz/finance'),
-  analytics: () => import('@sid-tools/biz/analytics'),
-  crm: () => import('@sid-tools/biz/crm'),
-  product: () => import('@sid-tools/biz/product'),
-  marketing: () => import('@sid-tools/biz/marketing'),
-  service: () => import('@sid-tools/biz/service'),
-  hr: () => import('@sid-tools/biz/hr'),
   utility: () => import('@sid-tools/biz/utility'),
+  analytics: () => import('@sid-tools/biz/analytics'),
+  taiwan: () => import('@sid-tools/biz/taiwan'),
+  rules: () => import('@sid-tools/biz/rules'),
 };
 
-export async function loadSpec(group: BizGroup, id: string) {
-  const { tools } = await groupModules[group]();
+/** Tools with their own UI: apps/web/src/biz/custom/<id>.ts exports html and mount. */
+const customPages = import.meta.glob('./custom/*.ts');
+
+export async function loadSpec(module: BizModule, id: string) {
+  const { tools } = await specModules[module]();
   const spec = tools.find((t) => t.id === id);
   if (!spec) throw new Error(`Missing biz tool ${id}`);
   return spec;
@@ -127,7 +127,12 @@ export async function loadBizRoute(
     return { html: renderIndex(href, route.group), mount: mountIndex };
   }
   const entry = bizCatalog.find((t) => `biz-tool-${t.id}` === route.id)!;
-  const spec = await loadSpec(entry.group, entry.id);
+  if (entry.custom) {
+    const load = customPages[`./custom/${entry.id}.ts`];
+    if (!load) throw new Error(`Missing custom page for ${entry.id}`);
+    return (await load()) as ToolModule;
+  }
+  const spec = await loadSpec(entry.module, entry.id);
   return {
     html: renderTool(entry, spec, href),
     mount: (root) => mountTool(root, entry.title, spec),

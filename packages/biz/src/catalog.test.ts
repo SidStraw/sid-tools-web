@@ -1,24 +1,18 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { bizCatalog, bizGroups } from './catalog';
+import { bizCatalog, bizGroups, bizModules, type BizModule } from './catalog';
 import { defaultValues, type ToolSpec } from './format';
 import { tools as finance } from './finance';
-import { tools as analytics } from './analytics';
-import { tools as crm } from './crm';
-import { tools as product } from './product';
-import { tools as marketing } from './marketing';
-import { tools as service } from './service';
-import { tools as hr } from './hr';
 import { tools as utility } from './utility';
+import { tools as analytics } from './analytics';
+import { tools as taiwan } from './taiwan';
+import { tools as rules } from './rules';
 
-const modules: Record<string, readonly ToolSpec[]> = {
+const modules: Record<BizModule, readonly ToolSpec[]> = {
   finance,
-  analytics,
-  crm,
-  product,
-  marketing,
-  service,
-  hr,
   utility,
+  analytics,
+  taiwan,
+  rules,
 };
 const specs = Object.values(modules).flat();
 
@@ -31,8 +25,12 @@ describe('biz catalog', () => {
   test('every catalog entry has a spec in its group module and vice versa', () => {
     for (const entry of bizCatalog) {
       expect(Object.keys(bizGroups)).toContain(entry.group);
-      expect(modules[entry.group]?.map((s) => s.id) ?? []).toContain(entry.id);
+      expect(bizModules).toContain(entry.module);
     }
+    const missing = bizCatalog.filter(
+      (e) => !e.custom && !modules[e.module].some((s) => s.id === e.id),
+    );
+    expect(missing.map((e) => e.id)).toEqual([]);
     for (const spec of specs) expect(bizCatalog.map((e) => e.id)).toContain(spec.id);
   });
   test('copy stays short and declarative', () => {

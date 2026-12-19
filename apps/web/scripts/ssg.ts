@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { bizCatalog, type BizGroup } from '@sid-tools/biz/catalog';
+import { bizCatalog, type BizModule } from '@sid-tools/biz/catalog';
 import type { ToolSpec } from '@sid-tools/biz/format';
 import { tools as finance } from '@sid-tools/biz/finance';
-import { tools as analytics } from '@sid-tools/biz/analytics';
-import { tools as crm } from '@sid-tools/biz/crm';
-import { tools as product } from '@sid-tools/biz/product';
-import { tools as marketing } from '@sid-tools/biz/marketing';
-import { tools as service } from '@sid-tools/biz/service';
-import { tools as hr } from '@sid-tools/biz/hr';
 import { tools as utility } from '@sid-tools/biz/utility';
+import { tools as analytics } from '@sid-tools/biz/analytics';
+import { tools as taiwan } from '@sid-tools/biz/taiwan';
+import { tools as rules } from '@sid-tools/biz/rules';
 import {
   homeRoute,
   isNavRoute,
@@ -19,15 +16,12 @@ import {
 } from '../src/routes';
 import { renderIndex, renderTool } from '../src/biz/render';
 
-const bizSpecs: Record<BizGroup, readonly ToolSpec[]> = {
+const bizSpecs: Record<BizModule, readonly ToolSpec[]> = {
   finance,
-  analytics,
-  crm,
-  product,
-  marketing,
-  service,
-  hr,
   utility,
+  analytics,
+  taiwan,
+  rules,
 };
 
 function renderView(route: Route, prefix: string) {
@@ -40,7 +34,9 @@ function renderView(route: Route, prefix: string) {
       return renderIndex(href, route.group);
     case 'biz-tool': {
       const entry = bizCatalog.find((t) => `biz-tool-${t.id}` === route.id)!;
-      const spec = bizSpecs[entry.group].find((t) => t.id === entry.id);
+      if (entry.custom)
+        return readFileSync(new URL(`../src/biz/custom/${entry.id}.html`, import.meta.url), 'utf8');
+      const spec = bizSpecs[entry.module].find((t) => t.id === entry.id);
       if (!spec) throw new Error(`Missing biz tool spec ${entry.id}`);
       return renderTool(entry, spec, href);
     }

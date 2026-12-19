@@ -104,8 +104,7 @@ const devRoutes = [
     path: 'tools/sdl/',
     label: 'GraphQL 差異',
     title: 'GraphQL Schema 差異',
-    description:
-      '比較兩份 GraphQL SDL，分出不相容、有風險與一般變更，追查型別引用。不連線 API。',
+    description: '比較兩份 GraphQL SDL，分出不相容、有風險與一般變更，追查型別引用。不連線 API。',
   },
   {
     id: 'openapi',
@@ -147,7 +146,7 @@ const devRoutes = [
     path: 'tools/dependency-graph/',
     label: '套件相依圖',
     title: 'Monorepo 套件相依圖',
-    description: '查看 pnpm workspace 的相依路徑、多版本與 peer context。專案不上傳。',
+    description: '查看 pnpm workspace 的相依路徑、多版本與 peer context。',
   },
   {
     id: 'bundle-diff',
@@ -163,8 +162,7 @@ const devRoutes = [
     path: 'tools/unused-review/',
     label: 'Unused 審查',
     title: '未使用程式碼審查',
-    description:
-      '審查 Knip 找到的未使用檔案、export 與套件，記錄保留理由並比對 baseline。不自動刪檔。',
+    description: '審查 Knip 找到的未使用檔案、export 與套件，記錄保留理由並比對基準。不自動刪檔。',
   },
   {
     id: 'component-docs',

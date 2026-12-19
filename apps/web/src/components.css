@@ -678,6 +678,7 @@
   margin-bottom: var(--space-4);
 }
 .ui-panel-title {
+  display: block;
   margin: 0;
   font: var(--weight-semibold) var(--text-section) / var(--leading-section) var(--font-sans);
   color: var(--color-ink);
@@ -748,6 +749,67 @@
   opacity: 1;
 }
 
+/* Tool page template (DESIGN.md "工具頁樣板"): header, input panel, result panel. */
+.tool-page {
+  max-width: var(--layout-content);
+  margin: 0 auto;
+  padding-top: var(--space-8);
+}
+.ui-page-header {
+  max-width: var(--measure-prose);
+  margin-bottom: var(--space-6);
+}
+.ui-eyebrow {
+  margin: 0 0 var(--space-1);
+  font: var(--weight-medium) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-3);
+}
+.ui-page-header h1 {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-title) / var(--leading-title) var(--font-sans);
+  letter-spacing: 0;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+.ui-page-header h1:focus {
+  outline: none;
+}
+.ui-page-lede {
+  margin: var(--space-2) 0 0;
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+.ui-panel-title:focus {
+  outline: none;
+}
+.ui-detail-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+.ui-detail-list dt {
+  color: var(--color-ink-2);
+}
+.ui-detail-list dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .tool-page {
+    padding: var(--space-6) var(--layout-gutter-compact) 0;
+  }
+}
+@media (max-width: 800px) {
+  .ui-page-header h1 {
+    font-size: var(--text-title-compact);
+  }
+}
+
 @media (max-width: 800px) {
   .ui-panel {
     padding: var(--space-4);
@@ -768,7 +830,7 @@
     min-height: var(--chip-height-touch);
   }
   .ui-actions .ui-button--primary {
-    flex: 1 1 100%;
+    flex: 1 1 auto;
     min-height: var(--control-lg);
   }
   .ui-actions .ui-button--secondary {

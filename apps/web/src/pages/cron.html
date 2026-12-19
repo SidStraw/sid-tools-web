@@ -1,30 +1,69 @@
-<main class="utility-main">
-  <section class="tool-intro">
-    <p class="eyebrow">部署與排程</p>
+<main class="tool-page">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">部署與排程</p>
     <h1>Cron 排程預覽</h1>
-    <p class="intro-copy">下一次幾點跑？列出接下來 10 次執行時間，同時對照另一個時區。</p>
-    <div class="intro-tags"><span>免登入</span><span>資料不上傳</span></div>
-  </section>
-  <section id="workspace" class="utility-panel" aria-label="Cron 排程預覽">
-    <div class="panel-heading">
-      <h2>Cron 排程預覽</h2>
-      <button id="demo" class="text-button">載入示範</button>
+    <p class="ui-page-lede">列出 Cron 表達式接下來 10 次的執行時間，並換算成另一個時區。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">排程設定</h2>
+      <button id="demo" type="button" class="ui-button ui-button--ghost ui-button--sm">
+        載入範例
+      </button>
     </div>
-    <div class="field-grid">
-      <label class="wide"
-        >Cron 表達式<input
+    <div class="ui-field-grid">
+      <label class="ui-field ui-field--wide">
+        <span class="ui-field-label">Cron 表達式</span>
+        <input
           id="expression"
+          class="ui-input ui-input--code"
           value="0 9 * * 1-5"
           spellcheck="false"
-          autocomplete="off" /></label
-      ><label>排程時區<input id="zone" value="Asia/Taipei" list="zones" autocomplete="off" /></label
-      ><label>對照時區<input id="display-zone" value="UTC" list="zones" autocomplete="off" /></label
-      ><label class="wide"
-        >從這個時間之後（UTC）<input
-          id="start-time"
-          placeholder="2026-01-01T00:00:00Z"
           autocomplete="off"
-      /></label>
+          translate="no"
+          aria-describedby="expression-help"
+        />
+        <span id="expression-help" class="ui-field-help">五個欄位依序是分、時、日、月、星期。</span>
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">排程時區</span>
+        <input
+          id="zone"
+          class="ui-input"
+          value="Asia/Taipei"
+          list="zones"
+          spellcheck="false"
+          autocomplete="off"
+          translate="no"
+        />
+      </label>
+      <label class="ui-field">
+        <span class="ui-field-label">對照時區</span>
+        <input
+          id="display-zone"
+          class="ui-input"
+          value="UTC"
+          list="zones"
+          spellcheck="false"
+          autocomplete="off"
+          translate="no"
+        />
+      </label>
+      <label class="ui-field ui-field--wide">
+        <span class="ui-field-label">起算時間（UTC）</span>
+        <input
+          id="start-time"
+          class="ui-input ui-input--code"
+          placeholder="2026-01-01T00:00:00Z"
+          spellcheck="false"
+          autocomplete="off"
+          translate="no"
+          aria-describedby="start-time-help"
+        />
+        <span id="start-time-help" class="ui-field-help"
+          >預設為現在；列出這個時間之後的執行時間。</span
+        >
+      </label>
     </div>
     <datalist id="zones">
       <option value="Asia/Taipei"></option>
@@ -33,35 +72,53 @@
       <option value="Europe/London"></option>
       <option value="UTC"></option>
     </datalist>
-    <p class="help">
-      依序為「分 時 日 月 星期」。支援數字與 * , - /；星期 0 或 7 為日。不支援秒、Quartz 或 AWS
-      方言。
-    </p>
-    <div class="tool-actions">
-      <button id="run" class="button primary">預覽未來 10 次</button
-      ><button id="clear" class="button secondary">清除資料</button
-      ><span id="status" role="status" aria-live="polite">準備好後即可開始。</span>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            只支援五欄 Unix Cron。每個欄位可以用數字和 <code translate="no">*</code>
+            <code translate="no">,</code> <code translate="no">-</code>
+            <code translate="no">/</code>；星期的 0 和 7 都是星期日。
+          </li>
+          <li>
+            不支援秒欄位、Quartz 和 AWS 的寫法，也不支援 <code translate="no">?</code>
+            <code translate="no">L</code> <code translate="no">W</code>
+            <code translate="no">#</code> 和 <code translate="no">@daily</code> 這類別名。
+          </li>
+          <li>日和星期同時有限制時，符合其中一個就執行。</li>
+          <li>
+            夏令時間開始時被跳過的時刻會延後執行；結束時重複的時段，固定鐘點只列一次，每分鐘執行這類排程仍可能列出兩次。
+          </li>
+          <li>
+            依 cron-parser 5.10.2
+            計算；實際排程器的規則可能不同，請以部署平台為準。預覽不會建立排程。
+          </li>
+          <li>表達式最多 200 個字元，起算年份限 1970–2100。</li>
+        </ul>
+      </div>
+    </details>
+    <div class="ui-actions">
+      <button id="run" type="button" class="ui-button ui-button--primary">預覽排程</button>
+      <button id="clear" type="button" class="ui-button ui-button--secondary">清除</button>
+      <p id="status" class="ui-status" role="status" aria-live="polite">
+        按「預覽排程」列出接下來 10 次執行時間。
+      </p>
     </div>
-    <p id="error" class="notice" role="alert" hidden></p>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
   </section>
-  <section id="output" class="utility-panel output-panel" hidden aria-label="結果">
-    <div class="panel-heading">
-      <h2>結果</h2>
-      <div class="export-actions">
-        <button id="copy" class="text-button">複製排程</button
-        ><button id="export" class="button secondary">下載排程 TXT</button>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">排程結果</h2>
+      <div class="ui-panel-actions">
+        <button id="copy" type="button" class="ui-button ui-button--ghost ui-button--sm">
+          複製排程
+        </button>
+        <button id="export" type="button" class="ui-button ui-button--secondary ui-button--sm">
+          下載 TXT
+        </button>
       </div>
     </div>
     <div id="result"></div>
-  </section>
-  <section class="tool-guide">
-    <h2>使用前先知道</h2>
-    <p>
-      此工具採 cron-parser 5.10.2：日與星期同時受限時採
-      OR。夏令時間跳時可能延後，重複時段的固定鐘點只列一次；每分鐘等排程仍可能跨越兩次重複時段。預覽不會建立排程，實際行為請核對部署平台。
-    </p>
-    <p>
-      所有輸入只在這個頁面的記憶體中處理，不會自動上傳、儲存到裝置或產生分享連結。清除、重新整理或離開頁面後，請重新加入資料。
-    </p>
   </section>
 </main>

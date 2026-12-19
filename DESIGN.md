@@ -287,7 +287,7 @@ WCAG 2.x 公式，全部是不透明色。`tests/design-tokens.test.ts` 讀取 `
 - **巢狀**：面板裡最多再一層容器；第二層用分隔線、`sunken` 底列或縮排，不再用帶框卡片。
 - **斷點**：1100px（側欄↔抽屜）、800px（欄位改單欄、輸入框改 16px）。
 
-工具頁的版型樣板見 Components 之後的「工具頁樣板」一節（STW-47.4）。
+工具頁的版型樣板見 Components 之後的「工具頁樣板」一節。
 
 ## Elevation & Depth
 
@@ -370,7 +370,7 @@ WCAG 2.x 公式，全部是不透明色。`tests/design-tokens.test.ts` 讀取 `
 
 ### Action bar
 
-`ui-actions`：主要按鈕在前（最小寬 120px），次要按鈕在旁，StatusBar 在最後。和上方內容間距 24px。800px 以下主要按鈕全寬、44px 高。
+`ui-actions`：主要按鈕在前（最小寬 120px），次要按鈕在旁，StatusBar 在最後。和上方內容間距 24px。800px 以下主要按鈕撐滿次要按鈕以外的寬度，按鈕都是 44px 高，StatusBar 換到下一行。
 
 ### Chips
 
@@ -386,6 +386,57 @@ WCAG 2.x 公式，全部是不透明色。`tests/design-tokens.test.ts` 讀取 `
 - **頂端列與抽屜**（1100px 以下）：頂端列高 60px，右側「工具選單」按鈕（44px 高、`border-strong` 框）。抽屜寬 `min(320px, 100% - 40px)`、`sunken` 底、`--shadow-overlay`，遮罩 `--color-backdrop`；開啟時 200ms 從左滑入，`prefers-reduced-motion: reduce` 時直接出現。關閉按鈕 44×44px，用 SVG 圖示。開啟時焦點移到目前頁面，Esc 關閉並把焦點還給選單按鈕，Tab 在抽屜內循環。
 - **頁尾**：一行，`sid tools` 加隱私聲明與流量統計說明，12px `ink-3`（品牌 `ink-2`／600），上方一條 `border`。這是全站唯一一次隱私聲明（文案見 `docs/tool-page-copy.md`）。
 - **瀏覽器外觀**：`<meta name="theme-color" content="#f7f8f7">`（等於 `canvas`）、`<meta name="color-scheme" content="light">` 加 `:root { color-scheme: light }`；文字選取用 `accent-subtle` 底。
+
+## 工具頁樣板
+
+STW-47.4 先套用到 cron（`apps/web/src/pages/cron.html`），之後每批工具頁照抄。文案寫法見 `docs/tool-page-copy.md`，兩份文件的頁面結構相同。
+
+### 結構
+
+```html
+<main class="tool-page">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">分類名</p>
+    <h1>工具名</h1>
+    <p class="ui-page-lede">一句用途。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <div class="ui-panel-header">
+      <h2 id="input-title" class="ui-panel-title">輸入的名稱</h2>
+      <!-- SampleMenu -->
+    </div>
+    <div class="ui-field-grid"><!-- Field --></div>
+    <details class="ui-disclosure"><!-- 支援範圍與限制 --></details>
+    <div class="ui-actions">
+      <!-- primary、secondary、StatusBar -->
+    </div>
+    <p id="error" class="ui-notice ui-notice--danger" role="alert" hidden></p>
+  </section>
+  <section id="output" class="ui-panel" aria-labelledby="output-title" hidden>
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title" tabindex="-1">結果名稱</h2>
+      <div class="ui-panel-actions"><!-- 複製、下載 --></div>
+    </div>
+    <!-- Readout → 結果內容（ResultTable 等）→ 需要時再一個 Disclosure -->
+  </section>
+</main>
+```
+
+1. **頁首**：eyebrow（12px／500 `ink-3`，側欄的分類名）→ H1（28px／600，手機 24px，字距 0，`text-wrap: balance`）→ 一句用途（14px `ink-2`，最大寬 72ch）。不放標籤列、插畫或隱私聲明；頁首下方間距 24px。
+2. **操作面板**：標題列（面板標題＋SampleMenu）→ 欄位 → 「支援範圍與限制」Disclosure（緊接在欄位下方，預設收合）→ 動作列 → 錯誤 Notice。
+3. **結果面板**：預設 `hidden`，有結果才出現，出現時把焦點移到結果標題（`tabindex="-1"`）。標題列右側放複製、下載；內容以 Readout 開頭，表格用 ResultTable（可捲動區加 `tabindex="0"`、`role="region"` 和 `aria-label`）。結果區只用 Body、Meta、Stat 三種字級。
+4. **容器**：`tool-page` 最大寬 1120px、置中，上方 32px；1100px 以下左右 16px、上方 24px（外殼在這個寬度不加 gutter）。
+
+### 量化目標
+
+| 項目                        | 目標              | cron 實測（STW-47.4）                                         |
+| --------------------------- | ----------------- | ------------------------------------------------------------- |
+| 1440×900 第一個輸入元件頂端 | y ≤ 260px         | 251px（改版前 386px）                                         |
+| 390×844 第一個輸入元件頂端  | y ≤ 320px         | 313px（改版前 401px）                                         |
+| 主要按鈕在第一屏內          | 底端 ≤ 視窗高     | 1440：632px／900；390：798px／844（改版前 857px，在第一屏外） |
+| H1                          | 28px（手機 24px） | 28px／24px（改版前 52px／32px）                               |
+
+`tests/e2e/tools.spec.ts` 的「cron follows the tool page template」會量這幾個數字。輸入是長 textarea 的工具，主要按鈕可以在第一屏外，但 textarea 頂端要在第一屏內。
 
 ## Do's and Don'ts
 

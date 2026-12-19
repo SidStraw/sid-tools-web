@@ -1,11 +1,11 @@
 ---
 id: STW-45
 title: 依介面文字規則整理全站工具頁文案
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T18:26:00Z'
-updated_date: '2026-12-19T19:08:00Z'
+updated_date: '2026-12-19T20:30:00Z'
 labels:
   - copy
   - ux-writing
@@ -75,9 +75,21 @@ STW-45.1 要先完成，之後其他子卡可以並行，也可以依序做：
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 所有子卡完成
-- [ ] #2 22 個工具頁沒有問句導言、標語式標題或「X，不是 Y」結尾句
-- [ ] #3 隱私聲明只出現在外殼和各工具特有的限制中，同一頁不重複
-- [ ] #4 原本的上限、不支援項目和安全警告都還在頁面上（可以在收合區），沒有被刪掉
-- [ ] #5 pnpm verify 通過
+- [x] #1 所有子卡完成
+- [x] #2 22 個工具頁沒有問句導言、標語式標題或「X，不是 Y」結尾句
+- [x] #3 隱私聲明只出現在外殼和各工具特有的限制中，同一頁不重複
+- [x] #4 原本的上限、不支援項目和安全警告都還在頁面上（可以在收合區），沒有被刪掉
+- [x] #5 pnpm verify 通過
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-20 結案檢查：掃描 apps/web/src/pages/*.html，導言沒有問句；「，不是」只出現在「支援範圍與限制」清單中的事實說明（例如 Cost 是 planner 的單位，不是毫秒），沒有出現在標題或結尾標語。外殼隱私聲明只出現一次由 navigation.spec.ts 驗證；各頁限制與警告由各子卡的 e2e 斷言保留。
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+全站 22 個工具頁文案依 docs/tool-page-copy.md 整理完成（子卡 45.1–45.6）：導言改陳述句、標題改名詞或動詞＋受詞、刪除標語與重複隱私聲明、內部實作術語移除或移到 docs/internals；上限、不支援項目與安全警告都保留在「支援範圍與限制」收合區。各頁可見說明字數大幅下降（例如 compose 2043→70、env-check 1012→14）。驗證：最後一次全部合併後 pnpm verify 通過（445 個 e2e）。
+<!-- SECTION:FINAL_SUMMARY:END -->

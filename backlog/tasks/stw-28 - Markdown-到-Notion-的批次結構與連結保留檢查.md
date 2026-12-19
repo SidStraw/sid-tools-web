@@ -3,8 +3,8 @@ id: STW-28
 title: Markdown 到 Notion 的批次結構與連結保留檢查
 status: Needs Refinement
 assignee: []
-created_date: '2026-10-04 15:33'
-updated_date: '2026-10-22 19:26'
+created_date: 2026-10-04 15:33
+updated_date: '2026-12-19T19:09:00Z'
 labels:
   - keyword-research
   - proposal
@@ -20,7 +20,7 @@ references:
     https://github.com/SidStraw/keyword-pipeline-auto/blob/2fe7b09f59f721a02c558cbd6f73cc8f218ce007/logs/2026_08/27_050301.md
   - >-
     https://github.com/SidStraw/keyword-pipeline-auto/blob/2fe7b09f59f721a02c558cbd6f73cc8f218ce007/logs/2026_03/15_041152.md
-  - 'https://www.notion.com/help/import-data-into-notion'
+  - https://www.notion.com/help/import-data-into-notion
 documentation:
   - docs/product-direction.md
   - research/keyword-review-2026-10-04/README.md
@@ -102,4 +102,6 @@ Medium 條件式保留來源對照與損失檢查；排除普通 Markdown upload
 需要使用者介入的最小項目：提供或授權一個可做原生匯入測試的 Notion 測試頁／工作區，或依代理步驟回傳結果。至少 3 組樣本、文件樹及損失比較由代理準備，不需要使用者整理；API token 不是原生匯入驗收的前提。
 
 本次只分類責任與下一步，不代表驗收完成、流量需求已證實或已授權遠端發佈；保留既有 AC 與狀態。
+
+2026-12-20 本輪全卡處理：跳過。原因：這張卡的驗收需要使用者提供或決定的項目（見 2026-10-23 介入需求盤點），代理無法自行完成，也不能用自行產生的資料替代實際平台或安全決策。狀態維持 Needs Refinement，所有 AC 未勾選。
 <!-- SECTION:NOTES:END -->

@@ -3,8 +3,8 @@ id: STW-30
 title: 加密環境設定的本機交接與部署預檢
 status: Needs Refinement
 assignee: []
-created_date: '2026-10-04 15:33'
-updated_date: '2026-10-22 19:26'
+created_date: 2026-10-04 15:33
+updated_date: '2026-12-19T19:09:00Z'
 labels:
   - keyword-research
   - proposal
@@ -26,8 +26,8 @@ references:
     https://github.com/SidStraw/keyword-pipeline-auto/blob/2fe7b09f59f721a02c558cbd6f73cc8f218ce007/logs/2026_02/11_041145.md
   - >-
     https://github.com/SidStraw/keyword-pipeline-auto/blob/2fe7b09f59f721a02c558cbd6f73cc8f218ce007/logs/2026_09/06_032904.md
-  - 'https://getsops.io/docs/'
-  - 'https://getsops.io/docs/usage/advanced/'
+  - https://getsops.io/docs/
+  - https://getsops.io/docs/usage/advanced/
 documentation:
   - docs/product-direction.md
   - research/keyword-review-2026-10-04/README.md
@@ -109,4 +109,6 @@ SOPS 已支援 dotenv 與 exec-env；交接／部署前檢查仍可能成立，�
 需要使用者確認的最小項目：代理提出成熟格式與金鑰流程的具體方案後，確認交接／恢復／輪替邊界。依 task-execution guide，此為實質安全架構選擇；代理可先完成選型調查與可審查計畫。測試可自行產生金鑰與假資料，不需要正式秘密或正式環境金鑰。
 
 本次只分類責任與下一步，不代表驗收完成、流量需求已證實或已授權遠端發佈；保留既有 AC 與狀態。
+
+2026-12-20 本輪全卡處理：跳過。原因：這張卡的驗收需要使用者提供或決定的項目（見 2026-10-23 介入需求盤點），代理無法自行完成，也不能用自行產生的資料替代實際平台或安全決策。狀態維持 Needs Refinement，所有 AC 未勾選。
 <!-- SECTION:NOTES:END -->

@@ -1,9 +1,11 @@
 ---
 id: STW-45.1
 title: 制定工具頁文案規格並整理共用外殼
-status: Needs Refinement
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T18:26:00Z'
+updated_date: '2026-12-19T19:08:00Z'
 labels:
   - copy
   - ux-writing

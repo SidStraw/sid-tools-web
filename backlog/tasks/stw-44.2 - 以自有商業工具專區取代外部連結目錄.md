@@ -1,9 +1,11 @@
 ---
 id: STW-44.2
 title: 以自有商業工具專區取代外部連結目錄
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T18:17:00Z'
+updated_date: '2026-12-19T18:56:00Z'
 labels:
   - business-tools
 dependencies:

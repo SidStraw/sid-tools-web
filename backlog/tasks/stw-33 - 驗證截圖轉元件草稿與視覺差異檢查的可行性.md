@@ -3,8 +3,8 @@ id: STW-33
 title: 驗證截圖轉元件草稿與視覺差異檢查的可行性
 status: Needs Refinement
 assignee: []
-created_date: '2026-10-04 15:33'
-updated_date: '2026-10-22 19:26'
+created_date: 2026-10-04 15:33
+updated_date: '2026-12-19T19:09:00Z'
 labels:
   - keyword-research
   - proposal
@@ -24,8 +24,8 @@ references:
     https://github.com/SidStraw/keyword-pipeline-auto/blob/2fe7b09f59f721a02c558cbd6f73cc8f218ce007/logs/2026_06/05_044726.md
   - >-
     https://github.com/SidStraw/keyword-pipeline-auto/blob/2fe7b09f59f721a02c558cbd6f73cc8f218ce007/logs/2026_01/30_035819.md
-  - 'https://v0.app/docs/screenshots'
-  - 'https://screenshottocode.com/'
+  - https://v0.app/docs/screenshots
+  - https://screenshottocode.com/
 documentation:
   - docs/product-direction.md
   - research/keyword-review-2026-10-04/README.md
@@ -107,4 +107,6 @@ Low 延後研究 spike；不投入泛截圖生成器，不刪除既有評估義�
 需要使用者介入的最小項目：確認可用模型／服務、付費上限與圖片是否可傳到外部，並在量測人工修正時間時參與真人評估。合法樣本、評分規則和隔離預覽方案由代理先準備；不能把代理操作時間直接當真人修正時間。此卡是研究，不承諾製作泛用截圖生成器。
 
 本次只分類責任與下一步，不代表驗收完成、流量需求已證實或已授權遠端發佈；保留既有 AC 與狀態。
+
+2026-12-20 本輪全卡處理：跳過。原因：這張卡的驗收需要使用者提供或決定的項目（見 2026-10-23 介入需求盤點），代理無法自行完成，也不能用自行產生的資料替代實際平台或安全決策。狀態維持 Needs Refinement，所有 AC 未勾選。
 <!-- SECTION:NOTES:END -->

@@ -1,9 +1,11 @@
 ---
 id: STW-45
 title: 依介面文字規則整理全站工具頁文案
-status: Needs Refinement
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-19T18:26:00Z'
+updated_date: '2026-12-19T19:08:00Z'
 labels:
   - copy
   - ux-writing

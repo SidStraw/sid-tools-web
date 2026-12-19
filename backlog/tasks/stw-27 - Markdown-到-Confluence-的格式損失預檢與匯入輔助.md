@@ -3,8 +3,8 @@ id: STW-27
 title: Markdown 到 Confluence 的格式損失預檢與匯入輔助
 status: Needs Refinement
 assignee: []
-created_date: '2026-10-04 15:33'
-updated_date: '2026-10-22 19:26'
+created_date: 2026-10-04 15:33
+updated_date: '2026-12-19T19:09:00Z'
 labels:
   - keyword-research
   - proposal
@@ -109,4 +109,6 @@ Medium 條件式保留預檢驗證，先選定 Cloud 或 Data Center；不是重
 需要使用者介入的最小項目：確認要支援的 Confluence Cloud／Data Center 目標，以及可用的測試空間與操作授權。代理先準備格式樣本、轉換及逐項損失檢查；AC2 要實際平台結果，不能只用自行產生的 fixture 替代。直接匯入不是必要首版範圍。
 
 本次只分類責任與下一步，不代表驗收完成、流量需求已證實或已授權遠端發佈；保留既有 AC 與狀態。
+
+2026-12-20 本輪全卡處理：跳過。原因：這張卡的驗收需要使用者提供或決定的項目（見 2026-10-23 介入需求盤點），代理無法自行完成，也不能用自行產生的資料替代實際平台或安全決策。狀態維持 Needs Refinement，所有 AC 未勾選。
 <!-- SECTION:NOTES:END -->

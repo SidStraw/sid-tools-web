@@ -7,6 +7,7 @@ import {
   type FieldSpec,
   type ToolSpec,
 } from './format';
+import { tools as pricing } from './finance/pricing';
 
 const roasFields = [
   { key: 'spend', label: '廣告花費', kind: 'money', default: '30000', unit: '元', min: 0 },
@@ -149,4 +150,8 @@ export const discountProfit: ToolSpec = {
   limits: ['抽成和手續費以折扣後售價計算。各平台的費率不同，請照你的後台填寫。'],
 };
 
-export const tools: readonly ToolSpec[] = [roas, discountProfit];
+export const tools: readonly ToolSpec[] = [
+  roas,
+  discountProfit,
+  ...pricing,
+];

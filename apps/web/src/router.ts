@@ -1,5 +1,14 @@
+// 所有樣式表都在這裡匯入，SSG 頁面首屏與路由切換共用同一份 CSS，不會閃爍。
+// 順序決定層疊：token → base → 各工具頁 → 外殼 → 共用元件 → 商業工具。
 import './tokens.css';
-import './style.css';
+import './base.css';
+import './pages/review-tools.css';
+import './pages/palette.css';
+import './pages/api-contracts.css';
+import './pages/schema-tools.css';
+import './pages/report-tools.css';
+import './pages/simple-tools.css';
+import './pages/images.css';
 import './navigation.css';
 import './components.css';
 import './biz/biz.css';

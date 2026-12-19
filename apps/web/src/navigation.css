@@ -1,6 +1,75 @@
-/* Shared shell: keep the tool area independent from the number of links. */
+/* 共用外殼：wordmark、側欄、手機抽屜、路由載入列與頁尾。只用 tokens.css 的值。 */
 :root {
   --sidebar-width: var(--layout-sidebar);
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.wordmark-light {
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-2);
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.brand-mark span {
+  color: var(--color-brand-dot);
+}
+/* 路由載入列與 <noscript> 提示共用同一個框。 */
+.route-loading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--layout-content);
+  margin: var(--space-4) auto;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color: var(--color-ink-2);
+}
+#app-view[aria-busy='true'] {
+  opacity: 0.65;
+}
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  max-width: var(--layout-content);
+  margin: var(--space-12) auto 0;
+  padding: var(--space-4) 0 var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+  font: var(--weight-regular) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-3);
+}
+.site-footer p {
+  margin: 0;
+}
+.footer-brand {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-2);
+}
+.footer-brand:hover {
+  color: var(--color-accent);
 }
 .site-header {
   position: fixed;
@@ -108,6 +177,12 @@
   top: var(--space-2);
   left: calc(var(--sidebar-width) + var(--space-4));
   z-index: 60;
+  display: block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-medium);
 }
 @media (max-width: 1100px) {
   html {
@@ -228,11 +303,5 @@
     @starting-style {
       opacity: 0;
     }
-  }
-}
-/* The sidebar reduces the space available to the image tool's decorative hero. */
-@media (min-width: 1101px) and (max-width: 1280px) {
-  .intro-decoration {
-    display: none;
   }
 }

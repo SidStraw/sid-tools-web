@@ -1,22 +1,95 @@
+/*
+ * 404 頁不經過 Vite 與 router，無法匯入打包後的 tokens.css，所以在這裡宣告它用到的 token。
+ * 這段 :root 是 hex 唯一允許出現的地方；tests/design-tokens.test.ts 逐一比對每個值必須與
+ * apps/web/src/tokens.css 相同，其餘規則只能用 var()。
+ */
+:root {
+  --color-canvas: #f7f8f7;
+  --color-ink: #16211d;
+  --color-ink-2: #4b5752;
+  --color-ink-3: #5f6a65;
+  --color-accent: #214f43;
+  --color-accent-hover: #183d33;
+  --color-on-accent: #ffffff;
+  --color-focus: #2b7a60;
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei UI',
+    'Microsoft JhengHei', sans-serif;
+  --text-title: 28px;
+  --text-title-compact: 24px;
+  --text-body: 14px;
+  --text-label: 14px;
+  --text-meta: 12px;
+  --leading-title: 1.3;
+  --leading-body: 1.7;
+  --leading-label: 1.4;
+  --leading-meta: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --measure-prose: 72ch;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --control-md: 40px;
+  --control-lg: 44px;
+  --layout-gutter-compact: 16px;
+}
+* {
+  box-sizing: border-box;
+}
 body {
-  font-family: system-ui, sans-serif;
-  background: #f8f8f3;
-  color: #214f43;
   margin: 0;
-  padding: 8vw;
+  padding: var(--space-12) var(--layout-gutter-compact);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body) var(--font-sans);
+  color-scheme: light;
 }
 main {
-  max-width: 640px;
-  margin: auto;
+  max-width: var(--measure-prose);
+  margin: 0 auto;
+}
+.not-found-meta {
+  margin: 0 0 var(--space-2);
+  font: var(--weight-medium) var(--text-meta) / var(--leading-meta) var(--font-sans);
+  color: var(--color-ink-3);
 }
 h1 {
-  font-size: clamp(28px, 5vw, 48px);
+  margin: 0;
+  font: var(--weight-semibold) var(--text-title) / var(--leading-title) var(--font-sans);
+  text-wrap: balance;
 }
-p {
-  line-height: 1.8;
+.not-found-lede {
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-2);
 }
-a {
-  display: inline-block;
-  margin-top: 24px;
-  color: inherit;
+.not-found-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-md);
+  margin-top: var(--space-6);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: var(--weight-medium) var(--text-label) / var(--leading-label) var(--font-sans);
+  text-decoration: none;
+}
+.not-found-action:hover {
+  background: var(--color-accent-hover);
+}
+.not-found-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 800px) {
+  h1 {
+    font-size: var(--text-title-compact);
+  }
+  .not-found-action {
+    min-height: var(--control-lg);
+  }
 }

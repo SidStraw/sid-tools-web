@@ -74,28 +74,98 @@ export function mountTools(root: HTMLElement) {
     return wrap;
   }
   type Row = Record<string, unknown>;
+  // ResultTable for json-diff and lighthouse; `code` marks columns that hold raw values.
+  function resultTable(headers: string[], rows: unknown[][], label: string, code: number[] = []) {
+    const parent = el('result');
+    const scroll = node('div', '', parent, 'ui-table-scroll');
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.setAttribute('aria-label', label);
+    const t = node('table', '', scroll, 'ui-table'),
+      h = node('tr', '', node('thead', '', t));
+    for (const header of headers) node('th', header, h).setAttribute('scope', 'col');
+    const body = node('tbody', '', t);
+    for (const row of rows) {
+      const tr = node('tr', '', body);
+      row.forEach((cell, index) =>
+        node(
+          'td',
+          cell === null || cell === undefined
+            ? '無法取得'
+            : typeof cell === 'string'
+              ? cell
+              : JSON.stringify(cell),
+          tr,
+          code.includes(index) ? 'is-code' : '',
+        ),
+      );
+    }
+    return scroll;
+  }
+  function readoutStat(parent: HTMLElement, value: string, unit: string) {
+    const stat = node('p', '', parent, 'ui-readout-stat');
+    node('span', value, stat, 'ui-readout-value');
+    stat.append(' ');
+    node('span', unit, stat, 'ui-readout-unit');
+  }
+  function conditionList(parent: HTMLElement, label: string, items: string[]) {
+    const list = node('ul', '', parent, 'ui-readout-conditions');
+    list.setAttribute('aria-label', label);
+    for (const text of items) node('li', text, list);
+  }
+  function notice(tone: string, lead: string, items: string[] = []) {
+    const box = node('div', '', el('result'), `ui-notice${tone ? ` ui-notice--${tone}` : ''}`);
+    node('p', lead, box);
+    if (items.length) {
+      const list = node('ul', '', box, 'result-notice-list');
+      for (const text of items) node('li', text, list);
+    }
+  }
   function render(json: string) {
     const data = JSON.parse(json) as Record<string, unknown>;
     el('result').replaceChildren();
+    let done = '';
     if (tool === 'lighthouse') {
-      for (const warning of data.warnings as string[])
-        node('p', warning, el('result'), 'result-notice');
-      node('h3', '測試條件');
+      const result = el('result');
+      const score = (v: unknown) =>
+        typeof v === 'number' ? String(Math.round(v * 100) / 100) : '無法取得';
+      const signed = (v: unknown) =>
+        typeof v !== 'number' ? '無法比較' : v > 0 ? `+${score(v)}` : score(v);
+      const categories = data.categories as Row[];
       const conditions = data.conditions as { before: Row; after: Row };
-      table(
+      const [caveat = '', ...mismatches] = data.warnings as string[];
+      const readout = node('div', '', result, 'ui-readout');
+      const stats = node('div', '', readout, 'ui-readout-stats');
+      for (const r of categories)
+        readoutStat(stats, score(r.after), `${asText(r.title)}（${signed(r.delta)}）`);
+      const version = (side: Row) => asText(side.version);
+      conditionList(readout, '比較條件', [
+        mismatches.length ? `條件不一致 ${mismatches.length} 項` : '測試條件一致',
+        version(conditions.before) === version(conditions.after)
+          ? `Lighthouse ${version(conditions.before)}`
+          : `Lighthouse ${version(conditions.before)} → ${version(conditions.after)}`,
+        '差值＝後 − 前',
+      ]);
+      if (mismatches.length)
+        notice('warning', '兩份報告的測試條件不同，分數不能直接比較：', mismatches);
+      if (caveat) notice('', caveat);
+      node('h3', '測試條件', result, 'result-heading');
+      resultTable(
         ['條件', '比較前', '比較後'],
         Object.keys(conditions.before).map((key) => [
           key,
           conditions.before[key],
           conditions.after[key],
         ]),
+        '測試條件',
+        [0, 1, 2],
       );
-      node('h3', '分類分數（0–100）');
-      table(
-        ['分類', '前', '後', '差值（後 − 前）'],
-        (data.categories as Row[]).map((r) => [r.title, r.before, r.after, r.delta]),
+      node('h3', '分類分數（0–100）', result, 'result-heading');
+      resultTable(
+        ['分類', '比較前', '比較後', '差值'],
+        categories.map((r) => [r.title, score(r.before), score(r.after), signed(r.delta)]),
+        '分類分數',
       );
-      node('h3', '核心指標');
       const auditRows = (rows: Row[]) =>
         rows.map((r) => {
           const a = r.before as Row,
@@ -112,42 +182,83 @@ export function mountTools(root: HTMLElement) {
             `${String(a.mode)} → ${String(b.mode)}`,
           ];
         });
-      table(['指標', '前', '後', '原始數值差', '狀態'], auditRows(data.metrics as Row[]));
+      node('h3', '核心指標', result, 'result-heading');
+      resultTable(
+        ['指標', '比較前', '比較後', '原始數值差', '狀態'],
+        auditRows(data.metrics as Row[]),
+        '核心指標',
+      );
       const audits = data.audits as Row[],
         changed = audits.filter((r) => r.changed);
-      const detail = node('details', '');
-      node('summary', `稽核變化 ${changed.length} / ${audits.length} 項（點開查看）`, detail);
-      table(['稽核', '前', '後', '原始數值差', '狀態'], auditRows(changed), detail);
-    } else if (tool === 'json-diff') {
-      node('p', String(data.summary), el('result'), 'result-summary');
-      const ignored = data.ignoredPaths as string[],
-        rules = data.ignoreRules as string[],
-        conflicts = data.conflicts as string[];
-      node('h3', `忽略預覽：${ignored.length} 個實際路徑`);
+      const detail = node('details', '', result, 'ui-disclosure');
       node(
-        'p',
-        rules.length
-          ? `規則：${rules.join('、')}\n實際忽略：${ignored.join('、') || '無匹配'}`
-          : '未設定忽略規則。',
-        el('result'),
-        'result-detail',
+        'h3',
+        `有變化的稽核：${changed.length} / ${audits.length} 項`,
+        node('summary', '', detail),
+        'ui-disclosure-title',
       );
-      for (const c of conflicts) node('p', c, el('result'), 'result-notice');
+      const auditTable = resultTable(
+        ['稽核', '比較前', '比較後', '原始數值差', '狀態'],
+        auditRows(changed),
+        '有變化的稽核',
+      );
+      detail.append(auditTable);
+      done = `${changed.length} 項稽核有變化${mismatches.length ? `，${mismatches.length} 項條件不一致` : ''}。`;
+    } else if (tool === 'json-diff') {
+      const result = el('result');
+      const changes = data.changes as Row[],
+        ignored = data.ignoredPaths as string[],
+        rules = data.ignoreRules as string[],
+        conflicts = data.conflicts as string[],
+        arrayKey = typeof data.arrayKey === 'string' ? data.arrayKey : '';
+      const readout = node('div', '', result, 'ui-readout');
+      readoutStat(readout, String(changes.length), '筆差異');
+      conditionList(readout, '比較條件', [
+        rules.length ? `忽略規則 ${rules.length} 條` : '沒有忽略規則',
+        ...(rules.length ? [`實際忽略 ${ignored.length} 個路徑`] : []),
+        arrayKey ? `陣列依 ${arrayKey} 配對` : '陣列依索引比較',
+      ]);
+      if (conflicts.length) notice('warning', `${String(data.summary)}：`, conflicts);
+      else if (rules.length && !ignored.length)
+        notice('', '忽略規則沒有符合任何路徑；請檢查路徑寫法。');
       const names: Record<string, string> = {
         added: '新增',
         removed: '刪除',
         type: '型別變更',
         value: '值變更',
       };
-      table(
-        ['路徑', '類型', '前', '後'],
-        (data.changes as Row[]).map((r) => [
-          r.path || '/',
-          names[String(r.type)],
-          Object.hasOwn(r, 'before') ? (r.before === null ? 'null' : r.before) : '（不存在）',
-          Object.hasOwn(r, 'after') ? (r.after === null ? 'null' : r.after) : '（不存在）',
-        ]),
-      );
+      if (changes.length)
+        resultTable(
+          ['路徑', '類型', '比較前', '比較後'],
+          changes.map((r) => [
+            r.path || '/',
+            names[String(r.type)],
+            Object.hasOwn(r, 'before') ? (r.before === null ? 'null' : r.before) : '（不存在）',
+            Object.hasOwn(r, 'after') ? (r.after === null ? 'null' : r.after) : '（不存在）',
+          ]),
+          '差異清單',
+          [0, 2, 3],
+        );
+      else notice('success', `${String(data.summary)}。`);
+      if (rules.length) {
+        const detail = node('details', '', result, 'ui-disclosure');
+        node('h3', '忽略規則與實際忽略的路徑', node('summary', '', detail), 'ui-disclosure-title');
+        const body = node('div', '', detail, 'ui-disclosure-body');
+        const paths = (title: string, values: string[]) => {
+          node('p', title, body);
+          const list = node('ul', '', body);
+          for (const value of values)
+            node('code', value, node('li', '', list)).setAttribute('translate', 'no');
+        };
+        paths('規則', rules);
+        if (ignored.length) paths('實際忽略的路徑', ignored);
+        else node('p', '實際忽略的路徑：沒有符合的路徑。', body);
+      }
+      done = conflicts.length
+        ? '配對衝突，結果不完整。'
+        : changes.length
+          ? `找到 ${changes.length} 筆差異。`
+          : `${String(data.summary)}。`;
     } else {
       const result = el('result');
       const times = data.times as Row[];
@@ -196,7 +307,7 @@ export function mountTools(root: HTMLElement) {
     }
     el('output').hidden = false;
     el('status').textContent =
-      tool === 'cron' ? `列出 ${(data.times as Row[]).length} 次執行時間。` : '比較完成。';
+      tool === 'cron' ? `列出 ${(data.times as Row[]).length} 次執行時間。` : done;
     root.querySelector<HTMLElement>('#output-title')?.focus();
   }
   for (const input of root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
@@ -208,11 +319,12 @@ export function mountTools(root: HTMLElement) {
     fileInput?.addEventListener('change', () => {
       invalidate();
       const file = fileInput.files?.[0];
+      // The FilePicker list (#before-name / #after-name) is rendered by components.ts.
       set(side, '');
-      el(`${side}-name`).textContent = '';
       if (!file) return;
-      if (file.size > (tool === 'lighthouse' ? 10_000_000 : 2_000_000)) {
-        error('檔案超出大小限制。');
+      const limit = tool === 'lighthouse' ? 10 : 2;
+      if (file.size > limit * 1_000_000) {
+        error(`檔案超過 ${limit} MB，請改用較小的檔案。`);
         fileInput.value = '';
         return;
       }
@@ -222,10 +334,12 @@ export function mountTools(root: HTMLElement) {
           if (disposed || fileInput.files?.[0] !== file || value(side)) return;
           invalidate();
           set(side, text);
-          el(`${side}-name`).textContent = file.name;
         })
         .catch(() => {
-          if (!disposed && fileInput.files?.[0] === file) error('無法讀取檔案。');
+          if (disposed || fileInput.files?.[0] !== file) return;
+          fileInput.value = '';
+          el(`${side}-name`).replaceChildren();
+          error('無法讀取這個檔案，請重新選擇。');
         });
     });
   }
@@ -265,7 +379,11 @@ export function mountTools(root: HTMLElement) {
     };
     timer = setTimeout(() => {
       done();
-      error('處理超過 20 秒，已停止；請縮小輸入或調整排程。');
+      error(
+        tool === 'cron'
+          ? '處理超過 20 秒，已停止；請縮小輸入或調整排程。'
+          : '處理超過 20 秒，已停止；請縮小輸入後再試。',
+      );
     }, 20_000);
     worker.postMessage({ tool, args });
   });

@@ -40,6 +40,13 @@ export function mountImages(root: HTMLElement) {
   let abortCurrent: (() => void) | undefined;
   let exporting = false;
   let abortZip: (() => void) | undefined;
+  let lastOptions: BudgetOptions | undefined;
+  const formatNames: Record<BudgetOptions['format'], string> = {
+    original: '保留原格式',
+    'image/webp': 'WebP',
+    'image/jpeg': 'JPEG',
+    'image/png': 'PNG',
+  };
 
   function showNotice(message: string) {
     notice.textContent = message;
@@ -66,7 +73,7 @@ export function mountImages(root: HTMLElement) {
       unit = element<HTMLSelectElement>('#unit');
     setText(
       '#byte-hint',
-      `${amount} ${unit.selectedOptions[0]?.textContent ?? 'KB'} = ${(amount * Number(unit.value)).toLocaleString('en-US')} bytes`,
+      `${amount} ${unit.value === '1024' ? 'KiB' : 'KB'} = ${(amount * Number(unit.value)).toLocaleString('en-US')} bytes`,
     );
   }
   form.addEventListener('input', byteHint);
@@ -130,13 +137,13 @@ export function mountImages(root: HTMLElement) {
       } else thumb.textContent = String(index + 1).padStart(2, '0');
       const info = document.createElement('div');
       info.className = 'result-info';
-      const name = document.createElement('h4');
+      const name = document.createElement('h3');
       name.textContent = item.file.name;
       info.append(name);
       const size = document.createElement('p');
       size.textContent = item.result
         ? `${formatBytes(item.file.size)} → ${formatBytes(item.result.blob.size)} · ${item.result.width} × ${item.result.height} · ${item.result.format.replace('image/', '').toUpperCase()}`
-        : `${formatBytes(item.file.size)} · 等待處理後檢查格式與尺寸`;
+        : `${formatBytes(item.file.size)} · 處理後檢查格式與尺寸`;
       info.append(size);
       const badge = document.createElement('span');
       badge.className = `status ${item.status}`;
@@ -145,7 +152,7 @@ export function mountImages(root: HTMLElement) {
         running: '處理中',
         error: '無法處理',
         cancelled: '已取消',
-        complete: item.result?.withinBudget ? '符合預算' : '超出預算',
+        complete: item.result?.withinBudget ? '符合上限' : '超出上限',
       };
       badge.textContent = labels[item.status];
       if (item.result && !item.result.withinBudget) badge.classList.add('over-budget');
@@ -173,12 +180,14 @@ export function mountImages(root: HTMLElement) {
         const actions = document.createElement('div');
         actions.className = 'result-actions';
         const view = document.createElement('button');
+        view.type = 'button';
         view.textContent = '比較前後';
-        view.className = 'text-button';
+        view.className = 'ui-button ui-button--ghost ui-button--sm';
         view.addEventListener('click', () => compare(item));
         const save = document.createElement('button');
-        save.textContent = result.withinBudget ? '下載 ↓' : '下載未達標結果 ↓';
-        save.className = 'text-button';
+        save.type = 'button';
+        save.textContent = result.withinBudget ? '下載' : '下載未達標結果';
+        save.className = 'ui-button ui-button--ghost ui-button--sm';
         save.addEventListener('click', () =>
           download(result.blob, outputName(item.file.name, result.format, index)),
         );
@@ -194,23 +203,64 @@ export function mountImages(root: HTMLElement) {
         ? `${items.length} 張 · ${formatBytes(items.reduce((sum, i) => sum + i.file.size, 0))}`
         : '還沒有圖片',
     );
-    setText('#result-count', String(items.length));
     element('#empty-state').hidden = items.length > 0;
-    element('#batch-footer').hidden = items.length === 0;
+    renderReadout(outputs, passed);
+    const processed = items.some((item) => item.status !== 'waiting');
     progress.textContent = busy
-      ? `處理進度 ${completed} / ${items.length}`
-      : `${outputs} 張有結果 · ${passed} 張符合預算${outputs > passed ? ' · ZIP 包含未達標結果' : ''}`;
+      ? `處理中… ${completed} / ${items.length} 張`
+      : !items.length
+        ? '選擇圖片，或拖曳到上方。'
+        : !processed
+          ? `已加入 ${items.length} 張，按「開始處理」壓縮。`
+          : `${outputs} 張有結果，${passed} 張符合上限${outputs > passed ? '；ZIP 也會包含超出上限的結果' : ''}。`;
     start.disabled = busy || !items.length || exporting;
-    start.innerHTML = outputs
-      ? '重新處理 <span aria-hidden="true">↻</span>'
-      : '開始處理 <span aria-hidden="true">→</span>';
+    start.textContent = outputs ? '重新處理' : '開始處理';
     start.hidden = busy;
     cancel.hidden = !busy;
     fields.disabled = busy;
     input.disabled = busy || exporting;
     clear.disabled = !items.length;
     downloadAll.disabled = busy || !outputs || exporting;
-    downloadAll.textContent = exporting ? '正在打包…' : '下載全部 ZIP ↓';
+    downloadAll.textContent = exporting ? '正在打包…' : '下載全部 ZIP';
+  }
+  function renderReadout(outputs: number, passed: number) {
+    const readout = element('#readout');
+    readout.hidden = !outputs || !lastOptions;
+    if (readout.hidden || !lastOptions) {
+      readout.replaceChildren();
+      return;
+    }
+    const stats = document.createElement('div');
+    stats.className = 'ui-readout-stats';
+    for (const [value, unit] of [
+      [outputs, '張有結果'],
+      [passed, '張符合上限'],
+    ] as const) {
+      const stat = document.createElement('p');
+      stat.className = 'ui-readout-stat';
+      const number = document.createElement('span');
+      number.className = 'ui-readout-value';
+      number.textContent = String(value);
+      const label = document.createElement('span');
+      label.className = 'ui-readout-unit';
+      label.textContent = unit;
+      stat.append(number, ' ', label);
+      stats.append(stat);
+    }
+    const conditions = document.createElement('ul');
+    conditions.className = 'ui-readout-conditions';
+    conditions.setAttribute('aria-label', '處理條件');
+    for (const text of [
+      `上限 ${lastOptions.maxBytes.toLocaleString('en-US')} bytes`,
+      `最大 ${lastOptions.maxWidth} × ${lastOptions.maxHeight} px`,
+      `格式 ${formatNames[lastOptions.format]}`,
+      ...(lastOptions.flatten ? ['JPEG 填白底'] : []),
+    ]) {
+      const item = document.createElement('li');
+      item.textContent = text;
+      conditions.append(item);
+    }
+    readout.replaceChildren(stats, conditions);
   }
   function addFiles(files: File[]) {
     if (busy || exporting) return;
@@ -228,7 +278,7 @@ export function mountImages(root: HTMLElement) {
         items.reduce((sum, i) => sum + i.file.size, 0),
       ) > LIMITS.batchBytes
     ) {
-      showNotice('整批原圖不可超過 100 MB；這次選取未加入。');
+      showNotice('整批原圖不可超過 100 MB；這次選取未加入，請分批處理。');
       return;
     }
     showNotice('');
@@ -239,20 +289,8 @@ export function mountImages(root: HTMLElement) {
     addFiles(Array.from(input.files ?? []));
     input.value = '';
   });
-  const dropZone = element('#drop-zone');
-  for (const name of ['dragenter', 'dragover'])
-    dropZone.addEventListener(name, (event) => {
-      event.preventDefault();
-      dropZone.classList.add('drag-over');
-    });
-  for (const name of ['dragleave', 'drop'])
-    dropZone.addEventListener(name, (event) => {
-      event.preventDefault();
-      dropZone.classList.remove('drag-over');
-    });
-  dropZone.addEventListener('drop', (event) => {
-    if (event instanceof DragEvent) addFiles(Array.from(event.dataTransfer?.files ?? []));
-  });
+  // Dropping onto the FilePicker (#drop-zone) is handled by components.ts, which fills the
+  // input and dispatches the change event above.
   function run(file: File, options: BudgetOptions): Promise<ImageResult> {
     return new Promise((resolve, reject) => {
       const worker = new Worker(new URL('./image.worker.ts', import.meta.url), { type: 'module' });
@@ -288,10 +326,11 @@ export function mountImages(root: HTMLElement) {
     try {
       options = getOptions();
     } catch (error) {
-      showNotice(error instanceof Error ? error.message : '設定有誤');
+      showNotice(error instanceof Error ? error.message : '請檢查輸出設定。');
       return;
     }
     showNotice('');
+    lastOptions = options;
     busy = true;
     const token = ++generation;
     items.forEach((item) => {
@@ -320,7 +359,7 @@ export function mountImages(root: HTMLElement) {
         } catch (error) {
           if (token !== generation) break;
           item.status = 'error';
-          item.error = error instanceof Error ? error.message : '處理失敗';
+          item.error = error instanceof Error ? error.message : '無法處理這張圖片。';
         }
         render();
       }

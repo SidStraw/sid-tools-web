@@ -3,14 +3,28 @@ import { defineConfig } from 'vite-plus';
 export default defineConfig({
   lint: {
     plugins: ['typescript', 'vitest'],
-    ignorePatterns: ['backlog/**', 'research/**', '.agents/**', '.codex/**', '.toolchain/**'],
+    ignorePatterns: [
+      'backlog/**',
+      'research/**',
+      '.agents/**',
+      '.claude/**',
+      '.codex/**',
+      '.toolchain/**',
+    ],
     options: { typeAware: true, typeCheck: true },
     rules: { 'vitest/no-disabled-tests': 'error', 'vitest/no-focused-tests': 'error' },
   },
   fmt: {
     singleQuote: true,
     semi: true,
-    ignorePatterns: ['backlog/**', 'research/**', '.agents/**', '.codex/**', '.toolchain/**'],
+    ignorePatterns: [
+      'backlog/**',
+      'research/**',
+      '.agents/**',
+      '.claude/**',
+      '.codex/**',
+      '.toolchain/**',
+    ],
   },
   test: {
     include: ['packages/*/src/**/*.test.ts', 'tests/**/*.test.ts'],

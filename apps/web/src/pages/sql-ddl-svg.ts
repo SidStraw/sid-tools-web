@@ -35,7 +35,7 @@ export const identifierText = (value: SqlIdentifier) =>
 export const tableText = (value: SqlTableName) =>
   `${value.schema ? `${identifierText(value.schema)}.` : ''}${identifierText(value.name)}`;
 export const relationshipText = (edge: SqlForeignKey) =>
-  `${edge.sourceColumns.map(identifierText).join(', ')} → ${tableText(edge.target)} (${edge.targetColumns?.map(identifierText).join(', ') ?? (edge.binding.targetColumnsOrigin === 'target-primary-key' ? 'implicit target PK' : 'target columns unknown')})`;
+  `${edge.sourceColumns.map(identifierText).join(', ')} → ${tableText(edge.target)} (${edge.targetColumns?.map(identifierText).join(', ') ?? (edge.binding.targetColumnsOrigin === 'target-primary-key' ? '目標主鍵' : '目標欄位不明')})`;
 export interface DiagramActions {
   source: (location: SqlLocation, label: string) => void;
   relationship: (edge: SqlForeignKey) => void;
@@ -84,7 +84,7 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
     y: number,
     rows: string[],
     size = 14,
-    color = '#264c3a',
+    color = '#16211d',
   ) => {
     const node = shape('text', {
       x,
@@ -114,16 +114,13 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
     });
   };
   const title = shape('title');
-  title.textContent = 'Accepted SQL declarations and explicit foreign keys';
+  title.textContent = 'SQL 宣告與明確外鍵';
   const desc = shape('desc');
   desc.textContent =
-    'Local static subset, not database validation or migration final state. Solid resolved-local, dashed local-candidate. Unresolved and invalid declarations are listed without invented nodes. Control code units and lone surrogates are displayed as explicit Unicode escapes, never silently removed.';
+    '只含這份輸入中已支援的宣告，不是資料庫驗證或 migration 的最終狀態。實線是輸入內已確認的外鍵，虛線是候選；未解析和無效的外鍵只列在清單。控制字元以 Unicode escape 顯示，不會被刪除。';
   svg.append(title, desc);
   svg.setAttribute('role', 'img');
-  svg.setAttribute(
-    'aria-label',
-    'SQL declaration atlas with tables, columns, keys and relationship binding legend',
-  );
+  svg.setAttribute('aria-label', 'SQL 關聯圖：資料表、欄位、主鍵和外鍵');
   const drawn = report.edges.filter(
     (edge) =>
       ['resolved-local', 'local-candidate'].includes(edge.binding.status) &&
@@ -135,15 +132,15 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
     width = Math.max(760, cardX + 560),
     cards = new Map<string, Card>();
   let y = 150;
-  const background = shape('rect', { x: 0, y: 0, width, height: 1, fill: '#f8f9f3' });
+  const background = shape('rect', { x: 0, y: 0, width, height: 1, fill: '#f7f8f7' });
   svg.insertBefore(background, title);
-  text(svg, 28, 34, [`DECLARATION ATLAS / ${report.status.toUpperCase()}`], 18);
+  text(svg, 28, 34, [`SQL 關聯圖 · ${report.status}`], 18);
   text(
     svg,
     28,
     62,
     [
-      `${report.tables.length} tables / ${report.edges.length} declared FKs / ${report.diagnostics.length} diagnostics`,
+      `${report.tables.length} 張表 · ${report.edges.length} 個外鍵 · ${report.diagnostics.length} 則診斷`,
     ],
     12,
   );
@@ -153,19 +150,13 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
     84,
     [
       report.status === 'complete'
-        ? 'Covered declarations only; not DB validation.'
-        : 'INCOMPLETE ACCEPTED MODEL — not the full schema.',
+        ? '只含已支援的宣告，不是資料庫驗證。'
+        : '結果不完整：不是完整的 schema。',
     ],
     12,
-    report.status === 'complete' ? '#52694c' : '#8a532f',
+    report.status === 'complete' ? '#214f43' : '#7a4f00',
   );
-  text(
-    svg,
-    28,
-    106,
-    ['Solid: resolved-local. Dashed: local-candidate. Other FKs: records only.'],
-    12,
-  );
+  text(svg, 28, 106, ['實線：輸入內已確認。虛線：候選。其他外鍵只列在下方清單。'], 12);
   const connections = shape('g'),
     tableLayer = shape('g');
   svg.append(connections, tableLayer);
@@ -182,13 +173,13 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
       height: 1,
       rx: 10,
       fill: '#ffffff',
-      stroke: '#cbd8c2',
+      stroke: '#e2e6e4',
       'stroke-width': 1,
     });
     group.append(box);
     const head = shape('g');
     head.append(
-      shape('rect', { x: cardX, y, width: 520, height: headerHeight, rx: 10, fill: '#e8f0df' }),
+      shape('rect', { x: cardX, y, width: 520, height: headerHeight, rx: 10, fill: '#f1f3f2' }),
     );
     text(head, cardX + 22, cy, headerRows, 14);
     cy += headerRows.length * 20 + 6;
@@ -196,10 +187,10 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
       head,
       cardX + 22,
       cy,
-      [`TABLE ${ti + 1} / ${table.status} / ${table.columns.length} columns`],
-      11,
+      [`資料表 ${ti + 1} · ${table.status} · ${table.columns.length} 欄`],
+      12,
     );
-    interactive(head, `Table ${ti + 1} source`, () =>
+    interactive(head, `資料表 ${ti + 1} 定義`, () =>
       actions?.source(table.location, tableText(table.name)),
     );
     group.append(head);
@@ -220,13 +211,13 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
           y: cy,
           width: 520,
           height,
-          fill: ci % 2 ? '#f6f9f1' : '#ffffff',
-          stroke: '#e6ecdf',
+          fill: ci % 2 ? '#f7f8f7' : '#ffffff',
+          stroke: '#e2e6e4',
           'stroke-width': 1,
         }),
       );
       text(row, cardX + 22, cy + 24, names, 14);
-      text(row, cardX + 22, cy + 24 + names.length * 20, types, 12, '#637355');
+      text(row, cardX + 22, cy + 24 + names.length * 20, types, 12, '#4b5752');
       text(
         row,
         cardX + 22,
@@ -234,10 +225,10 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
         [
           `${column.primaryKey ? 'PK · ' : ''}${fk ? 'FK · ' : ''}${column.nullable ? 'NULLABLE' : 'NOT NULL'}`,
         ],
-        11,
+        12,
       );
       positions.set(column.id, cy + height / 2);
-      interactive(row, `Table ${ti + 1} column ${ci + 1} source`, () =>
+      interactive(row, `資料表 ${ti + 1} 欄位 ${ci + 1} 定義`, () =>
         actions?.source(column.location, identifierText(column.name)),
       );
       group.append(row);
@@ -252,11 +243,11 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
           y: cy,
           width: 520,
           height: pkRows.length * 20 + 26,
-          fill: '#edf3e5',
+          fill: '#e6f0ec',
         }),
       );
       text(pk, cardX + 22, cy + 24, pkRows, 12);
-      interactive(pk, `Table ${ti + 1} primary key source`, () =>
+      interactive(pk, `資料表 ${ti + 1} 主鍵定義`, () =>
         actions?.source(table.primaryKey!.location, 'Primary key'),
       );
       group.append(pk);
@@ -280,49 +271,49 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
     const path = shape('path', {
       d: `M ${cardX} ${sy} H ${lane} V ${ty} H ${cardX}`,
       fill: 'none',
-      stroke: edge.binding.status === 'resolved-local' ? '#315e45' : '#a17a37',
+      stroke: edge.binding.status === 'resolved-local' ? '#214f43' : '#7a4f00',
       'stroke-width': 2,
       'data-edge-index': report.edges.indexOf(edge),
       'data-binding': edge.binding.status,
     });
     if (edge.binding.status === 'local-candidate') path.setAttribute('stroke-dasharray', '7 5');
-    interactive(path, `Relationship ${report.edges.indexOf(edge) + 1} details`, () =>
+    interactive(path, `外鍵 ${report.edges.indexOf(edge) + 1} 詳細資料`, () =>
       actions?.relationship(edge),
     );
     connections.append(
       path,
       shape('polygon', {
         points: `${cardX},${ty} ${cardX - 8},${ty - 5} ${cardX - 8},${ty + 5}`,
-        fill: edge.binding.status === 'resolved-local' ? '#315e45' : '#a17a37',
+        fill: edge.binding.status === 'resolved-local' ? '#214f43' : '#7a4f00',
       }),
     );
   }
   y += 12;
-  text(svg, 28, y, ['RELATIONSHIP REGISTER / declared source order'], 16);
+  text(svg, 28, y, ['外鍵清單（依宣告順序）'], 16);
   y += 36;
   if (!report.edges.length) {
-    text(svg, 28, y, ['No declared FK records; no inferred relationships.'], 12);
+    text(svg, 28, y, ['沒有宣告外鍵；不依名稱推論關聯。'], 12);
     y += 32;
   }
   for (let i = 0; i < report.edges.length; i++) {
     const edge = report.edges[i]!,
       sourceTable = report.tables.find((table) => table.id === edge.sourceTableId);
     const labelRows = lines(
-        `${i + 1}. ${sourceTable ? tableText(sourceTable.name) : 'Source unavailable'}: ${relationshipText(edge)}`,
+        `${i + 1}. ${sourceTable ? tableText(sourceTable.name) : '來源不明'}: ${relationshipText(edge)}`,
       ),
       meta = lines(
-        `${edge.binding.status} / target columns: ${edge.binding.targetColumnsOrigin}${
+        `${edge.binding.status} · 目標欄位 ${edge.binding.targetColumnsOrigin}${
           edge.binding.targetColumnsOrigin === 'target-primary-key'
             ? ` (${edge.binding.targetColumnIds
                 .map((id) => {
                   const column = report.tables
                     .find((table) => table.id === edge.binding.targetTableId)
                     ?.columns.find((item) => item.id === id);
-                  return column ? identifierText(column.name) : 'unavailable';
+                  return column ? identifierText(column.name) : '不明';
                 })
                 .join(', ')})`
             : ''
-        }${edge.name ? ` / constraint ${identifierText(edge.name)}` : ''}`,
+        }${edge.name ? ` · 約束 ${identifierText(edge.name)}` : ''}`,
       ),
       optionRows = lines(
         `MATCH ${edge.options.match ?? 'unspecified'} / DELETE ${edge.options.onDelete ?? 'unspecified'} / UPDATE ${edge.options.onUpdate ?? 'unspecified'} / deferrable ${edge.options.deferrable ?? 'unspecified'} / initially ${edge.options.initially ?? 'unspecified'}`,
@@ -336,14 +327,14 @@ export function renderSqlDdlSvg(report: SqlDdlReport, actions?: DiagramActions):
         width: width - 40,
         height,
         rx: 8,
-        fill: edge.binding.status === 'resolved-local' ? '#edf3e5' : '#faf3e4',
-        stroke: '#d9dfcf',
+        fill: edge.binding.status === 'resolved-local' ? '#e6f0ec' : '#fdf4e3',
+        stroke: '#e2e6e4',
       }),
     );
     text(group, 36, y, labelRows, 14);
     text(group, 36, y + labelRows.length * 20 + 6, meta, 12);
     text(group, 36, y + (labelRows.length + meta.length) * 20 + 12, optionRows, 12);
-    interactive(group, `Relationship ${i + 1} details`, () => actions?.relationship(edge));
+    interactive(group, `外鍵 ${i + 1} 詳細資料`, () => actions?.relationship(edge));
     svg.append(group);
     y += height + 14;
   }

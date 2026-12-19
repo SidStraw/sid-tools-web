@@ -228,6 +228,8 @@ test('new tool demos run on mobile without horizontal page overflow or network s
         requests.push(r.url());
     };
     page.on('request', track);
+    const sampleMenu = page.locator('details.ui-menu:has(#demo) > summary');
+    if (await sampleMenu.count()) await sampleMenu.click();
     await page.locator(path === 'sitemap' ? '#demo-valid' : '#demo').click();
     if (path === 'openapi-fixture') {
       await page.locator('#inspect').click();

@@ -131,14 +131,20 @@ type Reference =
   | { kind: 'network' | 'volume' | 'bind' | 'anonymous'; record: ComposeAttachment };
 const kindLabels = {
   dependency: 'depends_on',
-  network: 'Network attachment',
-  volume: 'Named volume mount',
-  bind: 'Bind mount',
-  anonymous: 'Anonymous mount',
+  network: 'network',
+  volume: 'named volume',
+  bind: 'bind mount',
+  anonymous: '匿名 volume',
 };
+const referenceStatus = { declared: '已宣告', missing: '找不到對象', unresolved: '未解析' };
+const reportStatus = { complete: '完整', partial: '部分', invalid: '有錯誤', limit: '超過上限' };
+const severityLabels = { error: '錯誤', warning: '警告', info: '提示' };
+const idleNote = '一次檢查一份檔案。';
+const flag = (value: boolean | null) => (value === null ? '未解析' : String(value));
 export function mount(root: HTMLElement) {
   const get = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const source = get<HTMLTextAreaElement>('source'),
+    status = get('status'),
     events = new AbortController();
   let resultEvents = new AbortController(),
     graphEvents = new AbortController(),
@@ -155,6 +161,11 @@ export function mount(root: HTMLElement) {
     node.className = className;
     return node;
   };
+  function say(text: string, tone?: 'error' | 'success') {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
+  }
   function stop() {
     if (timer !== undefined) {
       clearTimeout(timer);
@@ -210,29 +221,29 @@ export function mount(root: HTMLElement) {
       'references',
       'cycles',
       'diagnostics',
-      'coverage',
       'source-status',
       'export-status',
     ])
       get(id).replaceChildren();
     enabled();
-    get('status').textContent = '來源已更新；舊圖、結果、下載與工作已清除，請重新 Run。';
+    say('內容已變更，按「檢查設定」重新檢查。');
   }
   function go(value: ComposeLocation, label: string) {
     if (value.end > source.value.length) return;
     source.focus();
     source.setSelectionRange(value.start, value.end);
     get('source-status').textContent =
-      `已選 ${label} · ${value.path || '(root)'} · L${value.line}:${value.column} · UTF-16 ${value.start}–${value.end}。`;
+      `已選取${label}：${value.path || '(root)'}，第 ${value.line} 行第 ${value.column} 欄。`;
   }
   function sourceButton(value: ComposeLocation | null, label: string, signal: AbortSignal) {
     const button = el(
       'button',
       value
-        ? `${label} · ${value.path || '(root)'} · L${value.line}:${value.column} · ${value.start}–${value.end}`
-        : `${label} · implicit／無明示宣告範圍`,
-      'text-button cmp-source',
+        ? `${label} · ${value.path || '(root)'} · 第 ${value.line} 行`
+        : `${label} · 沒有明確的宣告位置`,
+      'cmp-source',
     );
+    button.type = 'button';
     button.disabled = !value || value.end > source.value.length;
     button.addEventListener(
       'click',
@@ -252,13 +263,13 @@ export function mount(root: HTMLElement) {
   ) {
     host.replaceChildren();
     if (!items.length) {
-      host.append(el('p', empty, 'help'));
+      host.append(el('p', empty, 'cmp-empty'));
       return;
     }
     let page = 0,
       rowEvents = new AbortController();
     signal.addEventListener('abort', () => rowEvents.abort(), { once: true });
-    const rows = el('div'),
+    const rows = el('div', '', 'cmp-rows'),
       nav = el('div', '', 'cmp-pages');
     host.append(rows, nav);
     function show() {
@@ -269,8 +280,9 @@ export function mount(root: HTMLElement) {
       );
       nav.replaceChildren();
       if (items.length > 50) {
-        const prev = el('button', '上一頁', 'text-button'),
-          next = el('button', '下一頁', 'text-button');
+        const prev = el('button', '上一頁', 'ui-button ui-button--ghost ui-button--sm'),
+          next = el('button', '下一頁', 'ui-button ui-button--ghost ui-button--sm');
+        prev.type = next.type = 'button';
         prev.disabled = page === 0;
         next.disabled = (page + 1) * 50 >= items.length;
         prev.addEventListener(
@@ -291,7 +303,7 @@ export function mount(root: HTMLElement) {
         );
         nav.append(
           prev,
-          el('span', `${page + 1}/${Math.ceil(items.length / 50)} · ${items.length} 筆`),
+          el('span', `第 ${page + 1}／${Math.ceil(items.length / 50)} 頁，共 ${items.length} 筆`),
           next,
         );
       }
@@ -299,45 +311,39 @@ export function mount(root: HTMLElement) {
     show();
   }
   function serviceCard(item: ComposeService, signal: AbortSignal) {
-    const card = el('article', '', 'cmp-service-card');
+    const card = el('article', '', 'cmp-row cmp-service-card');
     card.dataset.service = item.name;
     card.dataset.conditional = String(item.conditional);
     card.append(
-      el('span', 'SERVICE', 'cmp-kind'),
-      el('h4', item.name),
+      el('p', item.name, 'cmp-row-title'),
       el(
         'p',
-        `${item.conditional ? 'Conditional · 未選 profile activation' : '不受 profile 條件限制的宣告'} · image ${item.image}`,
-        'help',
+        `${item.conditional ? '需要 profile' : '無 profile 條件'} · image ${item.image}`,
+        'cmp-row-detail',
       ),
       el(
         'p',
-        `Profiles: ${item.profiles.length ? item.profiles.join(', ') : '無宣告'}${item.networkModeUnsupported ? ' · network_mode 未處理，沒有猜測 network edges' : ''}`,
-        'help',
+        `Profiles：${item.profiles.length ? item.profiles.join(', ') : '無'}${item.networkModeUnsupported ? '；未處理 network_mode，不推測 network 連線' : ''}`,
+        'cmp-row-detail',
       ),
-      sourceButton(item.location, 'Service 來源', signal),
+      sourceButton(item.location, '服務定義', signal),
     );
     return card;
   }
   function resourceCard(item: ComposeResource, signal: AbortSignal) {
-    const card = el('article', '', 'cmp-resource-card');
+    const card = el('article', '', 'cmp-row cmp-resource-card');
     card.dataset.resource = item.name;
     card.dataset.kind = item.kind;
     card.dataset.implicit = String(item.implicit);
     card.append(
-      el('span', item.kind.toUpperCase(), 'cmp-kind'),
-      el('h4', item.name),
+      el('p', item.name, 'cmp-row-title'),
       el(
         'p',
-        `${item.implicit ? 'Implicit default' : '明示宣告'} · identity ${item.identity}`,
-        'help',
+        `${item.implicit ? '預設 network（未明確宣告）' : '明確宣告'} · ${item.identity === 'declared' ? '名稱已確定' : '名稱未解析'}`,
+        'cmp-row-detail',
       ),
-      el(
-        'p',
-        `External ${item.external === null ? 'unresolved' : String(item.external)} · existence ${item.existence}`,
-        'help',
-      ),
-      sourceButton(item.location, 'Resource 來源', signal),
+      el('p', `external ${flag(item.external)} · 未檢查是否存在`, 'cmp-row-detail'),
+      sourceButton(item.location, '資源定義', signal),
     );
     return card;
   }
@@ -351,15 +357,22 @@ export function mount(root: HTMLElement) {
   }
   function referenceCard(item: Reference, signal: AbortSignal) {
     const { record, kind } = item,
-      card = el('article', '', 'cmp-reference');
+      card = el('article', '', 'cmp-row cmp-reference');
     card.dataset.kind = kind;
     card.dataset.status = record.status;
     const from = report?.services.find((service) => service.id === record.sourceId);
+    const fallback =
+      kind === 'bind'
+        ? '本機路徑（不顯示）'
+        : kind === 'anonymous'
+          ? '匿名 volume'
+          : '未解析的對象';
     card.append(
-      el('div', `${kindLabels[kind]} / ${record.status}`, 'cmp-reference-label'),
+      el('p', `${kindLabels[kind]} · ${referenceStatus[record.status]}`, 'cmp-row-meta'),
       el(
-        'h4',
-        `${from?.name ?? '來源未確認'} ${record.status === 'declared' ? '→' : '·'} ${record.targetName ?? (kind === 'bind' ? '本機 bind，路徑未保留' : kind === 'anonymous' ? 'anonymous，沒有 named resource' : '未解析 target')}`,
+        'p',
+        `${from?.name ?? '來源不明'} ${record.status === 'declared' ? '→' : '·'} ${record.targetName ?? fallback}`,
+        'cmp-row-title',
       ),
     );
     if (kind === 'dependency') {
@@ -368,23 +381,17 @@ export function mount(root: HTMLElement) {
       card.append(
         el(
           'p',
-          `Condition ${record.condition ?? 'unresolved'} · required ${record.required === null ? 'unresolved' : String(record.required)} · restart ${record.restart === null ? 'unresolved' : String(record.restart)}`,
-          'help',
-        ),
-        el(
-          'p',
-          `${record.conditional ? 'Profile conditional；未選擇 profiles。' : '不帶 profile 條件的宣告。'}${record.supported ? '' : ' 選項未完全支援，不是確定綁定。'}條件只宣告，不代表已啟動／健康／完成。`,
-          'help',
+          `condition ${record.condition ?? '未解析'} · required ${flag(record.required)} · restart ${flag(record.restart)}`,
+          'cmp-row-detail',
         ),
       );
-    } else
-      card.append(
-        el(
-          'p',
-          `${record.implicit ? 'Implicit default attachment' : '明示 mount／attachment'}；不代表實際連線、檔案或資源存在。`,
-          'help',
-        ),
-      );
+      const notes = [
+        record.conditional ? '需要 profile 才會啟用。' : '',
+        record.supported ? '' : '有不支援的選項，綁定未確認。',
+      ].join('');
+      if (notes) card.append(el('p', notes, 'cmp-row-detail'));
+    } else if (record.implicit)
+      card.append(el('p', '預設 network（未明確宣告）', 'cmp-row-detail'));
     const target = record.targetId
       ? kind === 'dependency'
         ? report?.services.find((service) => service.id === record.targetId)
@@ -393,24 +400,13 @@ export function mount(root: HTMLElement) {
           )
       : undefined;
     if (target && record.status === 'declared') {
-      const targetHost = el('div', '', 'cmp-target');
-      if ('profiles' in target) targetHost.append(serviceCard(target, signal));
-      else targetHost.append(resourceCard(target, signal));
-      card.append(targetHost);
+      const line = el('p', '', 'cmp-target');
+      line.append(sourceButton(target.location, '目標定義', signal));
+      card.append(line);
     } else if (record.status !== 'declared')
-      card.append(
-        el(
-          'p',
-          '沒有可確認的宣告節點；保留問題記錄，不把 unknown／missing 當成確定連線。',
-          'cmp-uncertain',
-        ),
-      );
+      card.append(el('p', '找不到可確認的宣告對象。', 'cmp-uncertain'));
     card.append(
-      sourceButton(
-        record.location,
-        kind === 'dependency' ? 'Dependency 來源' : 'Attachment 來源',
-        signal,
-      ),
+      sourceButton(record.location, kind === 'dependency' ? '相依定義' : '引用定義', signal),
     );
     return card;
   }
@@ -424,31 +420,25 @@ export function mount(root: HTMLElement) {
       (item) => item.id === get<HTMLSelectElement>('service').value,
     );
     if (!selected) {
-      host.append(
-        el('p', '沒有可列出的服務焦點；請看 status 與診斷，不推論空模型表示有效。', 'help'),
-      );
+      host.append(el('p', '沒有可列出的服務。請查看診斷。', 'cmp-empty'));
       return;
     }
-    const origin = el('section', '', 'cmp-origin');
-    origin.append(el('p', 'FROM / 所選宣告', 'cmp-caption'), serviceCard(selected, signal));
-    const tracks = el('div', '', 'cmp-tracks');
-    host.append(origin, tracks);
     const outgoing = allReferences().filter((item) => item.record.sourceId === selected.id);
     for (const [title, kinds] of [
       ['服務相依', ['dependency']],
-      ['Network attachments', ['network']],
-      ['Volume / bind / anonymous mounts', ['volume', 'bind', 'anonymous']],
+      ['Network', ['network']],
+      ['掛載', ['volume', 'bind', 'anonymous']],
     ] as const) {
       const track = el('section', '', 'cmp-track'),
         list = el('div');
-      track.append(el('h3', title), list);
-      tracks.append(track);
+      track.append(el('h4', title, 'cmp-group-title'), list);
+      host.append(track);
       paged(
         list,
         outgoing.filter((item) => kinds.some((kind) => kind === item.kind)),
         referenceCard,
         signal,
-        '沒有此類引用宣告；不推論實際執行狀態。',
+        '沒有這類引用。',
       );
     }
     host.dataset.service = selected.name;
@@ -457,17 +447,17 @@ export function mount(root: HTMLElement) {
     referenceEvents.abort();
     referenceEvents = new AbortController();
     const kind = get<HTMLSelectElement>('reference-filter').value,
-      status = get<HTMLSelectElement>('reference-status').value;
+      state = get<HTMLSelectElement>('reference-status').value;
     paged(
       get('references'),
       allReferences().filter(
         (item) =>
           (kind === 'all' || item.kind === kind) &&
-          (status === 'all' || item.record.status === status),
+          (state === 'all' || item.record.status === state),
       ),
       referenceCard,
       referenceEvents.signal,
-      '沒有符合篩選的引用；不是執行／健康證明。',
+      '沒有符合篩選的引用。',
     );
   }
   function diagnostics() {
@@ -480,74 +470,65 @@ export function mount(root: HTMLElement) {
         (issue) => severity === 'all' || issue.severity === severity,
       ),
       (issue, signal) => {
-        const card = el('article', '', 'cmp-diagnostic');
+        const card = el('article', '', 'cmp-row cmp-diagnostic');
         card.dataset.code = issue.code;
         card.dataset.severity = issue.severity;
         card.dataset.category = issue.category;
         card.append(
-          el('strong', `${issue.severity} / ${issue.category}`),
-          el('code', issue.code),
-          sourceButton(issue.location, '診斷來源', signal),
+          el('p', `${severityLabels[issue.severity]} · ${issue.category}`, 'cmp-row-meta'),
+          el('code', issue.code, 'cmp-row-title'),
+          sourceButton(issue.location, '診斷位置', signal),
         );
         return card;
       },
       diagnosticEvents.signal,
-      '沒有回報此類診斷；仍只涵蓋有限靜態子集。',
+      '沒有這類診斷。',
     );
   }
   function render() {
     if (!report) return;
     const current = report;
     get('output').hidden = false;
-    get('report-state').textContent = current.status;
+    get('report-state').textContent = `狀態：${reportStatus[current.status]}`;
     get('report-state').dataset.state = current.status;
-    get('summary').textContent =
+    const summary = get('summary');
+    summary.className = `ui-notice${current.status === 'complete' ? '' : ' ui-notice--warning'}`;
+    summary.textContent =
       current.status === 'complete'
-        ? 'Complete：僅覆蓋此有限靜態子集，不是完整 schema、resolved application 或服務啟動／健康保證。'
+        ? '在支援範圍內沒有發現問題。這不代表服務一定能啟動。'
         : current.status === 'limit'
-          ? 'Limit：模型陣列已清除，不是截斷成功圖，沒有可下載模型。'
+          ? '輸入超過上限，沒有產生結果。請縮小檔案後重試。'
           : current.status === 'invalid'
-            ? 'Invalid：有 covered 結構／引用／無條件循環錯誤。保留的宣告圖不是有效 Compose application。'
-            : 'Partial：存在未解析、未支援或 profile 條件；圖不是已解析的部署設定，不替未知值代空字串。';
-    get('spec').textContent = `Report spec snapshot · ${current.spec.snapshot}`;
-    for (const [label, count] of [
-      ['Services', current.services.length],
-      ['Networks / Volumes', `${current.networks.length} / ${current.volumes.length}`],
-      [
-        'Dependencies / Attachments',
-        `${current.dependencies.length} / ${current.attachments.length}`,
-      ],
-      ['Diagnostics', current.diagnostics.length],
+            ? '發現結構、引用或循環錯誤。下方只列出宣告，不是可用的設定。'
+            : '有未解析、不支援或需要 profile 的設定，結果不完整。';
+    get('spec').textContent = `依 compose-spec ${current.spec.snapshot.slice(0, 7)}`;
+    for (const [count, unit] of [
+      [current.services.length, '個服務'],
+      [current.networks.length, '個 network'],
+      [current.volumes.length, '個 volume'],
+      [current.dependencies.length + current.attachments.length, '筆引用'],
+      [current.diagnostics.length, '則診斷'],
     ] as const) {
-      const card = el('div', '', 'cmp-count');
-      card.append(el('strong', String(count)), el('span', label));
-      get('counts').append(card);
+      const stat = el('div', '', 'ui-readout-stat');
+      stat.append(
+        el('span', String(count), 'ui-readout-value'),
+        el('span', unit, 'ui-readout-unit'),
+      );
+      get('counts').append(stat);
     }
     get<HTMLSelectElement>('service').replaceChildren(
       ...current.services.map((item) => new Option(item.name, item.id)),
     );
     get<HTMLSelectElement>('service').disabled = !current.services.length;
     graph();
-    paged(
-      get('services'),
-      current.services,
-      serviceCard,
-      resultEvents.signal,
-      '沒有可列出的 service 宣告。',
-    );
-    paged(
-      get('networks'),
-      current.networks,
-      resourceCard,
-      resultEvents.signal,
-      '沒有可列出的 network 宣告／default。',
-    );
+    paged(get('services'), current.services, serviceCard, resultEvents.signal, '沒有服務。');
+    paged(get('networks'), current.networks, resourceCard, resultEvents.signal, '沒有 network。');
     paged(
       get('volumes'),
       current.volumes,
       resourceCard,
       resultEvents.signal,
-      '沒有可列出的 named volume 宣告。',
+      '沒有 named volume。',
     );
     references();
     diagnostics();
@@ -555,58 +536,61 @@ export function mount(root: HTMLElement) {
       get('cycles'),
       current.cycles,
       (cycle, signal) => {
-        const card = el('article', '', 'cmp-cycle');
+        const card = el('article', '', 'cmp-row cmp-cycle');
         card.dataset.conditional = String(cycle.conditional);
         card.dataset.unconditional = String(cycle.containsUnconditionalCycle);
         card.append(
           el(
-            'h4',
-            `${cycle.conditional ? 'Conditional SCC' : 'Unconditional SCC'} · ${cycle.serviceIds.length} services`,
+            'p',
+            `${cycle.conditional ? '條件循環' : '無條件循環'} · ${cycle.serviceIds.length} 個服務`,
+            'cmp-row-title',
           ),
           el(
             'p',
             cycle.serviceIds
-              .map((id) => current.services.find((item) => item.id === id)?.name ?? '未確認')
+              .map((id) => current.services.find((item) => item.id === id)?.name ?? '來源不明')
               .join(', '),
-            'cmp-cycle-members',
+            'cmp-row-detail cmp-cycle-members',
           ),
           el(
             'p',
-            `Contains unconditional cycle: ${cycle.containsUnconditionalCycle} · 成員集合，不是啟動順序。`,
-            'help',
+            `${cycle.conditional && cycle.containsUnconditionalCycle ? '其中含無條件循環。' : ''}列出的是循環中的服務，不是啟動順序。`,
+            'cmp-row-detail',
           ),
         );
-        const list = el('div');
+        const list = el('div', '', 'cmp-nested');
         card.append(list);
         paged(
           list,
           current.dependencies.filter((dep) => cycle.dependencyIds.includes(dep.id)),
           (record, rowSignal) => referenceCard({ kind: 'dependency', record }, rowSignal),
           signal,
-          '沒有可列出的 cycle dependency。',
+          '沒有可列出的相依。',
         );
         return card;
       },
       resultEvents.signal,
-      '沒有偵測到 covered declared SCC cycle；不代表 runtime 健康。',
+      '沒有相依循環。',
     );
-    get('coverage').replaceChildren(...current.coverage.map((rule) => el('li', rule)));
     enabled();
-    get('status').textContent =
-      `預檢完成 · ${current.status}，worker 已終止；請看覆蓋、條件與診斷。`;
+    say(
+      `找到 ${current.services.length} 個服務、${current.diagnostics.length} 則診斷。`,
+      current.status === 'complete' ? 'success' : undefined,
+    );
+    get('output-title').focus();
   }
   function fail(message: string) {
     stop();
     get('error').textContent = message;
     get('error').hidden = false;
-    get('status').textContent = '工作未完成，沒有可用模型；不在主執行緒 fallback 解析。';
+    say('無法完成檢查。', 'error');
   }
   get('run').addEventListener(
     'click',
     () => {
       reset();
       const id = revision;
-      get('status').textContent = '專用 worker 本機預檢中，最多等待 20 秒；可取消。';
+      say('檢查中…');
       try {
         const active = new Worker(new URL('../compose.worker.ts', import.meta.url), {
           type: 'module',
@@ -615,21 +599,20 @@ export function mount(root: HTMLElement) {
         get<HTMLButtonElement>('cancel').disabled = false;
         timer = setTimeout(() => {
           if (id === revision && worker === active)
-            fail('工作逾時（20 秒），worker 已終止；未取得有效結論。');
+            fail('檢查超過 20 秒，已停止。請縮小檔案後重試。');
         }, 20000);
         active.onerror = () => {
           if (id === revision && worker === active)
-            fail('Worker 載入或執行失敗，已終止；沒有主執行緒 fallback。');
+            fail('檢查程式載入或執行失敗。請重新整理頁面再試。');
         };
         active.onmessageerror = () => {
-          if (id === revision && worker === active)
-            fail('Worker 訊息無法讀取，已終止；沒有可用模型。');
+          if (id === revision && worker === active) fail('無法讀取檢查結果。請再試一次。');
         };
         active.onmessage = (event: MessageEvent<unknown>) => {
           const data = event.data;
           if (id !== revision || worker !== active || !object(data) || data.id !== id) return;
           if (data.kind === 'failure') {
-            fail('Worker 無法完成預檢，已終止；沒有可用模型。');
+            fail('無法完成預檢。請檢查 YAML 後再試。');
             return;
           }
           if (data.kind !== 'report' || !reportReply(data.report)) return;
@@ -639,12 +622,12 @@ export function mount(root: HTMLElement) {
             render();
           } catch {
             reset();
-            fail('無法呈現 worker 結果；不提供原始來源匯出 fallback。');
+            fail('無法顯示檢查結果。請再試一次。');
           }
         };
         active.postMessage({ kind: 'analyze', id, source: source.value });
       } catch {
-        fail('無法啟動專用 worker；沒有主執行緒 fallback。');
+        fail('無法啟動檢查。請重新整理頁面再試。');
       }
     },
     { signal: events.signal },
@@ -653,7 +636,7 @@ export function mount(root: HTMLElement) {
     'input',
     () => {
       reset();
-      get('demo-note').textContent = '自訂來源；案例預期不適用於修改後文件。';
+      get('demo-note').textContent = idleNote;
     },
     { signal: events.signal },
   );
@@ -674,7 +657,7 @@ export function mount(root: HTMLElement) {
         reset();
         source.value = demo.source;
         get('demo-note').textContent = demo.note;
-        get('status').textContent = '人工合成案例已載入；按 Run 才解析。';
+        say('已載入範例，按「檢查設定」查看結果。');
       },
       { signal: events.signal },
     );
@@ -682,7 +665,7 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       reset();
-      get('status').textContent = '已取消並終止 worker，來源保留，沒有完整結論。';
+      say('已取消，輸入保留。');
     },
     { signal: events.signal },
   );
@@ -691,9 +674,8 @@ export function mount(root: HTMLElement) {
     () => {
       reset();
       source.value = '';
-      get('demo-note').textContent =
-        '固定案例皆人工合成；載入與編輯不觸發解析，按 Run 才建立獨立 worker。';
-      get('status').textContent = '來源、圖、結果、worker 與下載已清除。';
+      get('demo-note').textContent = idleNote;
+      say('貼上 Compose YAML，或載入範例。');
       source.focus();
     },
     { signal: events.signal },
@@ -721,7 +703,7 @@ export function mount(root: HTMLElement) {
         !get<HTMLInputElement>('export-confirm').checked
       )
         return;
-      get('export-status').textContent = '正在載入公開投影 helper…';
+      get('export-status').textContent = '準備下載…';
       void import('@sid-tools/core/compose')
         .then((core) => {
           if (
@@ -745,16 +727,15 @@ export function mount(root: HTMLElement) {
             link.href = url;
             link.download = 'compose-static-summary.json';
             link.click();
-            get('export-status').textContent =
-              `已建立精簡摘要 · ${current.status}；名稱／profiles／paths 仍可能敏感，不是匿名化或部署保證。`;
+            get('export-status').textContent = '已下載摘要。名稱和路徑仍可能含敏感資訊。';
           } catch {
             release();
-            get('export-status').textContent = '無法建立下載；不退回原始 report／YAML。';
+            get('export-status').textContent = '無法建立下載，請再試一次。';
           }
         })
         .catch(() => {
           if (id === revision)
-            get('export-status').textContent = '無法載入公開 helper；不退回原始 report／YAML。';
+            get('export-status').textContent = '無法載入下載功能。請重新整理頁面再試。';
         });
     },
     { signal: events.signal },

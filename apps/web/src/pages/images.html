@@ -1,191 +1,188 @@
-<main>
-  <section class="intro" aria-labelledby="page-title">
-    <p class="eyebrow">圖片與樣式</p>
+<main class="tool-page">
+  <header class="ui-page-header">
+    <p class="ui-eyebrow">圖片與樣式</p>
     <h1 id="page-title">批次圖片壓縮</h1>
-    <p class="intro-copy">圖片太大傳不上去？設定檔案大小與尺寸，整批壓縮，每張結果都看得到。</p>
-    <div class="intro-tags">
-      <span>免登入</span><span>圖片不上傳</span><span>批次 ZIP 下載</span>
-    </div>
-    <div class="intro-decoration" aria-hidden="true">
-      <div class="art-sheet sheet-back"><span>原圖</span><i></i></div>
-      <div class="art-sheet sheet-front">
-        <span>READY TO GO</span><i></i><b>符合你的預算 <span>✓</span></b>
+    <p class="ui-page-lede">把多張圖片壓到指定的檔案大小和尺寸，逐張確認結果後下載。</p>
+  </header>
+  <section id="workspace" class="ui-panel" aria-labelledby="input-title">
+    <form id="settings-form">
+      <div class="ui-panel-header">
+        <h2 id="input-title" class="ui-panel-title">圖片與輸出設定</h2>
       </div>
-      <span class="art-note">less size, same purpose.</span>
-    </div>
-  </section>
-  <section id="workspace" class="workspace" aria-label="批次圖片壓縮工作區">
-    <div class="files-panel">
-      <div class="upload-section">
-        <div class="panel-heading">
-          <h2><span class="step">01</span>加入圖片</h2>
-          <span id="file-count">還沒有圖片</span>
-        </div>
-        <label class="drop-zone" id="drop-zone" for="file-input">
-          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <rect
-              x="6"
-              y="6"
-              width="36"
-              height="36"
-              rx="9"
-              stroke="currentColor"
-              stroke-width="1.5"
-            />
-            <path
-              d="m8 34 10-11 8 8 5-6 10 11M28 16h8m-4-4v8"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <strong>拖曳圖片到這裡</strong><span>或 <b>選擇檔案</b>，一次加入多張</span>
-          <small>JPEG、PNG、WebP · 每批 30 張／100 MB · 單檔 20 MB</small>
-          <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple />
-        </label>
-        <p id="notice" class="notice" role="alert" hidden></p>
-      </div>
-      <div class="results-section">
-        <div class="results-heading">
-          <h3>處理清單 <span id="result-count">0</span></h3>
-          <button id="clear" class="text-button" disabled>清除全部</button>
-        </div>
-        <div id="empty-state" class="empty-state">
-          <span class="empty-icon" aria-hidden="true">↳</span>
-          <p>圖片準備好，就從這裡開始。<small>原始檔不會被覆寫，離開頁面即清除。</small></p>
-        </div>
-        <ul id="results" class="results" aria-label="圖片處理結果"></ul>
-        <div class="batch-footer" id="batch-footer" hidden>
-          <p id="progress" role="status" aria-live="polite"></p>
-          <button id="download-all" class="button secondary" disabled>
-            下載全部 ZIP <span aria-hidden="true">↓</span>
-          </button>
-        </div>
-      </div>
-    </div>
-    <aside class="settings-panel">
-      <form id="settings-form">
-        <h2><span class="step">02</span>設定輸出</h2>
-        <fieldset id="settings-fields">
-          <legend class="sr-only">圖片輸出限制</legend>
-          <label for="budget">每張檔案大小上限</label>
-          <div class="input-unit">
-            <input
-              id="budget"
-              name="budget"
-              type="number"
-              min="1"
-              max="20000"
-              step="1"
-              value="200"
-              required
-            /><select id="unit" aria-label="大小單位">
-              <option value="1000">KB</option>
-              <option value="1024">KiB</option>
-            </select>
-          </div>
-          <p class="field-hint" id="byte-hint">200 KB = 200,000 bytes</p>
-          <div class="field-title">
-            <label for="max-width">尺寸上限</label><span>等比例・不放大</span>
-          </div>
-          <div class="dimension-fields">
-            <div>
-              <span>寬</span
-              ><input
-                id="max-width"
-                type="number"
-                min="1"
-                max="8192"
-                value="1920"
-                required
-                aria-label="最大寬度"
-              /><span>px</span>
-            </div>
-            <span>×</span>
-            <div>
-              <span>高</span
-              ><input
-                id="max-height"
-                type="number"
-                min="1"
-                max="8192"
-                value="1920"
-                required
-                aria-label="最大高度"
-              /><span>px</span>
-            </div>
-          </div>
-          <label for="format">輸出格式</label
-          ><select id="format">
-            <option value="original">保留原格式</option>
-            <option value="image/webp">WebP · 較小，也支援透明</option>
-            <option value="image/jpeg">JPEG · 適合照片</option>
-            <option value="image/png">PNG · 無損，支援透明</option>
-          </select>
-          <label class="checkbox-label"
-            ><input id="flatten" type="checkbox" /><span
-              >允許 JPEG 填白底<small>未勾選時，不將透明圖片轉成 JPEG。</small></span
-            ></label
+      <div class="ui-field">
+        <span id="file-label" class="ui-field-label">圖片</span>
+        <div id="drop-zone" class="ui-filepicker">
+          <input
+            id="file-input"
+            class="ui-filepicker-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            aria-labelledby="file-label file-button"
+            aria-describedby="file-help"
+          />
+          <label id="file-button" for="file-input" class="ui-button ui-button--secondary"
+            >選擇圖片</label
           >
-        </fieldset>
-        <div class="settings-note">
-          <span aria-hidden="true">↳</span>
-          <p>不為了達標偷偷改尺寸。<br /><span>若超出預算，會保留結果與調整建議。</span></p>
+          <span class="ui-filepicker-hint">或拖曳圖片到這裡，可以一次加入多張</span>
         </div>
-        <button id="start" class="button primary" type="submit" disabled>
-          開始處理 <span aria-hidden="true">→</span>
+        <span id="file-help" class="ui-field-help"
+          >JPEG、PNG、WebP；每批最多 30 張、100 MB，單檔最多 20 MB。</span
+        >
+      </div>
+      <fieldset id="settings-fields" class="ui-field-grid settings-fields">
+        <legend class="sr-only">輸出設定</legend>
+        <label class="ui-field">
+          <span class="ui-field-label">檔案大小上限</span>
+          <input
+            id="budget"
+            name="budget"
+            class="ui-input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="20000"
+            step="1"
+            value="200"
+            required
+            aria-describedby="byte-hint"
+          />
+          <span id="byte-hint" class="ui-field-help">200 KB = 200,000 bytes</span>
+        </label>
+        <label class="ui-field">
+          <span class="ui-field-label">大小單位</span>
+          <span class="ui-select"
+            ><select id="unit">
+              <option value="1000">KB（1,000 bytes）</option>
+              <option value="1024">KiB（1,024 bytes）</option>
+            </select></span
+          >
+        </label>
+        <label class="ui-field">
+          <span class="ui-field-label">最大寬度（px）</span>
+          <input
+            id="max-width"
+            class="ui-input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="8192"
+            value="1920"
+            required
+            aria-describedby="dimension-help"
+          />
+        </label>
+        <label class="ui-field">
+          <span class="ui-field-label">最大高度（px）</span>
+          <input
+            id="max-height"
+            class="ui-input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="8192"
+            value="1920"
+            required
+            aria-describedby="dimension-help"
+          />
+        </label>
+        <p id="dimension-help" class="ui-field-help ui-field--wide">
+          等比例縮小到寬高上限內，不放大。
+        </p>
+        <label class="ui-field">
+          <span class="ui-field-label">輸出格式</span>
+          <span class="ui-select"
+            ><select id="format">
+              <option value="original">保留原格式</option>
+              <option value="image/webp">WebP（支援透明）</option>
+              <option value="image/jpeg">JPEG（適合照片，不支援透明）</option>
+              <option value="image/png">PNG（無損，支援透明）</option>
+            </select></span
+          >
+        </label>
+        <div class="ui-field">
+          <span class="ui-field-label" aria-hidden="true">透明背景</span>
+          <label class="check-field">
+            <input id="flatten" type="checkbox" aria-describedby="flatten-help" />
+            <span>允許 JPEG 填白底</span>
+          </label>
+          <span id="flatten-help" class="ui-field-help">未勾選時，透明圖片不會轉成 JPEG。</span>
+        </div>
+      </fieldset>
+      <details class="ui-disclosure">
+        <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+        <div class="ui-disclosure-body">
+          <ul>
+            <li>支援靜態 JPEG、PNG、WebP；GIF、APNG 和動態 WebP 不處理，避免遺失畫格。</li>
+            <li>每批最多 30 張、原圖合計 100 MB，單檔最多 20 MB；輸出合計最多 100 MB。</li>
+            <li>單張最多 3,200 萬像素，最長邊 8,192 px。</li>
+            <li>
+              1 KB 是 1,000 bytes，1 KiB 是 1,024 bytes，請依上傳網站的規定選擇。結果會列出精確的
+              bytes，超過上限會標示「超出上限」。
+            </li>
+            <li>超出大小上限時，不會為了達標自動縮小尺寸；會保留結果並列出調整建議。</li>
+            <li>依 EXIF 方向轉正後再縮圖，不放大、不自動裁切。</li>
+            <li>JPEG 不支援透明背景，PNG 和 WebP 支援。</li>
+            <li>
+              重新編碼會移除 EXIF
+              等中繼資料。原檔較小且已符合格式和尺寸時，可能直接保留原檔和中繼資料，結果會註明。
+            </li>
+            <li>不同瀏覽器的編碼和色彩可能有差異，不保證畫質無損；使用前請先比較前後畫面。</li>
+            <li>
+              原始檔不會被覆寫。圖片不寫入瀏覽器儲存空間，清除或重新整理頁面就會移除這批檔案。
+            </li>
+            <li>建議使用近期版本的 Chrome、Edge、Firefox 或 Safari。</li>
+          </ul>
+        </div>
+      </details>
+      <div class="ui-actions">
+        <button id="start" class="ui-button ui-button--primary" type="submit" disabled>
+          開始處理
         </button>
-        <button id="cancel" class="button secondary" type="button" hidden>取消處理</button>
-        <p class="privacy-line">所有處理與打包都在瀏覽器內完成</p>
-      </form>
-    </aside>
+        <button id="cancel" class="ui-button ui-button--secondary" type="button" hidden>
+          取消處理
+        </button>
+        <p id="progress" class="ui-status" role="status" aria-live="polite">
+          選擇圖片，或拖曳到上方。
+        </p>
+      </div>
+      <p id="notice" class="ui-notice ui-notice--danger" role="alert" hidden></p>
+    </form>
   </section>
-  <section id="guide" class="guide" aria-labelledby="guide-title">
-    <div class="guide-heading">
-      <p class="eyebrow">GOOD TO KNOW</p>
-      <h2 id="guide-title">小一點，也要清楚一點。</h2>
+  <section id="output" class="ui-panel" aria-labelledby="output-title">
+    <div class="ui-panel-header">
+      <h2 id="output-title" class="ui-panel-title">處理清單</h2>
+      <div class="ui-panel-actions">
+        <button
+          id="download-all"
+          type="button"
+          class="ui-button ui-button--secondary ui-button--sm"
+          disabled
+        >
+          下載全部 ZIP
+        </button>
+        <button id="clear" type="button" class="ui-button ui-button--ghost ui-button--sm" disabled>
+          清除全部
+        </button>
+      </div>
     </div>
-    <div class="guide-grid">
-      <article>
-        <span>01 / 大小</span>
-        <h3>KB 和 KiB 不一樣</h3>
-        <p>
-          1 KB 是 1,000 bytes，1 KiB 是 1,024 bytes。依照上傳網站規定選擇，結果會列出精確
-          bytes，超標不會顯示為達標。
-        </p>
-      </article>
-      <article>
-        <span>02 / 畫面</span>
-        <h3>保留你在意的部分</h3>
-        <p>
-          JPEG 不支援透明背景；PNG 與 WebP 可以。依 EXIF
-          方向顯示後縮圖，不放大、不自動裁切。壓縮後請先比較畫面再使用。
-        </p>
-      </article>
-      <article>
-        <span>03 / 範圍</span>
-        <h3>先把靜態圖片做好</h3>
-        <p>
-          支援靜態 JPEG、PNG、WebP。GIF、APNG、動態 WebP 不處理，避免遺失畫格。單張最多 3,200
-          萬像素、最長邊 8,192 px。
-        </p>
-      </article>
-    </div>
-    <details>
-      <summary>處理後的圖片與隱私，還需要知道什麼？</summary>
-      <p>
-        圖片不會上傳，也不寫入瀏覽器儲存空間。清除或重整頁面會移除本次檔案。重新編碼會移除 EXIF
-        等中繼資料；若原檔較小且已符合格式、尺寸限制，可能保留原檔與中繼資料，並在結果註明。不同瀏覽器的編碼與色彩可能有差異，不保證無損畫質。輸出總量上限
-        100 MB；建議使用近期 Chrome、Edge、Firefox 或 Safari。
-      </p>
-    </details>
+    <p id="file-count" class="ui-field-help">還沒有圖片</p>
+    <div id="readout" class="ui-readout" hidden></div>
+    <p id="empty-state" class="empty-note">選擇圖片後，會逐張列在這裡。</p>
+    <ul id="results" class="results" aria-label="圖片處理結果"></ul>
   </section>
 </main>
-<dialog id="preview" aria-labelledby="preview-title">
-  <div class="dialog-header">
-    <h2 id="preview-title">比較圖片</h2>
-    <button id="close-preview" class="text-button" autofocus>關閉 ×</button>
+<dialog id="preview" class="preview-dialog" aria-labelledby="preview-title">
+  <div class="ui-panel-header">
+    <h2 id="preview-title" class="ui-panel-title">比較圖片</h2>
+    <button
+      id="close-preview"
+      type="button"
+      class="ui-button ui-button--ghost ui-button--sm"
+      autofocus
+    >
+      關閉
+    </button>
   </div>
   <div class="preview-grid">
     <figure>
@@ -197,5 +194,5 @@
       <div class="checker"><img id="output-preview" alt="處理後圖片" /></div>
     </figure>
   </div>
-  <p>透明區域以棋盤格呈現。預覽依畫面縮放，下載檔案維持結果標示的尺寸。</p>
+  <p class="ui-field-help">透明區域以棋盤格呈現。預覽依畫面縮放，下載的檔案維持結果標示的尺寸。</p>
 </dialog>

@@ -94,7 +94,7 @@ test('unattainable PNG budget is honest, downloadable and does not shrink beyond
   await page.locator('#unit').selectOption('1024');
   await expect(page.locator('#byte-hint')).toHaveText('1 KiB = 1,024 bytes');
   await start(page);
-  await expect(page.locator('.status')).toHaveText('超出預算');
+  await expect(page.locator('.status')).toHaveText('超出上限');
   await expect(page.locator('.result-detail')).toContainText('PNG 無損編碼');
   await expect(page.locator('.result-info')).toContainText('706 × 1442');
   const saved = page.waitForEvent('download');
@@ -116,7 +116,7 @@ test('transparent JPEG requires explicit consent; consenting produces white back
   await start(page);
   await expect(page.locator('.result-detail')).toContainText('透明區域已填入白底');
   const saved = page.waitForEvent('download');
-  await page.getByRole('button', { name: '下載 ↓', exact: true }).click();
+  await page.getByRole('button', { name: '下載', exact: true }).click();
   const result = await pixels(page, await downloaded(await saved));
   expect(result.hasAlpha).toBe(false);
   expect(result.corner.slice(0, 3).every((n) => n >= 250)).toBe(true);
@@ -202,6 +202,66 @@ test('batch count and byte limits, cancellation, and clearing during work', asyn
   await expect(page.locator('.result-row')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '開始處理' })).toBeDisabled();
   await expect(page.locator('#empty-state')).toBeVisible();
+});
+
+test('home follows the tool page template: no illustration, FilePicker and Fields in the first screen', async ({
+  page,
+}) => {
+  for (const [width, height, maxInputTop] of [
+    [1440, 900, 260],
+    [390, 844, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await expect(page.locator('#route-loading')).toBeHidden();
+    await expect(page.locator('.ui-page-header .ui-eyebrow')).toHaveText('圖片與樣式');
+    await expect(page.locator('.ui-page-header h1')).toHaveCSS(
+      'font-size',
+      width > 800 ? '28px' : '24px',
+    );
+    await expect(
+      page.locator('#app-view :is(.intro-decoration, [class^="art-"], .intro-tags, .step)'),
+    ).toHaveCount(0);
+    const picker = (await page.locator('#drop-zone.ui-filepicker').boundingBox())!;
+    expect(picker.y).toBeLessThanOrEqual(maxInputTop);
+    if (width > 800) {
+      const start = (await page.locator('#start').boundingBox())!;
+      expect(start.y + start.height).toBeLessThanOrEqual(height);
+    }
+    const fonts = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('main *')]
+        .filter((el) => el.checkVisibility() && el.childNodes.length)
+        .map((el) => getComputedStyle(el))
+        .map((style) => ({ family: style.fontFamily, size: parseFloat(style.fontSize) })),
+    );
+    expect(fonts.some((font) => /georgia/i.test(font.family))).toBe(false);
+    expect(fonts.some((font) => font.size < 12)).toBe(false);
+  }
+  expect(await page.locator('main').innerText()).not.toMatch(
+    /READY TO GO|less size|GOOD TO KNOW|小一點|圖片不上傳|免登入/,
+  );
+  await expect(page.locator('#budget')).toHaveClass(/ui-input/);
+  await expect(page.locator('#format')).toBeVisible();
+  const limits = page.locator('#workspace .ui-disclosure');
+  await limits.locator('summary').click();
+  for (const fact of ['3,200 萬像素', 'GIF、APNG', '1 KiB 是 1,024 bytes', '中繼資料'])
+    await expect(limits).toContainText(fact);
+  // Dropping onto the FilePicker adds the files through the shared component.
+  const bytes = [...(await readFile(fixture('icon.png')))];
+  await page.locator('#drop-zone').evaluate((zone, data) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([new Uint8Array(data)], 'icon.png', { type: 'image/png' }));
+    zone.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true }));
+  }, bytes);
+  await expect(page.locator('.result-row')).toHaveCount(1);
+  await expect(page.locator('#progress')).toHaveText('已加入 1 張，按「開始處理」壓縮。');
+  await start(page);
+  const badge = page.locator('.result-row .status');
+  await expect(badge).toHaveText('符合上限');
+  expect(
+    parseFloat(await badge.evaluate((el) => getComputedStyle(el).fontSize)),
+  ).toBeGreaterThanOrEqual(12);
+  await expect(page.locator('#readout .ui-readout-conditions')).toContainText('上限 200,000 bytes');
 });
 
 test('mobile layout remains usable and has no horizontal overflow', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../helpers/test';
 
 const main = (page: Page) => page.locator('.biz-metric-main dd');
 const metric = (page: Page, label: string) =>

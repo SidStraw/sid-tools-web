@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../helpers/test';
 import { tools } from '@sid-tools/biz/ai';
 import { defaultValues } from '@sid-tools/biz/format';
 

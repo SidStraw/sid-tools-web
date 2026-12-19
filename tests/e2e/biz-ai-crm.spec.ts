@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../helpers/test';
 import { tools } from '../../packages/biz/src/ai/crm';
 import { entries } from '../../packages/biz/src/catalog/ai-crm';
 import { defaultValues } from '../../packages/biz/src/format';

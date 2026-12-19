@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'vite-plus/test';
-import { bizCatalog } from '../catalog';
+import { entries } from '../catalog/ai-crm';
 import { defaultValues, InputError } from '../format';
 import { BASE_RULES } from './shared';
 import { tools } from './crm';
-
-const entries = bizCatalog.filter((e) => e.module === 'ai' && e.group === 'crm');
 
 describe('crm AI tools', () => {
   test('catalog entries and specs match one to one', () => {

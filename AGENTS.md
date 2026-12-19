@@ -36,3 +36,11 @@ Do not edit Backlog task, draft, document, decision, or milestone markdown files
 - Never print/store credentials in source, logs, prompts or evidence. PR verification runs with read-only permissions and no model credentials.
 - Pi CI assistance is an optional, manually triggered diagnosis of failed logs. Disable tools and project resources in that workflow; keep its credentials confined to the diagnosis step. It does not decide CI success or write back to PRs.
 - Enable remote integrations only after their repository settings are configured. Keep Renovate automerge disabled by default; when enabling it, require both platform CI checks in GitHub branch protection.
+
+## 介面文字
+
+- 新增或修改頁面、元件、工具功能中任何使用者看得到的文字（標題、標籤、按鈕、說明、提示、錯誤訊息、空狀態）之前，必須先載入並遵循 `ux-writing` skill。它的英文專屬規則（每行字元數、sentence case、閱讀年級）不適用於正體中文，忽略即可。
+- 工具頁只放完成操作需要的文字：標題、欄位標籤、按鈕、必要說明與錯誤訊息。
+- 不寫標語、口號、價值主張、行銷形容詞（例如「輕鬆」「一鍵」「強大」「專業級」「全方位」）。
+- 標題用名詞，按鈕用「動詞＋受詞」；說明文字一句話講完，能用標籤表達就不要另寫段落。
+- `thinkwithblack-marketing` skill 只用於行銷分析，不用來撰寫工具頁介面文字。

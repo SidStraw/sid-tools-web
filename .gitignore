@@ -20,3 +20,5 @@ playwright-report/
 .dev.vars.*
 .slim/deepwork/
 /status-cache.json
+# 第三方 skill 的示範影片，skill 執行時用不到
+.agents/skills/ux-writing/*-demo.mp4

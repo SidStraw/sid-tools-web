@@ -1,3 +1,120 @@
 import type { CatalogEntry } from './types';
 
-export const entries: readonly CatalogEntry[] = [];
+export const entries: readonly CatalogEntry[] = [
+  {
+    id: 'ad-budget-split',
+    group: 'marketing',
+    module: 'rules',
+    title: '廣告預算分配',
+    label: '廣告預算分配',
+    summary: '依各通路上個月的 ROAS 分配下個月預算，達標通路拿主力預算，其餘平分探索預算。',
+  },
+  {
+    id: 'ad-fatigue',
+    group: 'marketing',
+    module: 'rules',
+    title: '廣告素材疲勞檢查',
+    label: '素材疲勞檢查',
+    summary:
+      '貼上 Meta 每日報表，比較頻率、點擊率和成果成本，判斷每支廣告該換素材、換受眾還是降預算。',
+  },
+  {
+    id: 'search-terms-review',
+    group: 'marketing',
+    module: 'rules',
+    title: '搜尋字詞報表檢查',
+    label: '搜尋字詞檢查',
+    summary:
+      '貼上 Google Ads 搜尋字詞報表，列出零轉換的負面關鍵字候選、值得加碼的字詞和每月可省的花費。',
+  },
+  {
+    id: 'kol-deal',
+    group: 'marketing',
+    module: 'rules',
+    title: 'KOL 合作報價試算',
+    label: 'KOL 報價',
+    summary: '用粉絲數、互動率和轉換假設，算出 KOL 參考報價、分潤上限、保底訂單數和合作淨利。',
+  },
+  {
+    id: 'promo-compare',
+    group: 'marketing',
+    module: 'rules',
+    title: '促銷方案利潤比較',
+    label: '促銷方案比較',
+    summary:
+      '並排比較全店折扣、滿額折抵、買 X 送 Y、組合包和限時折扣的每單毛利，以及打平需要的訂單數。',
+  },
+  {
+    id: 'tier-discount',
+    group: 'marketing',
+    module: 'rules',
+    title: '滿額階梯折扣設計',
+    label: '滿額階梯折扣',
+    summary: '依平均客單價和毛利率排出三階滿額門檻與折抵金額，並列出每階的每單毛利。',
+  },
+  {
+    id: 'promo-calendar',
+    group: 'marketing',
+    module: 'rules',
+    title: '電商促銷檔期日曆',
+    label: '促銷檔期日曆',
+    summary: '列出全年電商檔期與節日的日期、規模和開始準備日，標示哪些檔期已經進入準備期。',
+  },
+  {
+    id: 'title-score',
+    group: 'product',
+    module: 'rules',
+    title: '商品標題評分',
+    label: '商品標題評分',
+    summary: '用關鍵字覆蓋、字數、品牌詞位置、規格和促銷字五項規則替商品標題評分，逐項列出理由。',
+  },
+  {
+    id: 'product-schema',
+    group: 'product',
+    module: 'rules',
+    title: '商品結構化資料產生',
+    label: '商品結構化資料',
+    summary: '填入品牌、型號、規格和售價，產生商品標題版本、meta 說明和 Product JSON-LD。',
+  },
+  {
+    id: 'listing-check',
+    group: 'product',
+    module: 'rules',
+    title: '商品上架資料檢查',
+    label: '上架資料檢查',
+    summary:
+      '貼上商品上架清單，檢查必填欄位、標題字數、售價、圖片張數、重複編號和規格寫法，標出行號和修正方式。',
+  },
+  {
+    id: 'reorder-point',
+    group: 'product',
+    module: 'rules',
+    title: '安全庫存與再訂購點',
+    label: '安全庫存',
+    summary: '用日均銷量和補貨天數算出每個商品的安全庫存、再訂購點和建議訂購量，並做 ABC 分類。',
+  },
+  {
+    id: 'product-stage',
+    group: 'product',
+    module: 'rules',
+    title: '商品生命週期判斷',
+    label: '生命週期判斷',
+    summary: '用每月銷量的成長率判斷商品在導入、成長、成熟或衰退期，庫存過多時排出清倉折扣路徑。',
+  },
+  {
+    id: 'menu-matrix',
+    group: 'product',
+    module: 'rules',
+    title: '菜單獲利矩陣',
+    label: '菜單獲利矩陣',
+    summary: '用每道菜的毛利額和銷量占比分成明星、主力、潛力、待檢討四類，並列出各類的調整方向。',
+  },
+  {
+    id: 'bundle-pricing',
+    group: 'product',
+    module: 'rules',
+    title: '組合包定價試算',
+    label: '組合包定價',
+    summary: '加總組合內商品的成本和售價，找出維持目標毛利率的最大折扣與建議組合價。',
+  },
+];

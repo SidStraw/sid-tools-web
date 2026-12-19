@@ -178,7 +178,7 @@ export const entries: readonly CatalogEntry[] = [
   },
   {
     id: 'srt-subtitle',
-    group: 'marketing',
+    group: 'copywriting',
     module: 'utility',
     title: '口播稿轉字幕檔',
     label: '口播轉字幕',

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -57,6 +57,10 @@ test.describe('form tools', () => {
     await page.getByLabel('KOL 名單').fill('Amy Chen\nBen');
     await expect(main(page)).toHaveText('2 條');
     await expect(page.locator('.biz-table')).toContainText('utm_source=amy-chen');
+    const csv = await downloadOf(page, () =>
+      page.getByRole('button', { name: '下載 CSV' }).first().click(),
+    );
+    expect(csv.name).toBe('utm-links.csv');
   });
 });
 

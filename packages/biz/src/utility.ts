@@ -125,6 +125,7 @@ export const robotsAiCheck: ToolSpec = {
     const tables: ResultTable[] = [
       {
         caption: `各爬蟲讀取 ${path} 的結果`,
+        csv: 'robots-ai-check.csv',
         headers: ['爬蟲', '公司', '用途', '結果', '依據'],
         rows: rows.map((r) => [
           r.crawler.token,
@@ -212,6 +213,7 @@ export const taxIdCheck: ToolSpec = {
       tables: [
         {
           caption: '逐筆結果',
+          csv: 'tax-id-check.csv',
           headers: ['行', '統一編號', '結果', '說明'],
           rows: results.map((r) => [
             String(r.line),
@@ -279,6 +281,7 @@ export const taxIdTest: ToolSpec = {
       tables: [
         {
           caption: '測試用統一編號',
+          csv: 'test-tax-ids.csv',
           headers: ['序號', '統一編號'],
           rows: ids.map((id, i) => [String(i + 1), id]),
         },
@@ -349,6 +352,7 @@ export const idNumberCheck: ToolSpec = {
       tables: [
         {
           caption: '逐筆結果',
+          csv: 'id-number-check.csv',
           headers: ['行', '號碼', '種類', '結果', '說明'],
           rows: results.map((r) => [
             String(r.line),
@@ -466,6 +470,7 @@ export const utmBuilder: ToolSpec = {
       tables: [
         {
           caption: '追蹤連結',
+          csv: 'utm-links.csv',
           headers: ['utm_source', '連結'],
           rows: links.map((l) => [l.source, l.url]),
         },

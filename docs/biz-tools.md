@@ -34,7 +34,16 @@
 
 ### 需要自訂介面的工具
 
-要處理檔案、畫布、圖片或下載的工具（例如 HEIC 轉檔、去背、電子簽名、QR Code），在目錄項目加上 `custom: true`，再新增 `apps/web/src/biz/custom/<id>.html`（SSG 用的完整 `<main>`）和 `<id>.ts`（匯出 `html` 與 `mount(root)`，參考 `apps/web/src/pages/cron.ts`）。router 會用 `import.meta.glob` 自動找到它，不用改共用檔案。`custom/` 根目錄的每個 `.ts` 都會被當成頁面，所以自訂頁共用的程式、樣式和 worker 放在 `custom/lib/`；worker 已列在 `knip.json` 的 entry。自訂頁的 SSG HTML 直接讀檔，連結請用 `../../biz/` 這種相對路徑（工具頁深度固定）。需要 wasm 的工具在同源 module worker 裡載入（主文件的 meta CSP 不允許 wasm 編譯），範例：`custom/lib/heic.worker.ts`。樣式優先沿用 `biz.css` 的 `biz-*` class。
+要處理檔案、畫布、圖片或下載的工具（例如 HEIC 轉檔、去背、電子簽名、QR Code），在目錄項目加上 `custom: true`，再新增 `apps/web/src/biz/custom/<id>.html`（SSG 用的完整 `<main>`）和 `<id>.ts`（匯出 `html` 與 `mount(root)`，參考 `apps/web/src/pages/cron.ts`）。router 會用 `import.meta.glob` 自動找到它，不用改共用檔案。`custom/` 根目錄的每個 `.ts` 都會被當成頁面，所以自訂頁共用的程式、樣式和 worker 放在 `custom/lib/`；worker 已列在 `knip.json` 的 entry。自訂頁的 SSG HTML 直接讀檔，連結請用 `../../biz/` 這種相對路徑（工具頁深度固定）。需要 wasm 的工具在同源 module worker 裡載入（主文件的 meta CSP 不允許 wasm 編譯），範例：`custom/lib/heic.worker.ts`。版面照 `DESIGN.md`「工具頁樣板」：`<main class="tool-page">`、`ui-page-header`（eyebrow 放 `商業工具 / 分類` 路徑）、輸入面板 `#workspace.ui-panel`、結果面板 `ui-panel biz-output`，輸入、按鈕、檔案選擇、提示、收合區直接用 `components.css` 的 `ui-*` 元件，範例：`custom/qr-code.html`。
+
+## 版面與樣式
+
+`render.ts` 產生的頁面和自訂頁都用同一套結構：
+
+- 結果以讀數列（`ui-readout biz-readout`）開頭，每個指標是 `ui-readout-stat biz-metric`，第一個加 `biz-metric-main`；有 `sources` 時，條件列顯示最新的查核日期。`tone` 會加上語意色和圖示。
+- `notes` 顯示成提示（`ui-notice`），表格用 ResultTable（`ui-table-scroll` 加 `ui-table`），程式碼區塊用 `biz-pre`。
+- 試算工具在 1280px 以上輸入和結果並排；AI 工具的結果面板在開始產生後才出現。
+- `biz.css` 只放共用元件沒有的部分（路徑、單位、勾選框、帶標籤的讀數、目錄卡片），自訂頁專屬的預覽和列印樣式放 `custom/lib/custom.css`。兩個檔案都只能用 `tokens.css` 的變數，`tests/e2e/biz.spec.ts` 會擋 hex 和 `rgb()`。
 
 ## 欄位
 
@@ -50,7 +59,7 @@
 - 欄位標籤用名詞，不加冒號；`hint` 只在需要時寫一句。
 - 不寫標語、口號和行銷形容詞（「輕鬆」「一鍵」「強大」「專業級」「全方位」）。
 - `notes` 寫依數字得出的觀察，例如「ROAS 比損益兩平點低 0.5 倍，這筆廣告在虧錢。」
-- 限制、假設和適用範圍寫進 `limits`，會收在「計算方式與限制」。
+- 限制、假設和適用範圍寫進 `limits`，會收在「支援範圍與限制」收合區。
 - 全站人稱用「你」。名稱和文案都自己寫，不照抄任何其他網站。
 
 ## 有時效性的資料

@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '../helpers/test';
 import { mountGallery } from '../helpers/component-gallery';
 
 async function token(page: Page, name: string) {

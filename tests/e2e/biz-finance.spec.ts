@@ -37,6 +37,19 @@ const cases: readonly Case[] = [
   },
   { id: 'points-cost', before: '0.60%', label: '兌換率', value: '80', after: '0.80%' },
   { id: 'line-oa-cost', before: 'NT$6,600', label: '每月群發次數', value: '1', after: 'NT$1,800' },
+  // finance/growth.ts
+  { id: 'ad-kpi-plan', before: 'NT$25,000', label: '轉換率', value: '1', after: '-NT$12,500' },
+  { id: 'kol-roi', before: '-10.4%', label: '毛利率', value: '60', after: '19.4%' },
+  { id: 'ltv-cac', before: 'NT$2,880', label: '客單價', value: '1500', after: 'NT$3,600' },
+  { id: 'booth-pnl', before: 'NT$39,450', label: '現場成交率', value: '4', after: 'NT$16,350' },
+  { id: 'hourly-rate', before: 'NT$481', label: '目標年薪', value: '2080000', after: 'NT$1,000' },
+  {
+    id: 'cashflow-forecast',
+    before: '-NT$100,000',
+    label: '每月固定支出',
+    value: '250000',
+    after: 'NT$460,000',
+  },
 ];
 
 const startsWith = (text: string) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);

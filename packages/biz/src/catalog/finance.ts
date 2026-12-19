@@ -109,4 +109,55 @@ export const entries: readonly CatalogEntry[] = [
     label: 'LINE 推播成本',
     summary: '依好友數和發送次數算出 LINE 官方帳號每月費用、最省的方案和推播帶來的淨利。',
   },
+  // finance/growth.ts
+  {
+    id: 'ad-kpi-plan',
+    group: 'finance',
+    module: 'finance',
+    title: '廣告投放 KPI 試算',
+    label: '投放 KPI 試算',
+    summary: '用預算、CPC、轉換率和客單價推算流量、訂單、CPA 和每單淨利，判斷這筆預算划不划算。',
+  },
+  {
+    id: 'kol-roi',
+    group: 'finance',
+    module: 'finance',
+    title: 'KOL 合作 ROI 試算',
+    label: 'KOL 合作 ROI',
+    summary: '用毛利而不是營收，算出每位 KOL 扣掉合作費和贈品成本後的 ROI 與續約判斷。',
+  },
+  {
+    id: 'ltv-cac',
+    group: 'finance',
+    module: 'finance',
+    title: '顧客終身價值試算',
+    label: 'LTV 試算',
+    summary:
+      '用客單價、年購買次數、留存年數和毛利率算出顧客終身價值，並和獲客成本比較出 LTV/CAC 與回本月數。',
+  },
+  {
+    id: 'booth-pnl',
+    group: 'finance',
+    module: 'finance',
+    title: '市集擺攤損益試算',
+    label: '擺攤損益',
+    summary: '扣掉攤位費、人力、物料、交通和試吃成本，算出擺攤的真實回收、回本份數和所需成交率。',
+  },
+  {
+    id: 'hourly-rate',
+    group: 'finance',
+    module: 'finance',
+    title: '年薪與時薪換算',
+    label: '時薪換算',
+    summary: '在年薪和時薪之間換算，比較提高時薪和拉長工時兩種做法，並算出會議的人力成本。',
+  },
+  {
+    id: 'cashflow-forecast',
+    group: 'finance',
+    module: 'finance',
+    title: '12 個月現金流預測',
+    label: '現金流預測',
+    summary:
+      '依月營收、毛利率、季節係數、備貨付款和平台撥款天數推算 12 個月的現金餘額，標出最低點和轉負的月份。',
+  },
 ];

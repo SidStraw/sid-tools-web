@@ -9,6 +9,7 @@ import {
 } from './format';
 import { tools as pricing } from './finance/pricing';
 import { tools as promo } from './finance/promo';
+import { tools as growth } from './finance/growth';
 
 const roasFields = [
   { key: 'spend', label: '廣告花費', kind: 'money', default: '30000', unit: '元', min: 0 },
@@ -156,4 +157,5 @@ export const tools: readonly ToolSpec[] = [
   discountProfit,
   ...pricing,
   ...promo,
+  ...growth,
 ];

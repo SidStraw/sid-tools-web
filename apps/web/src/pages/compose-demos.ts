@@ -23,7 +23,7 @@ volumes:
   cache: {}
   unused: {}
 `,
-    note: '人工合成：web → db 是 depends_on，不是網路連線。Frontend network、cache named volume、bind、anonymous mount 分開列出；db 未寫 networks，標示 implicit default。Unused volume 不造 attachment。service_healthy 只是宣告，沒有檢查 health。',
+    note: '範例：web 依賴 db，並掛載 network、named volume、bind 和匿名 volume；db 沒寫 networks，使用預設 network。',
   },
   conditional: {
     source: `services:
@@ -46,7 +46,7 @@ volumes:
   external-data:
     external: true
 `,
-    note: '人工合成：沒有選擇任何 profiles。Db 有定義、但需 database profile；optional profiled dependency 不是 undeclared target，不自動啟用。External network／volume 存在與否皆 not-checked，partial 不等於無效部署。',
+    note: '範例：db 需要 database profile；external 的 network 和 volume 不檢查是否存在。',
   },
   missing: {
     source: `services:
@@ -59,7 +59,7 @@ volumes:
     networks: [missing-network]
     volumes: [missing-volume:/data]
 `,
-    note: '人工合成：undeclared target 即使 required:false，官方 Compose v5.5.0 primary config 仍拒絕；本工具標 reference error，不混同於已定義的 profiled optional dependency。缺少 network／volume 不造節點。',
+    note: '範例：引用不存在的服務、network 和 volume；即使 required: false，缺少的服務仍是錯誤。',
   },
   cycles: {
     source: `services:
@@ -78,7 +78,7 @@ volumes:
     profiles: [testing]
     depends_on: [optional-a]
 `,
-    note: '人工合成：first／second 有無條件循環，invalid。Testing profile 的另一組 SCC 是 conditional，不表示每種 activation 都有 cycle；沒有選任何 profiles。SCC 成員清單不是捏造的執行順序。',
+    note: '範例：first 和 second 互相依賴；另一組循環只在 testing profile 出現。',
   },
   unresolved: {
     source: `include: [synthetic-other.yaml]
@@ -96,7 +96,7 @@ services:
         source: \${SYNTHETIC_VOLUME:-data}
         target: /data
 `,
-    note: '人工合成：插值即使有 default 也不求值、不代空字串。Include／extends／env／多檔不讀取；dynamic reference 保持 unresolved，不當 literal missing。繼承的 network 未知時不猜 default attachment。',
+    note: '範例：變數、include 和 extends 都不代入，相關引用標為「未解析」。',
   },
   unsupported: {
     source: `services:
@@ -108,18 +108,18 @@ services:
 x-synthetic:
   note: synthetic-private-extension
 `,
-    note: '人工合成：network_mode 未處理，不猜 network edges；其他非 extension clauses 保守 partial。x-* 明示忽略並提示，不把它當 schema 錯誤。Command／任意值不保留於報告或摘要。',
+    note: '範例：network_mode 不處理，x- 開頭的擴充欄位會略過。',
   },
   invalid: {
     source: 'services:\n  app:\n    image: synthetic-app\n    networks: null\n',
-    note: '人工合成：service networks:null 是結構錯誤，不是 absent／空 []／{}，不能自動接 default。官方 Compose v5.5.0 primary 與 --no-interpolate 皆拒絕。',
+    note: '範例：服務的 networks 設為 null，屬於結構錯誤。',
   },
   alias: {
     source: 'services:\n  app: &synthetic\n    image: synthetic-app\n  other: *synthetic\n',
-    note: '人工合成：anchors／aliases 在 Composer 前列為不支援；partial 且沒有可用 graph，不是假裝完成 YAML merge。',
+    note: '範例：不支援 YAML anchor 和 alias，結果不完整。',
   },
   limit: {
     source: '['.repeat(100) + ']'.repeat(100),
-    note: '人工合成深度超限：collection depth 上限 64。Limit 清除所有 model arrays，不產出截斷成功圖。',
+    note: '範例：巢狀超過 64 層，超過上限時不產生結果。',
   },
 } as const;

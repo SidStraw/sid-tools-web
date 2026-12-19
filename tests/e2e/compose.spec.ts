@@ -1,8 +1,12 @@
 import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
-async function demo(page: Page, id = 'demo') {
+async function pick(page: Page, id = 'demo') {
+  await page.locator('#demo-menu > summary').click();
   await page.locator(`#${id}`).click();
+}
+async function demo(page: Page, id = 'demo') {
+  await pick(page, id);
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
 }
@@ -93,6 +97,28 @@ const workers = (page: Page) =>
     })),
   );
 
+const smallestText = (page: Page) =>
+  page.evaluate(() => {
+    let min = Infinity;
+    const walker = document.createTreeWalker(
+      document.querySelector('#app-view')!,
+      NodeFilter.SHOW_TEXT,
+    );
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent?.trim() || !node.parentElement) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if (![...range.getClientRects()].some((rect) => rect.width && rect.height)) continue;
+      let size = parseFloat(getComputedStyle(node.parentElement).fontSize);
+      const svg = node.parentElement.closest('svg');
+      if (svg?.viewBox.baseVal.width)
+        size *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      min = Math.min(min, size);
+    }
+    return min;
+  });
+
 test('Run-only actual dedicated worker distinguishes dependency/network/volume/bind/anonymous and implicit default; no inferred unused attachment', async ({
   page,
 }) => {
@@ -101,7 +127,7 @@ test('Run-only actual dedicated worker distinguishes dependency/network/volume/b
   await page.goto('tools/compose/');
   await expect(page.locator('#route-loading')).toBeHidden();
   expect(urls).toEqual([]);
-  await page.locator('#demo').click();
+  await pick(page);
   expect(urls).toEqual([]);
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
@@ -118,9 +144,9 @@ test('Run-only actual dedicated worker distinguishes dependency/network/volume/b
   await expect(page.locator('#volumes')).toContainText('unused');
   await page.locator('#service').selectOption({ label: 'db' });
   await expect(page.locator('#graph .cmp-reference[data-kind=network]')).toContainText(
-    'Implicit default',
+    '預設 network',
   );
-  await expect(page.locator('#summary')).toContainText('不是完整 schema');
+  await expect(page.locator('#summary')).toContainText('不代表服務一定能啟動');
 });
 test('actual source ranges select original YAML service, reference and diagnosis with paths/line/UTF16 and keyboard', async ({
   page,
@@ -129,7 +155,7 @@ test('actual source ranges select original YAML service, reference and diagnosis
   await demo(page);
   await page.locator('#service').selectOption({ label: 'web' });
   const reference = page.locator('#graph .cmp-reference[data-kind=dependency]');
-  await reference.getByRole('button', { name: /Dependency 來源/ }).focus();
+  await reference.getByRole('button', { name: /相依定義/ }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#source')).toBeFocused();
   const selected = await page.locator('#source').evaluate((node) => {
@@ -140,7 +166,7 @@ test('actual source ranges select original YAML service, reference and diagnosis
   await expect(page.locator('#source-status')).toContainText('/services/web/depends_on/db');
   await page
     .locator('#services [data-service=web]')
-    .getByRole('button', { name: /Service 來源/ })
+    .getByRole('button', { name: /服務定義/ })
     .click();
   expect(
     await page.locator('#source').evaluate((node) => {
@@ -151,7 +177,7 @@ test('actual source ranges select original YAML service, reference and diagnosis
   await demo(page, 'demo-missing');
   await page.locator('#diagnostics button').first().click();
   await expect(page.locator('#source')).toBeFocused();
-  await expect(page.locator('#source-status')).toContainText('UTF-16');
+  await expect(page.locator('#source-status')).toContainText('行第');
 });
 test('defined optional profiled dependency is conditional not undeclared; external existence notchecked and no profiles selected', async ({
   page,
@@ -163,9 +189,9 @@ test('defined optional profiled dependency is conditional not undeclared; extern
   await expect(dep).toHaveAttribute('data-status', 'declared');
   await expect(dep).toHaveAttribute('data-conditional', 'true');
   await expect(dep).toContainText('required false');
-  await expect(page.locator('.cmp-assumptions')).toContainText('沒有選擇任何 profiles');
-  await expect(page.locator('#networks')).toContainText('External true · existence not-checked');
-  await expect(page.locator('#volumes')).toContainText('External true · existence not-checked');
+  await expect(page.locator('.cmp-assumptions')).toContainText('未選擇 profile');
+  await expect(page.locator('#networks')).toContainText('external true · 未檢查是否存在');
+  await expect(page.locator('#volumes')).toContainText('external true · 未檢查是否存在');
   await demo(page, 'demo-missing');
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'invalid');
   await expect(page.locator('#graph .cmp-reference[data-status=missing]')).toHaveCount(3);
@@ -182,11 +208,9 @@ test('declared SCC cycles distinguish unconditional vs conditional without prete
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'invalid');
   await expect(page.locator('#cycles > div:first-child > .cmp-cycle')).toHaveCount(2);
   await expect(page.locator('#cycles .cmp-cycle[data-conditional=false]')).toContainText(
-    'Unconditional SCC',
+    '無條件循環',
   );
-  await expect(page.locator('#cycles .cmp-cycle[data-conditional=true]')).toContainText(
-    'Conditional SCC',
-  );
+  await expect(page.locator('#cycles .cmp-cycle[data-conditional=true]')).toContainText('條件循環');
   await expect(page.locator('#cycles')).toContainText('不是啟動順序');
 });
 test('interpolation never evaluated/defaulted empty; include/extends unknown no fake defaultnetwork; unsupported/aliases/null/limit honest', async ({
@@ -293,7 +317,7 @@ test('revision/workeridentity/id/kind/shape ignore stale; newrun/edit/cancel/cle
   await page.goto('tools/compose/');
   await expect(page.locator('#route-loading')).toBeHidden();
   await fakeWorkers(page);
-  await page.locator('#demo').click();
+  await pick(page);
   await page.locator('#run').click();
   await page.locator('#run').click();
   expect((await workers(page))[0]?.terminated).toBe(true);
@@ -357,7 +381,7 @@ test('20second timeout/start/load/error/messageerror/failure no mainthread fallb
   await expect(page.locator('#output')).toBeHidden();
   for (const [index, method, text] of [
     [1, 'error', '載入或執行失敗'],
-    [2, 'messageError', '訊息無法讀取'],
+    [2, 'messageError', '無法讀取檢查結果'],
     [3, 'reply', '無法完成預檢'],
   ] as const) {
     await page.locator('#run').click();
@@ -471,9 +495,9 @@ test('Blob timer/edit/dispose cleanup, delayed helper cannot restore old downloa
     };
   });
   await page.locator('#export-summary').click();
-  await expect(page.locator('#export-status')).toContainText('不退回原始 report');
+  await expect(page.locator('#export-status')).toContainText('無法建立下載');
 });
-test('failed lazy public helper no rawfallback; coverage cites versioned officialCLI primary vs no-interpolate limitation', async ({
+test('failed lazy public helper no rawfallback; limits cite the versioned official CLI comparison record', async ({
   page,
 }) => {
   await page.goto('tools/compose/');
@@ -481,11 +505,12 @@ test('failed lazy public helper no rawfallback; coverage cites versioned officia
   await page.route('**/assets/compose-*.js', (route) => route.abort());
   await page.locator('#export-confirm').check();
   await page.locator('#export-summary').click();
-  await expect(page.locator('#export-status')).toContainText('不退回原始 report');
-  await page.getByText('覆蓋範圍與官方 CLI 固定案例', { exact: true }).click();
-  await expect(page.locator('.cmp-main details')).toContainText('v5.5.0');
-  await expect(page.locator('.cmp-main details')).toContainText('--no-interpolate');
-  await expect(page.locator('.cmp-main details')).toContainText('exit 0 不能作為一致性證明');
+  await expect(page.locator('#export-status')).toContainText('無法載入下載功能');
+  const limits = page.locator('#workspace .ui-disclosure');
+  await limits.locator('summary').click();
+  await expect(limits).toContainText('v5.5.0');
+  await expect(limits).toContainText('docs/validation/stw-8/');
+  await expect(limits).toContainText('不代表服務一定能啟動');
 });
 test('320/390 layout contains graph and complete accessible lists, long names not truncated; 60 mounts plus default paginate50+11', async ({
   page,
@@ -521,4 +546,32 @@ test('320/390 layout contains graph and complete accessible lists, long names no
   await expect(page.locator('#graph .cmp-reference')).toHaveCount(51);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(JSON.parse(await download(page)).attachments.length).toBe(61);
+});
+
+test('compose follows the tool page template: first input in the first screen, one result container, text at least 12px', async ({
+  page,
+}) => {
+  for (const [width, height, maxInputTop] of [
+    [1440, 900, 260],
+    [390, 844, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('tools/compose/');
+    await expect(page.locator('#route-loading')).toBeHidden();
+    await expect(page.locator('#app-view .tool-intro, #app-view .intro-tags')).toHaveCount(0);
+    expect((await page.locator('#source').boundingBox())!.y).toBeLessThanOrEqual(maxInputTop);
+    await expect(page.locator('#demo-menu.ui-menu .ui-menu-item')).toHaveCount(9);
+    await expect(page.locator('#demo')).toBeHidden();
+    await expect(page.locator('#workspace .ui-disclosure summary')).toHaveText('支援範圍與限制');
+    await page.locator('#demo-menu > summary').click();
+    await page.locator('#demo').click();
+    await page.locator('#run').click();
+    await expect(page.locator('#output-title')).toBeFocused();
+    await expect(page.locator('#output .ui-readout-value').first()).toHaveText('2');
+    await expect(page.locator('#output .ui-panel, #output .utility-panel')).toHaveCount(0);
+    expect(await smallestText(page)).toBeGreaterThanOrEqual(12);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
 });

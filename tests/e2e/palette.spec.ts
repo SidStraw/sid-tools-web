@@ -57,21 +57,43 @@ const activeUrls = (page: Page) =>
       (window as unknown as { __paletteUrls: { active: Set<string> } }).__paletteUrls.active.size,
   );
 
+const smallestText = (page: Page) =>
+  page.evaluate(() => {
+    let min = Infinity;
+    const walker = document.createTreeWalker(
+      document.querySelector('#app-view')!,
+      NodeFilter.SHOW_TEXT,
+    );
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent?.trim() || !node.parentElement) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if (![...range.getClientRects()].some((rect) => rect.width && rect.height)) continue;
+      let size = parseFloat(getComputedStyle(node.parentElement).fontSize);
+      const svg = node.parentElement.closest('svg');
+      if (svg?.viewBox.baseVal.width)
+        size *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      min = Math.min(min, size);
+    }
+    return min;
+  });
+
 test('real small PNG follows explicit backing, exact alpha/bucket counts and role assignment without claiming exact full-image colors', async ({
   page,
 }) => {
   await page.goto('tools/palette/');
   await upload(page, await png(page));
   await page.locator('#run').click();
-  await expect(page.locator('#error')).toContainText('明確選擇');
+  await expect(page.locator('#error')).toContainText('選擇透明區底色');
   await page.locator('#backing').selectOption('#ffffff');
   await run(page);
   await expect(page.locator('#sample-meta')).toContainText(
-    '來源 4 pixels ／ 取樣 4 ／ 回傳 3 個 buckets ／ 省略 0 samples',
+    '圖片 4 像素 ／ 取樣 4 ／ 列出 3 組 ／ 省略 0 個取樣',
   );
   await expect(page.locator('.palette-swatch').first()).toHaveAttribute('data-hex', '#ffffff');
-  await expect(page.locator('.palette-swatch').first()).toContainText('50% · 2 samples');
-  await expect(page.locator('[data-hex="#ff7f7f"]')).toContainText('25% · 1 samples');
+  await expect(page.locator('.palette-swatch').first()).toContainText('50% · 2 個取樣');
+  await expect(page.locator('[data-hex="#ff7f7f"]')).toContainText('25% · 1 個取樣');
   await page.locator('#assign-role').selectOption('foreground');
   await page.locator('[data-hex="#000000"]').focus();
   await page.keyboard.press('Enter');
@@ -95,7 +117,7 @@ test('manual RGBA source-over preview matches precise opaque token CSS; failing 
   await page.locator('#backing').selectOption('#ffffff');
   await run(page);
   await page.locator('#reference').click();
-  await expect(page.locator('#css-output')).toHaveText('尚未選取 token。');
+  await expect(page.locator('#css-output')).toHaveText('尚未勾選任何變數。');
   await expect(page.locator('#export')).toBeDisabled();
   await page.locator('#foreground-alpha').fill('0.5');
   await expect(page.locator('[data-pair=text] [data-threshold=aaNormal]')).toContainText('未通過');
@@ -153,7 +175,7 @@ test('known references evaluate unrounded WCAG thresholds and state actual text 
   );
   await expect(page.locator('#output')).toContainText('18pt');
   await expect(page.locator('#output')).toContainText('不偵測字級');
-  await expect(page.locator('.palette-guide')).toContainText('無法取代');
+  await expect(page.locator('#workspace .ui-disclosure')).toContainText('無法取代');
 });
 
 test('file byte/type/dimension/pixel/count and animation limits reject before Blob decode; malformed images fail honestly', async ({
@@ -198,13 +220,13 @@ test('file byte/type/dimension/pixel/count and animation limits reject before Bl
   const animatedWebp = Buffer.from('RIFF\x0c\x00\x00\x00WEBPANIM\x00\x00\x00\x00', 'binary');
   for (const [buffer, mime, message] of [
     [Buffer.alloc(8_000_001), 'image/png', '8 MB'],
-    [valid, 'image/svg+xml', '宣告型別'],
-    [valid, 'image/jpeg', '宣告型別與檔案內容不同'],
+    [valid, 'image/svg+xml', '不支援 SVG'],
+    [valid, 'image/jpeg', '檔案類型和內容不符'],
     [oversizedEdge, 'image/png', '4096'],
     [oversizedPixels, 'image/png', '4,000,000'],
     [apng, 'image/png', 'APNG'],
     [animatedWebp, 'image/webp', '動態 WebP'],
-    [mismatchedWebp, 'image/webp', 'coded frame'],
+    [mismatchedWebp, 'image/webp', 'WebP 的影像尺寸'],
     [Buffer.from('GIF89a'), '', 'GIF'],
   ] as const) {
     await upload(page, buffer, 'synthetic-test', mime);
@@ -224,7 +246,7 @@ test('file byte/type/dimension/pixel/count and animation limits reject before Bl
     (input as HTMLInputElement).files = data.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  await expect(page.locator('#error')).toContainText('一次只接受一張');
+  await expect(page.locator('#error')).toContainText('一次只能選一張');
   const broken = Buffer.from(valid);
   broken.fill(0, 41, broken.length - 12);
   await upload(page, broken);
@@ -282,7 +304,7 @@ test('actual browser-encoded static JPEG and WebP use the same bounded local ext
     );
     await run(page);
     await expect(page.locator('#source-meta')).toContainText('4 × 2 px');
-    await expect(page.locator('#sample-meta')).toContainText('來源 8 pixels ／ 取樣 8');
+    await expect(page.locator('#sample-meta')).toContainText('圖片 8 像素 ／ 取樣 8');
     await expect(page.locator('.palette-swatch')).toHaveCount(1);
     await expect(page.locator('.palette-swatch')).toHaveAttribute('data-hex', '#000000');
   }
@@ -295,19 +317,19 @@ test('synthetic alpha demo and sample/top-bucket omissions are disclosed, not re
   await page.locator('#backing').selectOption('#ffffff');
   await page.locator('#demo-alpha').click();
   await run(page);
-  await expect(page.locator('#source-name')).toContainText('人工合成');
-  await expect(page.locator('#sample-meta')).toContainText('來源 38,400 pixels ／ 取樣 10,000');
+  await expect(page.locator('#source-name')).toContainText('範例：');
+  await expect(page.locator('#sample-meta')).toContainText('圖片 38,400 像素 ／ 取樣 10,000');
   await expect(page.locator('[data-hex="#ffffff"]')).toBeVisible();
   const colors = Array.from({ length: 16 }, (_, i) => `rgb(${i * 16},0,0)`);
   await upload(page, await png(page, colors));
   await run(page);
   await expect(page.locator('.palette-swatch')).toHaveCount(8);
-  await expect(page.locator('#sample-meta')).toContainText('省略 8 samples');
+  await expect(page.locator('#sample-meta')).toContainText('省略 8 個取樣');
   for (const item of await page.locator('.palette-swatch').all())
     await expect(item).toContainText('6.25%');
   await page.locator('#colors').selectOption('16');
   await expect(page.locator('.palette-swatch')).toHaveCount(16);
-  await expect(page.locator('#sample-meta')).toContainText('省略 0 samples');
+  await expect(page.locator('#sample-meta')).toContainText('省略 0 個取樣');
 });
 
 test('local source/name remains inert, no network/upload/storage/share, mobile keyboard controls and long token layout stay contained', async ({
@@ -447,4 +469,33 @@ test('lazy decode cannot resurrect cleared state, cancel releases in-flight imag
   await expect(page.locator('#error')).toContainText('10 秒');
   await expect(page.locator('#output')).toBeHidden();
   expect(await activeUrls(page)).toBe(0);
+});
+
+test('palette follows the tool page template: first input in the first screen, one result container, text at least 12px', async ({
+  page,
+}) => {
+  for (const [width, height, maxInputTop] of [
+    [1440, 900, 260],
+    [390, 844, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('tools/palette/');
+    await expect(page.locator('#route-loading')).toBeHidden();
+    await expect(page.locator('#app-view .tool-intro, #app-view .intro-tags')).toHaveCount(0);
+    expect((await page.locator('#workspace .ui-filepicker').boundingBox())!.y).toBeLessThanOrEqual(
+      maxInputTop,
+    );
+    await expect(page.locator('#workspace .ui-sample-menu .ui-button')).toHaveCount(2);
+    await expect(page.locator('#workspace .ui-disclosure summary')).toHaveText('支援範圍與限制');
+    await page.locator('#demo').click();
+    await page.locator('#backing').selectOption('#ffffff');
+    await page.locator('#run').click();
+    await expect(page.locator('#output-title')).toBeFocused();
+    await expect(page.locator('#output .ui-readout-value').first()).toHaveText('4');
+    await expect(page.locator('#output .ui-panel, #output .utility-panel')).toHaveCount(0);
+    expect(await smallestText(page)).toBeGreaterThanOrEqual(12);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
 });

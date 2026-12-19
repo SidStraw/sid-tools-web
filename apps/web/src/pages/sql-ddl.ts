@@ -154,9 +154,25 @@ function reportReply(value: unknown): value is SqlDdlReport {
     (!value.tables.length && !value.edges.length && !value.statements.length)
   );
 }
+const reportStatus = { complete: '完整', partial: '部分', invalid: '無效', limit: '超過上限' };
+const bindingLabels = {
+  'resolved-local': '已確認',
+  'local-candidate': '候選',
+  unresolved: '未解析',
+  invalid: '無效',
+};
+const originLabels = {
+  explicit: '明確寫出',
+  'target-primary-key': '依目標主鍵推導',
+  unknown: '不明',
+};
+const severityLabels = { unsupported: '不支援', invalid: '無效', limit: '超過上限' };
+const statementKinds = { 'create-table': 'CREATE TABLE', unsupported: '不支援', invalid: '無效' };
+const idleNote = '只讀 CREATE TABLE；其他陳述式會列為不支援。';
 export function mount(root: HTMLElement) {
   const get = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const source = get<HTMLTextAreaElement>('source'),
+    status = get('status'),
     events = new AbortController();
   let resultEvents = new AbortController(),
     tableEvents = new AbortController(),
@@ -175,6 +191,11 @@ export function mount(root: HTMLElement) {
     node.className = className;
     return node;
   };
+  function say(text: string, tone?: 'error' | 'success') {
+    status.textContent = text;
+    if (tone) status.dataset.tone = tone;
+    else delete status.dataset.tone;
+  }
   function stop() {
     if (timer !== undefined) {
       clearTimeout(timer);
@@ -231,29 +252,26 @@ export function mount(root: HTMLElement) {
       'relation-detail',
       'diagnostics',
       'statements',
-      'scope',
       'source-status',
       'export-status',
     ])
       get(id).replaceChildren();
     enabled();
-    get('status').textContent = '來源已更新；舊圖／結果／下載／worker 已清除，請重新 Run。';
+    say('內容已變更，按「繪製關聯圖」重新解析。');
   }
   function go(value: SqlLocation, label: string) {
     if (value.end > source.value.length) return;
     source.focus();
     source.setSelectionRange(value.start, value.end);
-    get('source-status').textContent =
-      `已選 ${label} · L${value.line}:${value.column} · UTF-16 ${value.start}–${value.end}（end-exclusive）。`;
+    get('source-status').textContent = `已選取${label}：第 ${value.line} 行第 ${value.column} 欄。`;
   }
   function sourceButton(value: SqlLocation | null, label: string, signal: AbortSignal) {
     const button = el(
       'button',
-      value
-        ? `${label} · L${value.line}:${value.column} · ${value.start}–${value.end}`
-        : `${label} · 無可用原始範圍`,
-      'text-button ddl-source',
+      value ? `${label} · 第 ${value.line} 行` : `${label} · 沒有原始位置`,
+      'ddl-source',
     );
+    button.type = 'button';
     button.disabled = !value || value.end > source.value.length;
     button.addEventListener(
       'click',
@@ -273,13 +291,13 @@ export function mount(root: HTMLElement) {
   ) {
     host.replaceChildren();
     if (!items.length) {
-      host.append(el('p', empty, 'help'));
+      host.append(el('p', empty, 'ddl-empty'));
       return;
     }
     let page = 0,
       rowEvents = new AbortController();
     signal.addEventListener('abort', () => rowEvents.abort(), { once: true });
-    const rows = el('div'),
+    const rows = el('div', '', 'ddl-rows'),
       nav = el('div', '', 'ddl-pages');
     host.append(rows, nav);
     function show() {
@@ -290,8 +308,9 @@ export function mount(root: HTMLElement) {
       );
       nav.replaceChildren();
       if (items.length > 50) {
-        const prev = el('button', '上一頁', 'text-button'),
-          next = el('button', '下一頁', 'text-button');
+        const prev = el('button', '上一頁', 'ui-button ui-button--ghost ui-button--sm'),
+          next = el('button', '下一頁', 'ui-button ui-button--ghost ui-button--sm');
+        prev.type = next.type = 'button';
         prev.disabled = page === 0;
         next.disabled = (page + 1) * 50 >= items.length;
         prev.addEventListener(
@@ -312,7 +331,7 @@ export function mount(root: HTMLElement) {
         );
         nav.append(
           prev,
-          el('span', `${page + 1}/${Math.ceil(items.length / 50)} · ${items.length} 筆`),
+          el('span', `第 ${page + 1}／${Math.ceil(items.length / 50)} 頁，共 ${items.length} 筆`),
           next,
         );
       }
@@ -326,68 +345,68 @@ export function mount(root: HTMLElement) {
       host = get('relation-detail'),
       from = report?.tables.find((table) => table.id === edge.sourceTableId);
     host.replaceChildren(
-      el('span', edge.binding.status, 'ddl-binding'),
+      el('p', bindingLabels[edge.binding.status], 'ddl-binding'),
       el(
-        'h3',
-        `${from ? tableText(from.name) : '來源未確認'} · ${edge.name ? identifierText(edge.name) : '未命名 FK'}`,
+        'h4',
+        `${from ? tableText(from.name) : '來源不明'} · ${edge.name ? identifierText(edge.name) : '未命名外鍵'}`,
+        'ddl-detail-title',
       ),
       el('p', relationshipText(edge), 'ddl-relation-text'),
       el(
         'p',
         edge.binding.status === 'resolved-local'
-          ? '僅確認本輸入內的 qualified identity 與 ordered columns，不證明唯一性／型別／DB 接受性。'
+          ? '目標表和欄位都在這份輸入裡；不保證型別相容或目標唯一。'
           : edge.binding.status === 'local-candidate'
-            ? 'search_path 未知，只是輸入內候選，不猜 public／同 schema；虛線不是已證明綁定。'
-            : '沒有可確認的綁定，不畫假節點／實線。原始宣告仍保留。',
-        'help',
+            ? '沒寫 schema，search_path 未知，只是候選。'
+            : '找不到可確認的目標，不畫連線。',
+        'ddl-detail-text',
       ),
-      sourceButton(edge.location, 'FK 定義', signal),
-      sourceButton(edge.target.location, 'Target 名稱', signal),
-      el('h4', '有序來源欄位'),
+      sourceButton(edge.location, '外鍵定義', signal),
+      sourceButton(edge.target.location, '目標表名稱', signal),
+      el('h5', '來源欄位（依序）', 'ddl-detail-label'),
     );
     for (const name of edge.sourceColumns)
       host.append(sourceButton(name.location, identifierText(name), signal));
-    host.append(el('h4', `Target columns · ${edge.binding.targetColumnsOrigin}`));
+    host.append(
+      el('h5', `目標欄位 · ${originLabels[edge.binding.targetColumnsOrigin]}`, 'ddl-detail-label'),
+    );
     if (edge.targetColumns)
       for (const name of edge.targetColumns)
         host.append(sourceButton(name.location, identifierText(name), signal));
-    else
-      host.append(
-        el('p', '原始 REFERENCES 未寫 target list；不製造不存在的 target tokens。', 'help'),
-      );
+    else host.append(el('p', '沒有寫目標欄位。', 'ddl-detail-text'));
     if (edge.binding.targetColumnsOrigin === 'target-primary-key') {
       const target = report?.tables.find((table) => table.id === edge.binding.targetTableId);
       host.append(
         el(
           'p',
-          `由明示 PK 推導：${edge.binding.targetColumnIds.map((id) => target?.columns.find((column) => column.id === id)?.name.name ?? '未確認').join(', ')}`,
-          'help',
+          `依目標主鍵推導：${edge.binding.targetColumnIds.map((id) => target?.columns.find((column) => column.id === id)?.name.name ?? '不明').join(', ')}`,
+          'ddl-detail-text',
         ),
-        sourceButton(edge.binding.targetPrimaryKeyLocation, 'Target PK 推導來源', signal),
+        sourceButton(edge.binding.targetPrimaryKeyLocation, '目標主鍵', signal),
       );
     }
     host.append(
       el(
         'p',
-        `Candidates ${edge.binding.candidateTableIds.length} · ${edge.supported ? 'FK options covered' : 'unsupported FK tail'}`,
-        'help',
+        `候選表 ${edge.binding.candidateTableIds.length} 張${edge.supported ? '' : ' · 有不支援的外鍵選項'}`,
+        'ddl-detail-text',
       ),
       el(
         'p',
-        `MATCH ${edge.options.match ?? '未指定'} / ON DELETE ${edge.options.onDelete ?? '未指定'} / ON UPDATE ${edge.options.onUpdate ?? '未指定'} / DEFERRABLE ${edge.options.deferrable ?? '未指定'} / INITIALLY ${edge.options.initially ?? '未指定'}`,
-        'help',
+        `MATCH ${edge.options.match ?? '未指定'} · ON DELETE ${edge.options.onDelete ?? '未指定'} · ON UPDATE ${edge.options.onUpdate ?? '未指定'} · DEFERRABLE ${edge.options.deferrable ?? '未指定'} · INITIALLY ${edge.options.initially ?? '未指定'}`,
+        'ddl-detail-text ddl-mono',
       ),
     );
     host.dataset.binding = edge.binding.status;
     get('source-status').textContent =
-      `已選 FK · ${edge.binding.status} · ${relationshipText(edge)}`;
+      `已選取外鍵（${bindingLabels[edge.binding.status]}）：${relationshipText(edge)}`;
   }
   function relationships() {
     relationEvents.abort();
     relationEvents = new AbortController();
     detailEvents.abort();
     get('relation-detail').replaceChildren(
-      el('p', '選擇 FK 或圖中線段，檢查原始定義與綁定。', 'help'),
+      el('p', '選擇外鍵或圖中的連線，查看定義。', 'ddl-detail-text'),
     );
     if (!report) return;
     const binding = get<HTMLSelectElement>('binding-filter').value,
@@ -398,19 +417,20 @@ export function mount(root: HTMLElement) {
       get('relationships'),
       filtered,
       (edge, signal) => {
-        const row = el('article', '', 'ddl-relationship');
+        const row = el('article', '', 'ddl-row ddl-relationship');
         row.dataset.binding = edge.binding.status;
         const button = el(
           'button',
-          `${report!.edges.indexOf(edge) + 1}. ${edge.binding.status} · ${edge.name ? identifierText(edge.name) : 'FK'}`,
-          'text-button ddl-relationship-button',
+          `${report!.edges.indexOf(edge) + 1}. ${bindingLabels[edge.binding.status]} · ${edge.name ? identifierText(edge.name) : '外鍵'}`,
+          'ddl-source ddl-relationship-button',
         );
+        button.type = 'button';
         button.addEventListener('click', () => relationDetail(edge), { signal });
         row.append(button, el('p', relationshipText(edge), 'ddl-relation-text'));
         return row;
       },
       relationEvents.signal,
-      '沒有此篩選的明示 FK；不推論名稱相似的關聯。',
+      '沒有符合的外鍵。名稱相似的欄位不推論為關聯。',
     );
     if (filtered[0]) relationDetail(filtered[0]);
   }
@@ -423,26 +443,28 @@ export function mount(root: HTMLElement) {
       get('tables'),
       report.tables.filter((table) => tableText(table.name).toLowerCase().includes(search)),
       (table, signal) => {
-        const box = el('article', '', 'ddl-table-doc');
+        const box = el('article', '', 'ddl-row ddl-table-doc');
         box.dataset.tableId = table.id;
         box.append(
-          el('h3', tableText(table.name)),
+          el('h4', tableText(table.name), 'ddl-table-name'),
           el(
             'p',
-            `${table.status} · ${table.columns.length} columns / ${table.foreignKeys.length} declared FKs`,
-            'help',
+            `${reportStatus[table.status]} · ${table.columns.length} 欄 · ${table.foreignKeys.length} 個外鍵`,
+            'ddl-row-meta',
           ),
-          sourceButton(table.location, 'Table 定義', signal),
+          sourceButton(table.location, '資料表定義', signal),
         );
         if (table.primaryKey) {
-          box.append(
-            el('p', `PK (${table.primaryKey.columns.map(identifierText).join(', ')})`, 'ddl-key'),
-            sourceButton(table.primaryKey.location, 'PK 定義', signal),
+          const key = el('div', '', 'ddl-key');
+          key.append(
+            el('p', `PK (${table.primaryKey.columns.map(identifierText).join(', ')})`, 'ddl-mono'),
+            sourceButton(table.primaryKey.location, '主鍵定義', signal),
           );
           for (const name of table.primaryKey.columns)
-            box.append(sourceButton(name.location, `PK 欄位 ${identifierText(name)}`, signal));
+            key.append(sourceButton(name.location, `主鍵欄位 ${identifierText(name)}`, signal));
+          box.append(key);
         }
-        const columns = el('div');
+        const columns = el('div', '', 'ddl-columns');
         box.append(columns);
         paged(
           columns,
@@ -450,34 +472,38 @@ export function mount(root: HTMLElement) {
           (column, columnSignal) => {
             const row = el('div', '', 'ddl-column');
             row.dataset.columnId = column.id;
+            const links = el('div', '', 'ddl-column-links');
+            links.append(
+              sourceButton(column.location, '欄位定義', columnSignal),
+              sourceButton(column.typeLocation, '型別定義', columnSignal),
+            );
+            for (const constraint of column.nullabilityConstraints)
+              links.append(
+                sourceButton(
+                  constraint.location,
+                  `${constraint.name ? `${identifierText(constraint.name)} · ` : ''}${constraint.nullable ? 'NULL' : 'NOT NULL'} 宣告`,
+                  columnSignal,
+                ),
+              );
             row.append(
               el('strong', identifierText(column.name)),
               el('code', column.dataType),
               el(
                 'span',
-                `${column.primaryKey ? 'PK · ' : ''}${table.foreignKeys.some((edge) => edge.sourceColumns.some((name) => name.name === column.name.name)) ? 'FK · ' : ''}${column.nullable ? 'nullable' : 'not null'}`,
+                `${column.primaryKey ? 'PK · ' : ''}${table.foreignKeys.some((edge) => edge.sourceColumns.some((name) => name.name === column.name.name)) ? 'FK · ' : ''}${column.nullable ? '可為 NULL' : 'NOT NULL'}`,
                 'ddl-column-flags',
               ),
-              sourceButton(column.location, 'Column 定義', columnSignal),
-              sourceButton(column.typeLocation, 'Type 定義', columnSignal),
+              links,
             );
-            for (const constraint of column.nullabilityConstraints)
-              row.append(
-                sourceButton(
-                  constraint.location,
-                  `${constraint.name ? `${identifierText(constraint.name)} · ` : ''}${constraint.nullable ? 'NULL' : 'NOT NULL'} 原始宣告`,
-                  columnSignal,
-                ),
-              );
             return row;
           },
           signal,
-          '沒有已接受欄位。',
+          '沒有欄位。',
         );
         return box;
       },
       tableEvents.signal,
-      '沒有符合的已接受 tables；不等於真實 DB 沒有資料表。',
+      '沒有符合的資料表。',
     );
   }
   function zoom(value: number) {
@@ -493,23 +519,29 @@ export function mount(root: HTMLElement) {
     const current = report;
     get('output').hidden = false;
     get('report-state').dataset.state = current.status;
-    get('report-state').textContent = current.status;
-    get('summary').textContent =
+    get('report-state').textContent = `狀態：${reportStatus[current.status]}`;
+    const summary = get('summary');
+    summary.className = `ui-notice${current.status === 'complete' ? '' : ' ui-notice--warning'}`;
+    summary.textContent =
       current.status === 'complete'
-        ? `Complete 僅覆蓋此宣告子集，不是 DB validation 或 migration 最終狀態。${current.tables.length ? '所有連線只來自明示 FK。' : '空／純註解輸入也不是資料庫 schema 證明。'}`
+        ? current.tables.length
+          ? '在支援範圍內讀取完成。這不是資料庫驗證。'
+          : '沒有讀到 CREATE TABLE。這不是資料庫 schema 證明。'
         : current.status === 'limit'
-          ? 'Limit：所有模型陣列已清除，沒有截斷成功圖；請縮小輸入。'
-          : `${current.status} · 不完整接受模型：unsupported 不執行，invalid lexical remainder 不猜後續表。保留圖不是完整資料庫 schema。`;
-    const entries = [
-      ['Tables', current.tables.length],
-      ['Columns', current.tables.reduce((sum, table) => sum + table.columns.length, 0)],
-      ['Declared FKs', current.edges.length],
-      ['Diagnostics', current.diagnostics.length],
-    ] as const;
-    for (const [label, count] of entries) {
-      const card = el('div', '', 'ddl-count');
-      card.append(el('strong', String(count)), el('span', label));
-      get('counts').append(card);
+          ? '輸入超過上限，沒有產生結果。請縮小輸入後重試。'
+          : '結果不完整：不支援的陳述式沒有執行，無法解析的內容之後不再讀取。圖只含已讀取的宣告。';
+    for (const [count, unit] of [
+      [current.tables.length, '張表'],
+      [current.tables.reduce((sum, table) => sum + table.columns.length, 0), '個欄位'],
+      [current.edges.length, '個外鍵'],
+      [current.diagnostics.length, '則診斷'],
+    ] as const) {
+      const stat = el('div', '', 'ui-readout-stat');
+      stat.append(
+        el('span', String(count), 'ui-readout-value'),
+        el('span', unit, 'ui-readout-unit'),
+      );
+      get('counts').append(stat);
     }
     if (current.status !== 'limit') {
       try {
@@ -518,74 +550,71 @@ export function mount(root: HTMLElement) {
         get('graph').scrollTop = 0;
         get('graph').scrollLeft = 0;
         get('graph-size').textContent =
-          `完整 ${svg.getAttribute('width')} × ${svg.getAttribute('height')} units · 未省略接受的 tables／columns／FKs`;
+          `原始尺寸 ${svg.getAttribute('width')} × ${svg.getAttribute('height')}`;
         zoom(1);
       } catch {
         svg = undefined;
         get('graph').append(
-          el(
-            'p',
-            '圖形超出 app renderer 安全預算或無法呈現；不提供截斷 SVG。仍可查看完整文字文件與摘要。',
-            'help',
-          ),
+          el('p', '圖太大，無法繪製。仍可查看下方資料表文件或下載摘要。', 'ddl-empty'),
         );
       }
-    } else get('graph').append(el('p', 'Limit · 無可繪製接受模型。', 'help'));
+    } else get('graph').append(el('p', '超過上限，沒有可繪製的內容。', 'ddl-empty'));
     tables();
     relationships();
     paged(
       get('diagnostics'),
       current.diagnostics,
       (issue, signal) => {
-        const row = el('article', '', 'ddl-diagnostic');
+        const row = el('article', '', 'ddl-row ddl-diagnostic');
         row.dataset.code = issue.code;
         row.dataset.severity = issue.severity;
         row.append(
-          el('strong', issue.severity),
-          el('code', issue.code),
-          el(
-            'p',
-            `${issue.statementId ?? 'lexical remainder'} · ${issue.tableId ?? 'no table identity'}`,
-            'help',
-          ),
+          el('p', severityLabels[issue.severity], 'ddl-row-meta'),
+          el('code', issue.code, 'ddl-row-title'),
           sourceButton(issue.location, '診斷位置', signal),
         );
         return row;
       },
       resultEvents.signal,
-      '沒有回報 diagnostics；仍非完整 PostgreSQL engine validation。',
+      '沒有診斷。',
     );
     paged(
       get('statements'),
       current.statements,
       (statement, signal) => {
-        const row = el('article', '', 'ddl-statement');
+        const row = el('article', '', 'ddl-row ddl-statement');
         row.append(
-          el('code', `${statement.id} · ${statement.kind} / ${statement.status}`),
-          sourceButton(statement.location, 'Statement 範圍', signal),
+          el(
+            'p',
+            `陳述式 ${current.statements.indexOf(statement) + 1} · ${statementKinds[statement.kind]} · ${reportStatus[statement.status]}`,
+            'ddl-row-title',
+          ),
+          sourceButton(statement.location, '陳述式範圍', signal),
         );
         return row;
       },
       resultEvents.signal,
-      '沒有已列出的非空 statement。',
+      '沒有陳述式。',
     );
-    get('scope').replaceChildren(...current.scope.map((rule) => el('li', rule)));
     enabled();
-    get('status').textContent =
-      `解析完成 · ${current.status}，worker 已終止。請看覆蓋與綁定，不只看 table／FK 計數。`;
+    say(
+      `畫出 ${current.tables.length} 張表、${current.edges.length} 個外鍵。`,
+      current.status === 'complete' ? 'success' : undefined,
+    );
+    get('output-title').focus();
   }
   function fail(message: string) {
     stop();
     get('error').textContent = message;
     get('error').hidden = false;
-    get('status').textContent = '工作未完成，沒有可用模型；不在主執行緒重試解析。';
+    say('無法完成解析。', 'error');
   }
   get('run').addEventListener(
     'click',
     () => {
       reset();
       const id = revision;
-      get('status').textContent = '專用 worker 正在本機解析，最多等待 20 秒；可取消。';
+      say('解析中…');
       try {
         const active = new Worker(new URL('../sql-ddl.worker.ts', import.meta.url), {
           type: 'module',
@@ -594,21 +623,20 @@ export function mount(root: HTMLElement) {
         get<HTMLButtonElement>('cancel').disabled = false;
         timer = setTimeout(() => {
           if (id === revision && worker === active)
-            fail('工作逾時（20 秒），worker 已終止；未取得完整結論。');
+            fail('解析超過 20 秒，已停止。請縮小輸入後重試。');
         }, 20000);
         active.onerror = () => {
           if (id === revision && worker === active)
-            fail('Worker 載入或執行失敗，已終止；沒有主執行緒 fallback。');
+            fail('解析程式載入或執行失敗。請重新整理頁面再試。');
         };
         active.onmessageerror = () => {
-          if (id === revision && worker === active)
-            fail('Worker 訊息無法讀取，已終止；沒有可用模型。');
+          if (id === revision && worker === active) fail('無法讀取解析結果。請再試一次。');
         };
         active.onmessage = (event: MessageEvent<unknown>) => {
           const data = event.data;
           if (id !== revision || worker !== active || !object(data) || data.id !== id) return;
           if (data.kind === 'failure') {
-            fail('Worker 無法完成解析，已終止；沒有可用模型。');
+            fail('無法完成解析。請檢查 SQL 後再試。');
             return;
           }
           if (data.kind !== 'report' || !reportReply(data.report)) return;
@@ -618,12 +646,12 @@ export function mount(root: HTMLElement) {
             render();
           } catch {
             reset();
-            fail('無法呈現解析結果；不退回原始 DDL 匯出。');
+            fail('無法顯示解析結果。請再試一次。');
           }
         };
         active.postMessage({ kind: 'parse', id, source: source.value });
       } catch {
-        fail('無法啟動專用 worker；沒有主執行緒 fallback。');
+        fail('無法啟動解析。請重新整理頁面再試。');
       }
     },
     { signal: events.signal },
@@ -632,7 +660,7 @@ export function mount(root: HTMLElement) {
     'input',
     () => {
       reset();
-      get('demo-note').textContent = '自訂 DDL；案例預期不適用於編輯後來源。';
+      get('demo-note').textContent = idleNote;
     },
     { signal: events.signal },
   );
@@ -651,7 +679,7 @@ export function mount(root: HTMLElement) {
         reset();
         source.value = demo.source;
         get('demo-note').textContent = demo.note;
-        get('status').textContent = '人工合成案例已載入；按 Run 才解析。';
+        say('已載入範例，按「繪製關聯圖」查看結果。');
       },
       { signal: events.signal },
     );
@@ -659,7 +687,7 @@ export function mount(root: HTMLElement) {
     'click',
     () => {
       reset();
-      get('status').textContent = '已取消並終止 worker，沒有完整模型；輸入保留。';
+      say('已取消，輸入保留。');
     },
     { signal: events.signal },
   );
@@ -668,9 +696,8 @@ export function mount(root: HTMLElement) {
     () => {
       reset();
       source.value = '';
-      get('demo-note').textContent =
-        '固定案例均人工合成；輸入與載入不觸發解析，按 Run 才建立專用 worker。';
-      get('status').textContent = '來源、模型、圖、worker 與下載已清除。';
+      get('demo-note').textContent = idleNote;
+      say('貼上 CREATE TABLE，或載入範例。');
       source.focus();
     },
     { signal: events.signal },
@@ -708,7 +735,7 @@ export function mount(root: HTMLElement) {
           !get<HTMLInputElement>('export-confirm').checked
         )
           return;
-        get('export-status').textContent = '準備明確投影匯出…';
+        get('export-status').textContent = '準備下載…';
         const content =
           type === 'svg'
             ? Promise.resolve().then(() => {
@@ -744,15 +771,15 @@ export function mount(root: HTMLElement) {
               link.download = type === 'svg' ? 'sql-declarations.svg' : 'sql-table-summary.json';
               link.click();
               get('export-status').textContent =
-                `已建立 ${type === 'svg' ? '完整接受模型 SVG' : '精簡資料表摘要'} · ${current.status}；名稱仍可能敏感，不是完整 DB 證明。`;
+                `已下載${type === 'svg' ? ' SVG' : '摘要'}。名稱仍可能含敏感資訊。`;
             } catch {
               release();
-              get('export-status').textContent = '無法建立下載；不退回原始 report／DDL。';
+              get('export-status').textContent = '無法建立下載，請再試一次。';
             }
           })
           .catch(() => {
             if (id === revision)
-              get('export-status').textContent = '無法載入或建立匯出；不退回原始 report／DDL。';
+              get('export-status').textContent = '無法建立下載。請重新整理頁面再試。';
           });
       },
       { signal: events.signal },

@@ -1,8 +1,12 @@
 import { navigateTool } from '../helpers/navigation';
 import { test, expect, type Page } from '../helpers/test';
 import { readFile } from 'node:fs/promises';
-async function demo(page: Page, id = 'demo') {
+async function pick(page: Page, id = 'demo') {
+  await page.locator('#demo-menu > summary').click();
   await page.locator(`#${id}`).click();
+}
+async function demo(page: Page, id = 'demo') {
+  await pick(page, id);
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
 }
@@ -89,6 +93,28 @@ const workers = (page: Page) =>
       options: item.options,
     })),
   );
+const smallestText = (page: Page) =>
+  page.evaluate(() => {
+    let min = Infinity;
+    const walker = document.createTreeWalker(
+      document.querySelector('#app-view')!,
+      NodeFilter.SHOW_TEXT,
+    );
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent?.trim() || !node.parentElement) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if (![...range.getClientRects()].some((rect) => rect.width && rect.height)) continue;
+      let size = parseFloat(getComputedStyle(node.parentElement).fontSize);
+      const svg = node.parentElement.closest('svg');
+      if (svg?.viewBox.baseVal.width)
+        size *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      min = Math.min(min, size);
+    }
+    return min;
+  });
+
 test('Run-only real dedicated moduleworker creates source-linked resolved composite/self graph; no guessed edges and independent coverage', async ({
   page,
 }) => {
@@ -97,7 +123,7 @@ test('Run-only real dedicated moduleworker creates source-linked resolved compos
   await page.goto('tools/sql-ddl/');
   await expect(page.locator('#route-loading')).toBeHidden();
   expect(urls).toEqual([]);
-  await page.locator('#demo').click();
+  await pick(page);
   expect(urls).toEqual([]);
   await page.locator('#run').click();
   await expect(page.locator('#output')).toBeVisible();
@@ -105,17 +131,17 @@ test('Run-only real dedicated moduleworker creates source-linked resolved compos
   expect(urls[0]).toMatch(/sql-ddl\.worker-/);
   await expect.poll(() => page.workers().length).toBe(0);
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'complete');
-  await expect(page.locator('#summary')).toContainText('不是 DB validation');
+  await expect(page.locator('#summary')).toContainText('不是資料庫驗證');
   await expect(page.locator('#graph svg')).toHaveAttribute('data-tables', '2');
   await expect(page.locator('#graph svg')).toHaveAttribute('data-columns', '7');
   await expect(page.locator('#graph path[data-binding=resolved-local]')).toHaveCount(2);
   await expect(page.locator('#graph')).toContainText('tenant_id, book_id');
-  await expect(page.locator('#graph')).toContainText('implicit target PK');
+  await expect(page.locator('#graph')).toContainText('目標主鍵');
   await expect(page.locator('.ddl-relationship')).toHaveCount(2);
   await page.locator('#relationships button').filter({ hasText: 'parent_fk' }).click();
-  await expect(page.locator('#relation-detail')).toContainText('target-primary-key');
+  await expect(page.locator('#relation-detail')).toContainText('依目標主鍵推導');
   await expect(page.locator('#relation-detail')).toContainText('loan_id');
-  await page.locator('#relation-detail button').filter({ hasText: 'Target PK 推導來源' }).click();
+  await page.locator('#relation-detail button').filter({ hasText: '目標主鍵' }).click();
   await expect(page.locator('#source')).toBeFocused();
   expect(
     await page.locator('#source').evaluate((node) => {
@@ -132,7 +158,7 @@ test('actual SVG/table/column/type/PK/FK source selections preserve original UTF
 }) => {
   await page.goto('tools/sql-ddl/');
   await demo(page);
-  await page.locator('#graph [role=button][aria-label="Table 1 source"]').click();
+  await page.locator('#graph [role=button][aria-label="資料表 1 定義"]').click();
   await expect(page.locator('#source')).toBeFocused();
   expect(
     await page.locator('#source').evaluate((node) => {
@@ -140,7 +166,7 @@ test('actual SVG/table/column/type/PK/FK source selections preserve original UTF
       return input.value.slice(input.selectionStart, input.selectionEnd);
     }),
   ).toContain('CREATE TABLE library."Book"');
-  await page.locator('#graph [aria-label="Table 1 column 3 source"]').focus();
+  await page.locator('#graph [aria-label="資料表 1 欄位 3 定義"]').focus();
   await page.keyboard.press('Enter');
   expect(
     await page.locator('#source').evaluate((node) => {
@@ -148,7 +174,7 @@ test('actual SVG/table/column/type/PK/FK source selections preserve original UTF
       return input.value.slice(input.selectionStart, input.selectionEnd);
     }),
   ).toBe('title character varying(120) NOT NULL');
-  await page.locator('#graph [aria-label="Table 1 primary key source"]').focus();
+  await page.locator('#graph [aria-label="資料表 1 主鍵定義"]').focus();
   await page.keyboard.press('Space');
   expect(
     await page.locator('#source').evaluate((node) => {
@@ -158,7 +184,7 @@ test('actual SVG/table/column/type/PK/FK source selections preserve original UTF
   ).toContain('PRIMARY KEY (tenant_id, book_id)');
   await page.locator('#graph path').first().focus();
   await page.keyboard.press('Enter');
-  await page.locator('#relation-detail button').filter({ hasText: 'FK 定義' }).click();
+  await page.locator('#relation-detail button').filter({ hasText: '外鍵定義' }).click();
   expect(
     await page.locator('#source').evaluate((node) => {
       const input = node as HTMLTextAreaElement;
@@ -169,7 +195,7 @@ test('actual SVG/table/column/type/PK/FK source selections preserve original UTF
     'tenant_id, book_id → library."Book" (tenant_id, book_id)',
   );
   const column = page.locator('.ddl-column').filter({ hasText: 'character varying' });
-  await column.getByRole('button', { name: /Type 定義/ }).click();
+  await column.getByRole('button', { name: /型別定義/ }).click();
   expect(
     await page.locator('#source').evaluate((node) => {
       const input = node as HTMLTextAreaElement;
@@ -198,8 +224,8 @@ test('candidate dashed distinct from solid; missing target/unqualified implicitP
   await page.locator('#binding-filter').selectOption('unresolved');
   await expect(page.locator('.ddl-relationship')).toHaveCount(2);
   await page.locator('#relationships button').last().click();
-  await expect(page.locator('#relation-detail')).toContainText('target columns unknown');
-  await expect(page.locator('#relation-detail')).toContainText('不製造不存在');
+  await expect(page.locator('#relation-detail')).toContainText('目標欄位不明');
+  await expect(page.locator('#relation-detail')).toContainText('沒有寫目標欄位');
 });
 test('unsupported statements/clauses individually located, lexical modes preserve boundaries; invalidremainder retained earlier only and limits clear all', async ({
   page,
@@ -229,9 +255,9 @@ test('unsupported statements/clauses individually located, lexical modes preserv
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'invalid');
   await expect(page.locator('#graph svg')).toHaveAttribute('data-tables', '1');
   await expect(page.locator('#tables')).not.toContainText('never_guessed');
-  await expect(page.locator('#summary')).toContainText('不完整接受模型');
+  await expect(page.locator('#summary')).toContainText('結果不完整');
   const invalidSvg = await download(page, 'svg');
-  expect(invalidSvg).toContain('INCOMPLETE ACCEPTED MODEL');
+  expect(invalidSvg).toContain('結果不完整');
   expect(invalidSvg).not.toContain('never_guessed');
   await demo(page, 'demo-limit');
   await expect(page.locator('#report-state')).toHaveAttribute('data-state', 'limit');
@@ -290,7 +316,7 @@ test('standalone actual SVG download readable/full table columns relationships a
     expect(value).not.toContain('CREATE TABLE public');
     expect(value).not.toContain('DEFAULT E');
   }
-  expect(lexicalSvg).toContain('INCOMPLETE ACCEPTED MODEL');
+  expect(lexicalSvg).toContain('結果不完整');
 });
 test('geometry no clipped/overlapping text within tables, full long quoted names/types; zoom/fit preserve complete graph; no silent column omissions', async ({
   page,
@@ -336,7 +362,7 @@ test('geometry no clipped/overlapping text within tables, full long quoted names
   });
   expect(geometry.clipped).toBe(false);
   expect(geometry.overlap).toBe(false);
-  expect(geometry.minFont).toBeGreaterThanOrEqual(11);
+  expect(geometry.minFont).toBeGreaterThanOrEqual(12);
   await expect(page.locator('#graph')).toContainText(name);
   await expect(page.locator('#graph')).toContainText('字'.repeat(100));
   await page.locator('#fit').click();
@@ -434,7 +460,7 @@ test('worker late/expectedkind/revision/shape guards, newrun/edit/cancel/clear/d
   await page.goto('tools/sql-ddl/');
   await expect(page.locator('#route-loading')).toBeHidden();
   await fakeWorkers(page);
-  await page.locator('#demo').click();
+  await pick(page);
   await page.locator('#run').click();
   await page.locator('#run').click();
   expect((await workers(page))[0]?.terminated).toBe(true);
@@ -500,7 +526,7 @@ test('20second timeout/error/messageerror/failure/start and actualworkerload fai
   await expect(page.locator('#output')).toBeHidden();
   for (const [index, method, text] of [
     [1, 'error', '載入或執行失敗'],
-    [2, 'messageError', '訊息無法讀取'],
+    [2, 'messageError', '無法讀取解析結果'],
     [3, 'reply', '無法完成解析'],
   ] as const) {
     await page.locator('#run').click();
@@ -596,14 +622,14 @@ test('Blob URLs released by timer/edit/dispose and late summaryhelper cannot rev
     };
   });
   await page.locator('#export-summary').click();
-  await expect(page.locator('#export-status')).toContainText('不退回原始 report');
+  await expect(page.locator('#export-status')).toContainText('無法建立下載');
   await page.evaluate(() => {
     XMLSerializer.prototype.serializeToString = () => {
       throw new Error('Synthetic serializer failure');
     };
   });
   await page.locator('#export-svg').click();
-  await expect(page.locator('#export-status')).toContainText('不退回原始 report');
+  await expect(page.locator('#export-status')).toContainText('無法建立下載');
 });
 test('failed summaryhelper import no fallback; invalid binding never solid and no fabricatedtarget', async ({
   page,
@@ -619,7 +645,7 @@ test('failed summaryhelper import no fallback; invalid binding never solid and n
   await page.route('**/assets/sql-ddl-*.js', (route) => route.abort());
   await page.locator('#export-confirm').check();
   await page.locator('#export-summary').click();
-  await expect(page.locator('#export-status')).toContainText('不退回原始 report');
+  await expect(page.locator('#export-status')).toContainText('無法建立下載');
 });
 test('320/390 page contained with internalgraphscroll/zoom, keyboard alternatives and diagnostic pagination', async ({
   page,
@@ -653,7 +679,7 @@ test('320/390 page contained with internalgraphscroll/zoom, keyboard alternative
     const table = page
       .locator('.ddl-table-doc')
       .first()
-      .getByRole('button', { name: /Table 定義/ });
+      .getByRole('button', { name: /資料表定義/ });
     await table.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#source')).toBeFocused();
@@ -668,4 +694,32 @@ test('320/390 page contained with internalgraphscroll/zoom, keyboard alternative
   await page.locator('#diagnostics').getByRole('button', { name: '下一頁', exact: true }).click();
   await expect(page.locator('.ddl-diagnostic')).toHaveCount(10);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('sql-ddl follows the tool page template: first input in the first screen, one result container, text at least 12px', async ({
+  page,
+}) => {
+  for (const [width, height, maxInputTop] of [
+    [1440, 900, 260],
+    [390, 844, 320],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('tools/sql-ddl/');
+    await expect(page.locator('#route-loading')).toBeHidden();
+    await expect(page.locator('#app-view .tool-intro, #app-view .intro-tags')).toHaveCount(0);
+    expect((await page.locator('#source').boundingBox())!.y).toBeLessThanOrEqual(maxInputTop);
+    await expect(page.locator('#demo-menu.ui-menu .ui-menu-item')).toHaveCount(7);
+    await expect(page.locator('#demo')).toBeHidden();
+    await expect(page.locator('#workspace .ui-disclosure summary')).toHaveText('支援範圍與限制');
+    await page.locator('#demo-menu > summary').click();
+    await page.locator('#demo').click();
+    await page.locator('#run').click();
+    await expect(page.locator('#output-title')).toBeFocused();
+    await expect(page.locator('#output .ui-readout-value').first()).toHaveText('2');
+    await expect(page.locator('#output .ui-panel, #output .utility-panel')).toHaveCount(0);
+    expect(await smallestText(page)).toBeGreaterThanOrEqual(12);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
 });

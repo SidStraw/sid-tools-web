@@ -42,7 +42,8 @@ export function mount(root: HTMLElement) {
       get(id).replaceChildren();
     get('output').hidden = true;
     get('error').hidden = true;
-    get('status').textContent = '請載入並比較。';
+    delete get('status').dataset.tone;
+    get('status').textContent = '按「載入報告」查看候選。';
   }
   function display(row: UnusedRow): UnusedRow {
     return accepted.has(row.finding.id)
@@ -61,14 +62,17 @@ export function mount(root: HTMLElement) {
       box.append(
         node(
           'p',
-          `來源：${f.file}${f.line === null ? '（行號未知）' : `:${f.line}:${f.col ?? '?'}`}`,
+          `來源：${f.file}${f.line === null ? '（行號不明）' : `:${f.line}:${f.col ?? '?'}`}`,
         ),
         node('p', f.reason),
-        node('p', `分析後檔案 SHA256：${f.sourceHash ?? '無法取得；不可接受為已確認的舊問題。'}`),
+        node(
+          'p',
+          `檔案 SHA256：${f.sourceHash ?? '無法取得，所以不能把這個項目接受為已確認的舊問題。'}`,
+        ),
       );
       if (f.namespace) box.append(node('p', `Namespace：${f.namespace}`));
       if (row.status === 'resolved') return;
-      const label = node('label', '保留／接受理由（必填，最多 1000 字）'),
+      const label = node('label', '接受理由（必填，最多 1,000 字）'),
         reason = document.createElement('textarea');
       reason.maxLength = 1000;
       reason.rows = 3;
@@ -88,7 +92,7 @@ export function mount(root: HTMLElement) {
         accepted.set(f.id, reason.value.trim());
         get('error').hidden = true;
         rows();
-        get('status').textContent = '已記錄接受理由；下載新基準才能在下次沿用。';
+        get('status').textContent = '已記錄接受理由。下載新基準，下次才能沿用。';
       };
       const undo = node('button', '撤銷接受') as HTMLButtonElement;
       undo.className = 'button secondary';
@@ -123,7 +127,7 @@ export function mount(root: HTMLElement) {
     for (const row of found.slice(offset, offset + 50)) get('items').append(item(row));
     offset += 50;
     get('counts').textContent =
-      `${all.length} 個候選／歷史項目 · ${all.filter((r) => r.status === 'accepted').length} 已接受 · 符合 ${found.length}，顯示 ${Math.min(offset, found.length)}。`;
+      `${all.length} 個項目 · ${all.filter((r) => r.status === 'accepted').length} 個已接受 · 符合 ${found.length} 個，顯示 ${Math.min(offset, found.length)} 個。`;
     get('more').hidden = offset >= found.length;
   }
   function render(data: UnusedReport, comparison: Review) {
@@ -133,23 +137,24 @@ export function mount(root: HTMLElement) {
       if (row.status === 'accepted' && row.reason) accepted.set(row.finding.id, row.reason);
     get('output').hidden = false;
     get('context').textContent =
-      `${data.scope} · Knip ${data.engine.version} · ${data.findings.length} 個本次候選`;
+      `${data.scope} · Knip ${data.engine.version} · 本次 ${data.findings.length} 個候選`;
     get('compatibility').textContent = !comparison.hasBaseline
-      ? '未載入基準；本次候選列為新增。'
+      ? '沒有載入基準，本次候選都列為新增。'
       : comparison.comparable
-        ? '基準條件一致；來源摘要改變仍須重新審查。'
-        : `基準不相容：${comparison.reasons.join(' ')} ${comparison.unverifiedBaselineCount} 個舊項目未判定為已消失。`;
+        ? '基準條件一致；來源摘要改變的項目仍要重新審查。'
+        : `基準不相容：${comparison.reasons.join(' ')} ${comparison.unverifiedBaselineCount} 個舊項目沒有判定為已消失。`;
     get('warnings').replaceChildren(...data.warnings.map((w) => node('p', w)));
     get('settings').textContent = JSON.stringify(data.settings, null, 2);
     rows();
-    get('status').textContent = '分析報告已載入。';
+    get('status').textContent = `列出 ${data.findings.length} 個候選。`;
   }
   function fail() {
     worker?.terminate();
     worker = undefined;
     get('error').hidden = false;
-    get('error').textContent = '無法載入：請確認報告／基準格式有效，且每份不超過 8 MB。';
-    get('status').textContent = '沒有可用的審查結果。';
+    get('error').textContent = '無法載入。請確認報告和基準是有效的 JSON，且每份不超過 8 MB。';
+    get('status').dataset.tone = 'error';
+    get('status').textContent = '請修正輸入後重試。';
   }
   get('inspect').addEventListener(
     'click',
@@ -162,7 +167,7 @@ export function mount(root: HTMLElement) {
         return;
       }
       const token = revision;
-      get('status').textContent = '正在讀取報告…';
+      get('status').textContent = '處理中…';
       void Promise.all([a.text(), b ? b.text() : Promise.resolve(null)])
         .then(([text, base]) => {
           if (token !== revision) return;
@@ -222,7 +227,7 @@ export function mount(root: HTMLElement) {
         })
         .catch(() => {
           if (token === revision) {
-            get('error').textContent = '無法匯出基準：請檢查理由、來源摘要與 8 MB 限制。';
+            get('error').textContent = '無法下載基準。請確認理由和來源摘要，且檔案不超過 8 MB。';
             get('error').hidden = false;
           }
         });
@@ -247,7 +252,7 @@ export function mount(root: HTMLElement) {
           'unused-review.json',
         );
       } catch {
-        get('error').textContent = '審查結果超過 8 MB，未匯出。';
+        get('error').textContent = '審查結果超過 8 MB，無法下載。';
         get('error').hidden = false;
       }
     },

@@ -2,60 +2,67 @@
   <section class="tool-intro">
     <p class="eyebrow">程式碼與套件</p>
     <h1>套件相依圖</h1>
-    <p class="intro-copy">
-      這個套件是誰引入的？從本機報告追查 workspace 相依路徑、多版本與 peer context。
-    </p>
-    <div class="intro-tags"><span>本機報告</span><span>資料不上傳</span></div>
+    <p class="intro-copy">查出套件由哪些 workspace 引入，並列出多版本和 peer 組合。</p>
   </section>
   <section class="utility-panel">
-    <h2>載入本機報告</h2>
-    <p>
-      先在本專案完成建置，再執行
-      <code
-        >mise exec -- node apps/dependency-graph/dist/cli.mjs /path/to/repo &gt;
-        dependencies.json</code
-      >。支援 pnpm lockfile 9.0，含雙 YAML 文件。CLI 與使用說明見專案 README。
+    <h2>相依報告</h2>
+    <label for="report-file">JSON 報告</label
+    ><input
+      id="report-file"
+      type="file"
+      accept=".json,application/json"
+      aria-describedby="report-help"
+    />
+    <p id="report-help">
+      <code translate="no">apps/dependency-graph</code> CLI 產生的 JSON，每份最多 8 MB。
     </p>
-    <label for="report-file">選擇 JSON 報告（上限 8 MB）</label
-    ><input id="report-file" type="file" accept=".json,application/json" />
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            產生報告：在本專案建置後執行
+            <code translate="no"
+              >mise exec -- node apps/dependency-graph/dist/cli.mjs /path/to/repo &gt;
+              dependencies.json</code
+            >，詳見 README。
+          </li>
+          <li>支援 pnpm lockfile 9.0，包含有兩段 YAML 文件的 lockfile。</li>
+          <li>
+            每個 workspace 只顯示一條最短的引入路徑；直接相依是一步，間接相依會列出中間的套件。
+          </li>
+          <li>節點的直接相依另外列出；循環相依不會無限展開。</li>
+          <li>搜尋結果最多列出前 200 個節點。</li>
+          <li>版本不同和 peer 組合不同會分開列出；重複不代表可以刪除。</li>
+          <li>lockfile 裡的 optional 相依不代表已安裝在目前的裝置。</li>
+          <li>
+            CLI 預設隱藏 workspace 的實際路徑，但套件名稱和相依關係仍在報告裡。加上
+            <code translate="no">--include-workspace-paths</code> 會包含相對路徑，分享前請檢查。
+          </li>
+          <li>來源行號對應匯出當時的 lockfile。</li>
+          <li>不讀取或執行 repo 的 scripts，不推測缺少的相依，也不會去重或修改專案。</li>
+          <li>無法解析和過期的 manifest 會列在診斷。</li>
+        </ul>
+      </div>
+    </details>
     <div class="tool-actions">
-      <button id="demo" class="button secondary">載入示範</button
+      <button id="demo" class="button secondary">載入範例</button
       ><button id="clear" class="button secondary">清除</button>
     </div>
-    <p id="status" role="status" aria-live="polite">報告只在裝置處理，不上傳或保存。</p>
+    <p id="status" role="status" aria-live="polite">選擇 JSON 報告，或載入範例。</p>
     <p id="error" role="alert" hidden></p>
   </section>
   <section id="output" class="utility-panel" hidden>
-    <h2>依賴與來源</h2>
+    <h2>相依關係</h2>
     <p id="summary"></p>
     <div id="diagnostics"></div>
     <details>
-      <summary>多版本與 peer context</summary>
-      <p>
-        版本不同與 peer context 不同分開列出。重複不代表可以刪除；lockfile 的 optional
-        依賴也不代表已在目前裝置安裝。
-      </p>
+      <summary>多版本與 peer 組合</summary>
       <div id="variants"></div>
     </details>
-    <label for="query">搜尋套件／workspace</label
-    ><input id="query" type="search" placeholder="例如 yaml" />
-    <label for="node">選擇節點（最多顯示前 200 個匹配，請縮小搜尋）</label
+    <label for="query">搜尋套件或 workspace</label
+    ><input id="query" type="search" placeholder="yaml" /> <label for="node">節點</label
     ><select id="node"></select>
     <div id="detail"></div>
-  </section>
-  <section class="utility-panel">
-    <h2>如何解讀</h2>
-    <p>
-      每個引入來源顯示一條最短路徑；直接相依為一步，間接相依會顯示中間套件。節點的所有直接邊另列於下方，循環不會無限展開。
-    </p>
-    <p>
-      預設 CLI 隱藏 workspace 實際路徑，但套件名稱及依賴關係仍在報告內。若明確加上
-      <code>--include-workspace-paths</code>，將包含相對路徑；分享前請檢查。來源行號對應匯出當時的
-      lockfile。
-    </p>
-    <p>
-      本工具不讀取或執行 repo 的 scripts，不推測缺少的依賴，也不自動去重或修改專案。未解析與過期
-      manifest 會顯示診斷。
-    </p>
   </section>
 </main>

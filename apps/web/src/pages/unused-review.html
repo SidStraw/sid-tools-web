@@ -2,35 +2,66 @@
   <section class="tool-intro">
     <p class="eyebrow">程式碼與套件</p>
     <h1>未使用程式碼審查</h1>
-    <p class="intro-copy">刪除前先確認。審查 Knip 找到的未使用候選，記錄保留理由，追蹤新增問題。</p>
-    <div class="intro-tags"><span>本機報告</span><span>不自動刪檔</span></div>
+    <p class="intro-copy">
+      審查 Knip 找到的未使用檔案、export 和套件，記下保留理由，並和舊基準比較。
+    </p>
   </section>
   <section class="utility-panel">
-    <h2>載入本機分析</h2>
-    <p>
-      先用 repo 內的 <code>unused-review scan</code> 產生報告；完整命令見 README。分析 CLI
-      只適用於受信任 repo，Knip 的 JS/TS plugin 設定可能執行。網頁只讀報告，每份上限 8 MB。
+    <h2>分析報告</h2>
+    <label for="report-file">本次分析報告</label
+    ><input
+      id="report-file"
+      type="file"
+      accept=".json,application/json"
+      aria-describedby="report-help"
+    />
+    <p id="report-help">
+      <code translate="no">unused-review scan</code> 產生的 JSON，每份最多 8 MB。
     </p>
-    <label for="report-file">本次分析報告 JSON</label
-    ><input id="report-file" type="file" accept=".json,application/json" />
-    <label for="baseline-file">舊基準 JSON（選填）</label
-    ><input id="baseline-file" type="file" accept=".json,application/json" />
+    <label for="baseline-file">舊基準（選填）</label
+    ><input
+      id="baseline-file"
+      type="file"
+      accept=".json,application/json"
+      aria-describedby="baseline-help"
+    />
+    <p id="baseline-help">上次從這裡下載的基準 JSON。</p>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>只讀 <code translate="no">unused-review scan</code> 產生的報告，指令見 README。</li>
+          <li>分析 CLI 只能用在信任的 repo：Knip 的 JS／TS plugin 設定可能會執行程式碼。</li>
+          <li>不會自動刪檔或修改程式碼，也不量測執行時的 CSS 使用率。</li>
+          <li>
+            「未使用」只是候選，不代表可以刪除。動態 import、框架的隱含入口和給外部使用的
+            export，分析可能看不到；決定前先確認 entry、project 和 plugin 設定。
+          </li>
+          <li>接受候選要填理由，並記錄來源摘要；來源檔案改變後會回到待審查。</li>
+          <li>
+            Knip 版本、scope 或設定不同時，舊基準不能當作通過的依據，不相容的舊接受紀錄也不會沿用。
+          </li>
+          <li>「已消失」只代表這次在相同條件下沒有再回報，不代表功能已驗證正確。</li>
+          <li>新基準只保存本次報告和你接受的理由；下載基準不會套用修正或刪除檔案。</li>
+          <li>真的要清理時，請另外審查 diff、保留復原方式，並確認建置成功。</li>
+          <li>報告和下載的檔案包含相對路徑、符號和審查理由，分享前請檢查。</li>
+        </ul>
+      </div>
+    </details>
     <div class="tool-actions">
-      <button id="inspect" class="button primary">載入並比較</button
-      ><button id="clear" class="button secondary">清除／取消</button>
+      <button id="inspect" class="button primary">載入報告</button
+      ><button id="clear" class="button secondary">清除</button>
     </div>
-    <p id="status" role="status" aria-live="polite">
-      報告與理由只保留在本頁記憶體，不上傳或自動儲存。
-    </p>
+    <p id="status" role="status" aria-live="polite">選擇本次分析報告。</p>
     <p id="error" role="alert" hidden></p>
   </section>
   <section id="output" class="utility-panel" hidden>
-    <h2>候選與審查</h2>
+    <h2>審查結果</h2>
     <p id="context"></p>
     <p id="compatibility"></p>
     <div id="warnings"></div>
     <details>
-      <summary>入口、範圍與設定摘要</summary>
+      <summary>入口、範圍與設定</summary>
       <pre id="settings"></pre>
     </details>
     <label for="search">搜尋來源、符號或理由</label><input id="search" type="search" />
@@ -48,26 +79,8 @@
     <div id="items"></div>
     <button id="more" class="button secondary" hidden>顯示更多</button>
     <div class="tool-actions">
-      <button id="baseline-download" class="button primary">以本次報告下載新基準</button
+      <button id="baseline-download" class="button primary">下載新基準</button
       ><button id="review-download" class="button secondary">下載審查結果</button>
     </div>
-    <p>
-      新基準只保存本次報告與明確接受的理由；不相容的舊接受紀錄不會沿用。下載基準不代表套用修正或刪除任何檔案。
-    </p>
-  </section>
-  <section class="utility-panel">
-    <h2>如何判斷候選</h2>
-    <p>
-      未使用是分析候選，不是刪除許可。動態 import、框架隱式入口與外部消費的 exports
-      可能不在分析可見範圍；先確認 entry、project 及 plugin，再決定是否保留。
-    </p>
-    <p>
-      已接受的項目需要理由與來源摘要。來源檔案改變會回到待審查；引擎、scope
-      或設定指紋不同時，不能把舊基準直接當作通過依據。「已消失」只表示本次同條件分析不再回報，不代表已證明功能正確。
-    </p>
-    <p>
-      不執行 runtime CSS coverage，不提供自動刪檔或修正。若要實際清理，應另外審查
-      diff、保留回復方式並驗證建置。報告包含相對路徑、符號與審查理由，分享前請檢查。
-    </p>
   </section>
 </main>

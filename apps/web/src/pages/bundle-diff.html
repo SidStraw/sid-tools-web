@@ -2,35 +2,78 @@
   <section class="tool-intro">
     <p class="eyebrow">程式碼與套件</p>
     <h1>Bundle 體積比較</h1>
-    <p class="intro-copy">
-      體積變大了？比較兩次建置報告，追到是哪個入口、chunk 或套件。量測條件不同時會先提醒。
-    </p>
-    <div class="intro-tags"><span>本機報告</span><span>資料不上傳</span></div>
+    <p class="intro-copy">比較兩次 Vite 建置報告的大小，找出變大的 chunk、module 和套件。</p>
   </section>
   <section class="utility-panel">
-    <h2>選擇建置報告</h2>
-    <p>
-      使用專案內 <code>@sid-tools/bundle-report</code> Vite plugin 產生 sid-tools-bundle-v1
-      報告。操作與收集範圍見 repository README。每份上限 8 MB，只在裝置處理。
+    <h2>兩份建置報告</h2>
+    <label for="base-file">舊版報告（Base）</label
+    ><input
+      id="base-file"
+      type="file"
+      accept=".json,application/json"
+      aria-describedby="report-help"
+    />
+    <label for="candidate-file">新版報告（Candidate）</label
+    ><input
+      id="candidate-file"
+      type="file"
+      accept=".json,application/json"
+      aria-describedby="report-help"
+    />
+    <p id="report-help">
+      <code translate="no">@sid-tools/bundle-report</code> 產生的 JSON，每份最多 8 MB。
     </p>
-    <label for="base-file">Base JSON 報告</label
-    ><input id="base-file" type="file" accept=".json,application/json" />
-    <label for="candidate-file">Candidate JSON 報告</label
-    ><input id="candidate-file" type="file" accept=".json,application/json" />
-    <label for="metric">總產物預算的壓縮方式</label
+    <label for="metric">預算採用的大小</label
     ><select id="metric">
       <option value="gzip">gzip</option>
-      <option value="raw">raw</option>
+      <option value="raw">raw（未壓縮）</option>
       <option value="brotli">Brotli</option>
     </select>
-    <label for="budget">Candidate 預算（bytes，留空不判定）</label
-    ><input id="budget" type="number" min="0" max="1000000000" step="1" placeholder="例如 250000" />
+    <label for="budget">預算上限（bytes）</label
+    ><input
+      id="budget"
+      type="number"
+      min="0"
+      max="1000000000"
+      step="1"
+      inputmode="numeric"
+      placeholder="250000"
+      aria-describedby="budget-help"
+    />
+    <p id="budget-help">留空就不判定預算。</p>
+    <details class="ui-disclosure">
+      <summary><h3 class="ui-disclosure-title">支援範圍與限制</h3></summary>
+      <div class="ui-disclosure-body">
+        <ul>
+          <li>
+            只讀 <code translate="no">@sid-tools/bundle-report</code> Vite plugin 產生的
+            <code translate="no">sid-tools-bundle-v1</code> 報告；產生方式見 repository README。
+          </li>
+          <li>raw、gzip、Brotli 是各產物分別量測後加總，不等於單一頁面的下載量。</li>
+          <li>
+            Module 和套件的大小是 bundler 回報的長度（<code translate="no">renderedLength</code
+            >），不是壓縮後的位元組。
+          </li>
+          <li>
+            wrapper、minifier 和壓縮造成的差額不歸到任何 module；asset 沒有 module
+            資料時，不推測來源。
+          </li>
+          <li>同一個識別對到多個產物時標成「無法配對」，不強行配對。</li>
+          <li>
+            只收集 Vite 輸出的 bundle，<code translate="no">public</code>
+            目錄複製的檔案不在範圍內。
+          </li>
+          <li>量測環境資料缺少或設定不同時，不判定預算。</li>
+          <li>只讀報告，不會修改 import 或移除套件。</li>
+        </ul>
+      </div>
+    </details>
     <div class="tool-actions">
       <button id="compare" class="button primary">比較報告</button
-      ><button id="clear" class="button secondary">清除／取消</button
-      ><button id="download" class="button secondary" disabled>下載比較 JSON</button>
+      ><button id="clear" class="button secondary">清除</button
+      ><button id="download" class="button secondary" disabled>下載 JSON</button>
     </div>
-    <p id="status" role="status" aria-live="polite">請選擇兩份報告。</p>
+    <p id="status" role="status" aria-live="polite">選擇兩份建置報告。</p>
     <p id="error" role="alert" hidden></p>
   </section>
   <section id="output" class="utility-panel" hidden>
@@ -40,35 +83,18 @@
     <p id="budget-result"></p>
     <div id="warnings"></div>
     <details>
-      <summary>量測環境與不相容原因</summary>
+      <summary>量測環境與附註</summary>
       <div id="environment"></div>
     </details>
-    <label for="search">搜尋檔案、module、套件或入口</label><input id="search" type="search" />
-    <label for="group">查看項目</label
+    <label for="search">搜尋名稱</label><input id="search" type="search" placeholder="main.js" />
+    <label for="group">檢視</label
     ><select id="group">
-      <option value="assets">Chunk／asset</option>
+      <option value="assets">產物（chunk／asset）</option>
       <option value="modules">Module</option>
-      <option value="packages">Package</option>
+      <option value="packages">套件</option>
     </select>
     <p id="count"></p>
     <div id="items"></div>
     <button id="more" class="button secondary" hidden>顯示更多</button>
-  </section>
-  <section class="utility-panel">
-    <h2>大小與歸因的限制</h2>
-    <p>
-      raw、gzip、Brotli 是各產物獨立量測後加總，不代表單一頁面的下載量。入口、動態入口與 imports
-      可在產物細節中查看。
-    </p>
-    <p>
-      Module／package 的 renderedLength 是 bundler
-      提供的長度，不等於最終壓縮位元組。Wrapper、minifier 與壓縮差額保留未歸因；asset 沒有 module
-      資料時不推測來源。相同 identity 有多個產物時標記 ambiguous，不強行配對。
-    </p>
-    <p>
-      僅收集 Vite emitted bundle，public 複製檔案不在範圍內。缺少環境 metadata
-      或設定不同時不判定預算。此工具提供唯讀報告，不修改 imports
-      或移除套件；不儲存輸入到網址或瀏覽器儲存空間。
-    </p>
   </section>
 </main>

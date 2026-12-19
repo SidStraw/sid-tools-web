@@ -6,6 +6,19 @@ import type {
   ByteMetric,
 } from '@sid-tools/core/bundle-diff';
 export { html };
+const metricName: Record<ByteMetric, string> = { raw: 'raw', gzip: 'gzip', brotli: 'Brotli' };
+const budgetStatus: Record<NonNullable<BundleComparison['budget']>['status'], string> = {
+  pass: '未超過',
+  exceeded: '超過',
+  'not-evaluated': '未判定（量測條件不同）',
+};
+const assetStatus: Record<BundleAssetChange['status'], string> = {
+  added: '新增',
+  removed: '移除',
+  changed: '變更',
+  unchanged: '未變',
+  ambiguous: '無法配對',
+};
 export function mount(root: HTMLElement) {
   const get = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const before = get<HTMLInputElement>('base-file'),
@@ -27,6 +40,8 @@ export function mount(root: HTMLElement) {
   };
   const number = (value: number | null) =>
     value === null ? '未知' : value.toLocaleString('en-US');
+  const signed = (value: number | null) =>
+    value === null ? '未知' : `${value > 0 ? '+' : ''}${value.toLocaleString('en-US')}`;
   function invalidate() {
     revision++;
     worker?.terminate();
@@ -47,34 +62,35 @@ export function mount(root: HTMLElement) {
       get(id).replaceChildren();
     get('error').hidden = true;
     get<HTMLButtonElement>('download').disabled = true;
-    get('status').textContent = '輸入已變更，請重新比較。';
+    delete get('status').dataset.tone;
+    get('status').textContent = '輸入已變更，按「比較報告」重新比較。';
   }
   function assetRow(row: BundleAssetChange) {
     const details = document.createElement('details');
     details.append(
       node(
         'summary',
-        `${row.status} · ${row.after?.file ?? row.before?.file} · gzip Δ ${number(row.delta?.gzip ?? null)} bytes`,
+        `${assetStatus[row.status]} · ${row.after?.file ?? row.before?.file} · gzip ${signed(row.delta?.gzip ?? null)} bytes`,
       ),
     );
     let shown = false;
     details.ontoggle = () => {
       if (!details.open || shown) return;
       shown = true;
-      details.append(node('p', `Identity：${row.identity}`));
+      details.append(node('p', `識別：${row.identity}`));
       for (const [side, asset] of [
-        ['Base', row.before],
-        ['Candidate', row.after],
+        ['舊版（Base）', row.before],
+        ['新版（Candidate）', row.after],
       ] as const) {
         details.append(node('h3', side));
         if (!asset) {
-          details.append(node('p', '無對應產物（或無法唯一配對）'));
+          details.append(node('p', '沒有對應的產物，或無法唯一配對。'));
           continue;
         }
         details.append(
           node(
             'p',
-            `${asset.file} · ${asset.kind} · entry=${asset.entry} · dynamicEntry=${asset.dynamicEntry}`,
+            `${asset.file} · ${asset.kind} · 入口：${asset.entry ? '是' : '否'} · 動態入口：${asset.dynamicEntry ? '是' : '否'}`,
           ),
         );
         details.append(
@@ -86,14 +102,16 @@ export function mount(root: HTMLElement) {
         details.append(
           node(
             'p',
-            `Imports：${asset.imports.join(', ') || '無'}；dynamic imports：${asset.dynamicImports.join(', ') || '無'}`,
+            `Import：${asset.imports.join(', ') || '無'}；動態 import：${asset.dynamicImports.join(', ') || '無'}`,
           ),
         );
         details.append(node('p', `SHA256：${asset.sha256}`));
         details.append(
           node(
             'p',
-            `${asset.modules.length} 個 module；完整明細請切換 Module 檢視或下載 JSON。${asset.modules.length ? '' : '無 module 歸因資訊。'}`,
+            asset.modules.length
+              ? `${asset.modules.length} 個 module；完整清單請切換到「Module」檢視，或下載 JSON。`
+              : '沒有 module 歸因資料。',
           ),
         );
       }
@@ -102,16 +120,16 @@ export function mount(root: HTMLElement) {
   }
   function lengthRow(row: BundleLengthChange) {
     const details = document.createElement('details');
-    details.append(node('summary', `${row.id} · renderedLength Δ ${number(row.delta)}`));
+    details.append(node('summary', `${row.id} · 長度差異 ${signed(row.delta)}`));
     details.append(
       node(
         'p',
-        `長度 ${number(row.before)} → ${number(row.after)}；package：${row.package ?? 'project／virtual／external，無套件歸屬'}`,
+        `長度 ${number(row.before)} → ${number(row.after)}；套件：${row.package ?? '不屬於套件（專案內、虛擬或外部 module）'}`,
       ),
     );
     details.append(
-      node('p', `Base chunks：${row.beforeChunks.join(', ') || '無'}`),
-      node('p', `Candidate chunks：${row.afterChunks.join(', ') || '無'}`),
+      node('p', `舊版 chunk：${row.beforeChunks.join(', ') || '無'}`),
+      node('p', `新版 chunk：${row.afterChunks.join(', ') || '無'}`),
     );
     return details;
   }
@@ -145,19 +163,19 @@ export function mount(root: HTMLElement) {
     result = data;
     get('output').hidden = false;
     get('comparability').textContent = data.comparable
-      ? '已記錄的量測條件一致，可比較。'
-      : '量測條件不完整或不同，不可直接比較；下方數字僅供查閱。';
+      ? '已記錄的量測條件一致，可以比較。'
+      : '量測條件不完整或不同，不能直接比較；數字只供參考，原因見「量測環境與附註」。';
     get('totals').replaceChildren(
       ...(['raw', 'gzip', 'brotli'] as const).map((m) =>
         node(
           'p',
-          `${m}：${number(data.totals.before[m])} → ${number(data.totals.after[m])} bytes（Δ ${number(data.totals.delta[m])}）`,
+          `${metricName[m]}：${number(data.totals.before[m])} → ${number(data.totals.after[m])} bytes（${signed(data.totals.delta[m])}）`,
         ),
       ),
     );
     get('budget-result').textContent = data.budget
-      ? `預算 ${data.budget.metric} ${number(data.budget.limit)} bytes：${data.budget.status}`
-      : '未設定預算。';
+      ? `預算 ${metricName[data.budget.metric]} ${number(data.budget.limit)} bytes：${budgetStatus[data.budget.status]}`
+      : '沒有設定預算。';
     get('warnings').replaceChildren(...data.warnings.map((w) => node('p', w)));
     get('environment').replaceChildren(
       ...data.reasons.map((r) => node('p', r)),
@@ -169,7 +187,8 @@ export function mount(root: HTMLElement) {
         );
       }),
     );
-    get('status').textContent = '比較完成。';
+    get('status').textContent =
+      `找到 ${data.assets.filter((a) => a.status !== 'unchanged').length} 個變動的產物。`;
     get<HTMLButtonElement>('download').disabled = false;
     rows();
   }
@@ -178,8 +197,9 @@ export function mount(root: HTMLElement) {
     worker = undefined;
     get('error').hidden = false;
     get('error').textContent =
-      '無法比較：請選兩份有效報告（各不超過 8 MB），預算須為 0–1,000,000,000 的整數 bytes。';
-    get('status').textContent = '未產生比較結果。';
+      '無法比較。請選兩份有效的建置報告（每份最多 8 MB）；預算要是 0 到 1,000,000,000 的整數。';
+    get('status').dataset.tone = 'error';
+    get('status').textContent = '請修正輸入後重試。';
   };
   get('compare').addEventListener(
     'click',
@@ -204,7 +224,7 @@ export function mount(root: HTMLElement) {
           budget.value === ''
             ? null
             : { metric: metric.value as ByteMetric, limit: Number(budget.value) };
-      get('status').textContent = '正在比較…';
+      get('status').textContent = '處理中…';
       void Promise.all([a.text(), b.text()])
         .then(([aText, bText]) => {
           if (token !== revision) return;

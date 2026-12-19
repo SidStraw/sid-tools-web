@@ -45,7 +45,14 @@ export function mount(root: HTMLElement) {
     for (const id of ['detail', 'variants', 'diagnostics', 'node']) get(id).replaceChildren();
     get('output').hidden = true;
     get('error').hidden = true;
+    delete get('status').dataset.tone;
     get('status').textContent = '資料已清除。';
+  }
+  function showError(message: string) {
+    get('error').hidden = false;
+    get('error').textContent = message;
+    get('status').dataset.tone = 'error';
+    get('status').textContent = '請修正輸入後重試。';
   }
   function detail() {
     const output = get('detail');
@@ -61,7 +68,9 @@ export function mount(root: HTMLElement) {
     const paths = dependencyPaths(data, selected.id);
     output.append(node('h4', `引入的 workspace（${paths.length}）`));
     if (!paths.length)
-      output.append(node('p', '沒有可解析的 workspace 路徑；可能是孤立 snapshot 或資料不完整。'));
+      output.append(
+        node('p', '沒有可解析的 workspace 路徑；可能是孤立的 snapshot，或資料不完整。'),
+      );
     for (const path of paths) {
       const article = document.createElement('details');
       article.append(
@@ -86,7 +95,7 @@ export function mount(root: HTMLElement) {
       output.append(article);
     }
     const edges = data.edges.filter((e) => e.from === selected.id);
-    output.append(node('h4', `直接依賴（${edges.length}）`));
+    output.append(node('h4', `直接相依（${edges.length}）`));
     const list = node('ul', '');
     paged(list, edges, (edge) =>
       node(
@@ -115,20 +124,21 @@ export function mount(root: HTMLElement) {
     graph = data;
     get('output').hidden = false;
     get('summary').textContent =
-      `${data.nodes.length} 節點 · ${data.edges.length} 條邊 · 路徑${data.paths === 'redacted' ? '已隱藏' : '包含相對路徑'}`;
+      `${data.nodes.length} 個節點 · ${data.edges.length} 條相依 · 路徑${data.paths === 'redacted' ? '已隱藏' : '包含相對路徑'}`;
     get('diagnostics').replaceChildren(...data.diagnostics.map((d) => node('p', d)));
     const variants = dependencyVariants(data);
     get('variants').replaceChildren(
       ...variants.map((v) =>
         node(
           'p',
-          `${v.name} · ${v.versions.length > 1 ? `多版本 ${v.versions.join(', ')}` : `單一版本 ${v.versions[0]}`} · ${v.nodes.length} 個解析 context：${v.nodes.map((n) => `${n.version}${n.peers}`).join(' / ')}`,
+          `${v.name} · ${v.versions.length > 1 ? `多版本 ${v.versions.join(', ')}` : `單一版本 ${v.versions[0]}`} · ${v.nodes.length} 個解析組合：${v.nodes.map((n) => `${n.version}${n.peers}`).join(' / ')}`,
         ),
       ),
     );
-    if (!variants.length) get('variants').append(node('p', '報告中沒有同名多個解析 context。'));
+    if (!variants.length) get('variants').append(node('p', '報告裡沒有同名套件的多個解析組合。'));
     options();
-    get('status').textContent = `已載入報告；${data.diagnostics.length} 則診斷。`;
+    get('status').textContent =
+      `載入 ${data.nodes.length} 個節點，${data.diagnostics.length} 則診斷。`;
   }
   file.addEventListener(
     'change',
@@ -137,12 +147,11 @@ export function mount(root: HTMLElement) {
       clear();
       if (!selected) return;
       if (selected.size > 8_000_000) {
-        get('error').hidden = false;
-        get('error').textContent = '檔案超過 8 MB。';
+        showError('檔案超過 8 MB。請選擇較小的報告。');
         return;
       }
       const token = revision;
-      get('status').textContent = '正在載入報告…';
+      get('status').textContent = '處理中…';
       void selected
         .text()
         .then((text) => {
@@ -154,9 +163,7 @@ export function mount(root: HTMLElement) {
             if (token !== revision) return;
             worker?.terminate();
             worker = undefined;
-            get('error').hidden = false;
-            get('error').textContent = '報告格式無效、不支援或超過限制。';
-            get('status').textContent = '未載入報告。';
+            showError('無法載入報告。請確認是 CLI 產生的 JSON，且沒有超過限制。');
           };
           worker.onerror = fail;
           worker.onmessage = (event: MessageEvent<{ ok: boolean; graph: DependencyGraph }>) => {
@@ -170,10 +177,7 @@ export function mount(root: HTMLElement) {
           worker.postMessage(text);
         })
         .catch(() => {
-          if (token === revision) {
-            get('error').hidden = false;
-            get('error').textContent = '無法讀取檔案。';
-          }
+          if (token === revision) showError('無法讀取檔案。請重新選擇。');
         });
     },
     { signal: events.signal },
@@ -227,8 +231,9 @@ export function mount(root: HTMLElement) {
             manifest: null,
           },
         ],
-        diagnostics: ['此為合成教學樣本；真實專案請載入 CLI 報告。'],
+        diagnostics: ['這是範例資料；請載入 CLI 產生的報告查看你的專案。'],
       });
+      get('status').textContent = '已載入範例。';
     },
     { signal: events.signal },
   );

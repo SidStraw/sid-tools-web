@@ -35,15 +35,18 @@ export function mount(root: HTMLElement) {
     for (const id of ['removed', 'context', 'comparison', 'counts']) get(id).textContent = '';
     get('output').hidden = true;
     get('error').hidden = true;
-    get('status').textContent = '請載入報告。';
+    delete get('status').dataset.tone;
+    get('status').textContent = '按「載入報告」查看結果。';
   }
   function fail() {
     clearTimeout(timer);
     worker?.terminate();
     worker = undefined;
     get('error').hidden = false;
-    get('error').textContent = '無法載入：請檢查報告格式、版本、來源摘要及每份 2 MB 限制。';
-    get('status').textContent = '沒有可用結果。';
+    get('error').textContent =
+      '無法載入。請確認報告格式、Hadolint 版本和來源摘要正確，且每份不超過 2 MB。';
+    get('status').dataset.tone = 'error';
+    get('status').textContent = '請修正輸入後重試。';
   }
   function render(reset = true) {
     if (!report || !comparison) return;
@@ -71,7 +74,7 @@ export function mount(root: HTMLElement) {
         box.append(
           node(
             'p',
-            `${report!.source.name}:${f.line}:${f.column} · ${change === 'added' ? '新增' : change === 'unchanged' ? '前次亦有' : '本次結果'}`,
+            `${report!.source.name}:${f.line}:${f.column} · ${change === 'added' ? '新增' : change === 'unchanged' ? '前次也有' : '本次結果'}`,
           ),
           node('p', f.message),
           node(
@@ -82,7 +85,7 @@ export function mount(root: HTMLElement) {
               .join('\n'),
           ),
         );
-        const label = node('label', '誤判／保留理由（最多 1000 字）'),
+        const label = node('label', '誤判或保留理由（最多 1,000 字）'),
           reason = document.createElement('textarea');
         reason.maxLength = 1000;
         reason.rows = 3;
@@ -94,19 +97,20 @@ export function mount(root: HTMLElement) {
         save.onclick = () => {
           if (!reason.value.trim()) {
             get('error').hidden = false;
-            get('error').textContent = '請填寫理由。';
+            get('error').textContent = '請填寫理由後再保存。';
             return;
           }
           reasons.set(f.id, reason.value.trim());
           get('error').hidden = true;
           render();
-          get('status').textContent = '理由已記錄，下載報告才能保存。';
+          get('status').textContent = '已記錄理由。下載報告才會保留。';
         };
         const undo = node('button', '撤銷理由') as HTMLButtonElement;
         undo.className = 'button secondary';
         undo.onclick = () => {
           reasons.delete(f.id);
           render();
+          get('status').textContent = '已撤銷理由。';
         };
         box.append(save, undo);
       };
@@ -128,7 +132,7 @@ export function mount(root: HTMLElement) {
         fail();
         return;
       }
-      get('status').textContent = '正在核對來源摘要…';
+      get('status').textContent = '處理中…';
       timer = setTimeout(() => {
         if (token === revision) {
           revision++;
@@ -165,16 +169,16 @@ export function mount(root: HTMLElement) {
             get('context').textContent =
               `${report.source.name} · Hadolint ${report.engine.version} · SHA256 ${report.source.sha256}`;
             get('comparison').textContent = !comparison.hasBaseline
-              ? '未載入前次報告。'
+              ? '沒有載入前次報告。'
               : comparison.sameSource
-                ? '來源相同，可沿用前次理由。'
-                : `來源已改變，${comparison.invalidatedAnnotations} 項前次註記失效。`;
+                ? '來源相同，沿用前次的理由。'
+                : `Dockerfile 已改變，${comparison.invalidatedAnnotations} 項前次註記失效，要重新審查。`;
             get('removed').textContent =
               comparison.removed
                 .map((f) => `${f.code}:${f.line}:${f.column} ${f.message}`)
-                .join('\n') || '沒有未再回報的項目。';
+                .join('\n') || '前次的項目都還在。';
             get('output').hidden = false;
-            get('status').textContent = '報告已載入。';
+            get('status').textContent = `列出 ${report.findings.length} 項規則結果。`;
             render();
           };
           worker.postMessage({ current, previous });
@@ -199,7 +203,7 @@ export function mount(root: HTMLElement) {
         2,
       );
       if (new TextEncoder().encode(text).length > 2_000_000) {
-        get('error').textContent = '含理由的報告超過 2 MB，未匯出。';
+        get('error').textContent = '含理由的報告超過 2 MB，無法下載。請縮短理由後再試。';
         get('error').hidden = false;
         return;
       }

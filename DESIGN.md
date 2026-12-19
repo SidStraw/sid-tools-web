@@ -316,22 +316,65 @@ WCAG 2.x 公式，全部是不透明色。`tests/design-tokens.test.ts` 讀取 `
 
 ## Components
 
-元件規格如下；實作與狀態細節由 STW-47.2 補上。
+樣式在 `apps/web/src/components.css`，只用 `tokens.css` 的值（`tests/design-tokens.test.ts` 會擋 hex 和 `rgb()`）。共用行為（SampleMenu 的 Esc 關閉、FilePicker 的拖放與檔名列）在 `apps/web/src/components.ts`，用 document 層級的事件委派，路由切換後不用重新綁定。所有類別都用 `ui-` 前綴；`tests/e2e/components.spec.ts` 把全部元件放進真實頁面，驗證鍵盤操作、焦點框、狀態色和文字對比。
 
-| 元件        | 規格                                                                                                                                                  |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Button      | primary（accent 底白字）、secondary（白底、`border-strong` 框、ink 字）、ghost（無框，低權重動作）、danger。圓角 6px，高 36／40／44px，字 14px／500。 |
-| Field       | 標籤在上（14px／500）、說明在下（12px `ink-2`）、錯誤在下（12px `danger`，加圖示）。輸入框白底、`border-strong` 框、高 40px（手機 44px）。            |
-| Select      | 同 Field 的框線與高度，右側內嵌箭頭，明確設定底色和字色。                                                                                             |
-| FilePicker  | 虛線框＋「選擇檔案」secondary 按鈕＋已選檔名列，支援拖放。                                                                                            |
-| SampleMenu  | 範例 3 個以內用 ghost 按鈕並排；4 個以上收成「載入範例」選單。                                                                                        |
-| Disclosure  | 「支援範圍與限制」收合區，`<details>`／`<summary>`。                                                                                                  |
-| StatusBar   | 動作列右側一行文字，`role="status"`。                                                                                                                 |
-| Notice      | info／warning／danger／success，語意底色，不用單邊色條。                                                                                              |
-| Readout     | 結果開頭的讀數列：數字＋單位＋條件標籤。                                                                                                              |
-| ResultTable | sticky 表頭、數字欄 tabular-nums、捲動陰影提示。                                                                                                      |
-| Panel       | 白底、1px `border`、圓角 12px、無陰影。                                                                                                               |
-| Chip        | 篩選用膠囊，選取時 accent 底白字。                                                                                                                    |
+所有互動元件共用同一個焦點框：2px `focus`、offset 2px（選單項目改成 -2px，畫在項目內側）。
+
+### Buttons
+
+每個按鈕都說出按下去會發生什麼；外觀只分輕重，不分裝飾。
+
+- **結構**：`<button class="ui-button ui-button--primary">`。圓角 6px，高 40px（`--sm` 36px、`--lg` 44px），左右內距 16px，字 14px／500，不換行。
+- **primary**：`accent` 底、`on-accent` 字；hover `accent-hover`；active `accent-active`。每個面板只有一個。
+- **secondary**：`surface` 底、`border-strong` 框、`ink` 字；hover `hover`；active `border`。
+- **ghost**：無底無框、`accent` 字；hover `hover`；active `accent-subtle`。用在載入範例、複製、移除。
+- **danger**：`danger` 底、`on-accent` 字；hover、active `danger-hover`。
+- **disabled**（`:disabled` 或 `aria-disabled="true"`）：`sunken` 底、`border` 框、`ink-3` 字，不用透明度。
+- **loading**（`aria-busy="true"`）：原文字變透明保留寬度，疊上「處理中…」（可用 `data-busy-label` 改字），游標改成 progress，不能再點。
+
+### Inputs
+
+- **Field**：`<label class="ui-field">` 包 `ui-field-label`（14px／500）、控制項、`ui-field-help`（12px `ink-2`）或 `ui-field-error`（12px `danger`，前面加錯誤圖示）。兩欄排版用 `ui-field-grid`，跨欄用 `ui-field--wide`；800px 以下改單欄。
+- **Input／Textarea**：`ui-input`、`ui-textarea`，白底、`border-strong` 框、圓角 6px、高 40px（800px 以下 44px），字 14px（800px 以下 16px，避免 iOS 縮放）。程式碼內容加 `--code` 改用 mono。hover 框線 `ink-3`；聚焦時框線 `focus` 加焦點框；`aria-invalid="true"` 框線 `danger`；停用 `sunken` 底、`ink-3` 字。placeholder 用 `ink-3`。
+- **Select**：`<span class="ui-select"><select>…</select></span>`，原生 `<select>` 去掉系統外觀，明確設定 `surface` 底和 `ink` 字，右側畫 16px 箭頭（停用時 `ink-3`）。狀態同 Input。
+- **FilePicker**：`ui-filepicker` 虛線框（`border-strong`）裡放原生 `<input type="file" class="ui-filepicker-input">`、`<label for>` 做成的 secondary 按鈕、提示文字和 `<ul data-file-list>`。原生輸入只是視覺上隱藏，仍是 Tab 停點，聚焦時焦點框畫在按鈕上，Enter／空白鍵打開系統選擇器。拖曳時框線 `accent`、底色 `accent-subtle`（`data-dragging`）；`aria-invalid` 時框線 `danger`；停用時 `sunken` 底。有 `data-file-list` 時，`components.ts` 列出檔名並附「移除」按鈕。
+
+### SampleMenu
+
+- 範例 3 個以內：`<div class="ui-sample-menu">` 放 ghost `--sm` 按鈕。
+- 4 個以上：`<details class="ui-menu">`，`<summary class="ui-button ui-button--ghost ui-button--sm">載入範例</summary>` 加 `<div class="ui-menu-list">` 裡的 `ui-menu-item` 按鈕。選單浮在面板上（`surface` 底、`border` 框、圓角 8px、`--shadow-overlay`）。Enter 打開、Tab 進入項目、Esc 關閉並把焦點還給「載入範例」，選了項目或點選單外面也會關閉。
+
+### Disclosure
+
+「支援範圍與限制」收合區，和 `docs/tool-page-copy.md` 定義的 HTML 是同一個元件：`<details class="ui-disclosure">`、`<summary>` 裡放 `ui-disclosure-title` 標題元素、內容放 `ui-disclosure-body`。上下各一條 `border` 分隔線（不是帶框卡片），summary 高 40px、14px／500，左側箭頭展開時轉 90 度，hover 時文字變 `accent`。內容 14px／1.7 `ink-2`，最大寬 72ch，`text-wrap: pretty`。
+
+### StatusBar
+
+`<p class="ui-status" role="status" aria-live="polite">`，14px `ink-2`，放在動作列最後、靠右（800px 以下換到下一行、靠左）。`data-tone="error"` 改 `danger` 並加錯誤圖示；`data-tone="success"` 改 `success` 並加完成圖示。
+
+### Notice
+
+`<p class="ui-notice ui-notice--warning">`，四種：info（預設）、warning、danger、success。語意底色、圓角 8px、內距 12px 16px、左側 16px 圖示（顏色用語意色），文字 14px `ink`。沒有單邊色條，字級不放大。
+
+### Readout（招牌元件）
+
+每個結果的第一列：`ui-readout` 裡放一或多個 `ui-readout-stat`（`ui-readout-value` 28px／600 tabular-nums＋`ui-readout-unit` 12px `ink-3`），後面接 `ui-readout-conditions` 條件標籤（12px `ink-2`、`sunken` 底、圓角 6px），例如「排程時區 America/New_York」「依 cron-parser 5.10.2」。下方一條 `border` 分隔線。它取代各工具自己的計數卡，是「結果可以核對」的視覺化身。
+
+### ResultTable
+
+`<div class="ui-table-scroll" tabindex="0" role="region" aria-label="…">` 包 `<table class="ui-table">`。外框 `border`、圓角 8px、最高 600px 可捲動，可以用方向鍵捲動；左右還有內容時邊緣出現捲動陰影（`--color-scroll-shadow`）。表頭 sticky、`sunken` 底、12px／500 `ink-2`；內容 14px；列 hover `hover`。數值欄加 `is-numeric`（靠右、tabular-nums），時間欄加 `is-time`（tabular-nums、不換行），程式碼欄加 `is-code`。
+
+### Panel
+
+`<section class="ui-panel">`：白底、1px `border`、圓角 12px、內距 24px（800px 以下 16px）、無陰影，面板間距 16px。標題列 `ui-panel-header`（左邊 `ui-panel-title` 18px／600，右邊 `ui-panel-actions` 或 SampleMenu）。
+
+### Action bar
+
+`ui-actions`：主要按鈕在前（最小寬 120px），次要按鈕在旁，StatusBar 在最後。和上方內容間距 24px。800px 以下主要按鈕全寬、44px 高。
+
+### Chips
+
+`<button class="ui-chip" aria-pressed="false">`：膠囊形、高 32px（800px 以下 40px）、`border-strong` 框、14px／500 `ink-2`。hover `hover` 底；active `border` 底；`aria-pressed="true"` 時 `accent` 底白字（hover `accent-hover`）；停用 `sunken` 底、`ink-3` 字。給商業工具專區的篩選用。
 
 ## Do's and Don'ts
 

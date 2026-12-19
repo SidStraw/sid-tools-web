@@ -57,3 +57,8 @@ test.each(surfaces)('focus ring on --color-%s reaches 3:1', (bg) => {
 test.each(['surface', 'canvas', 'sunken'])('control border on --color-%s reaches 3:1', (bg) => {
   expect(contrast(color('border-strong'), color(bg))).toBeGreaterThanOrEqual(3);
 });
+
+test('components.css takes every color from tokens', () => {
+  const css = readFileSync(new URL('../apps/web/src/components.css', import.meta.url), 'utf8');
+  expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+});

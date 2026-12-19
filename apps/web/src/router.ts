@@ -1,9 +1,12 @@
 import './tokens.css';
 import './style.css';
 import './navigation.css';
+import './components.css';
 import './biz/biz.css';
 import { setupNavigation } from './navigation';
+import { setupComponents } from './components';
 const closeNavigation = setupNavigation();
+setupComponents();
 import { homeRoute, routes, SITE_ORIGIN, type DevRouteId, type Route } from './routes';
 type ToolModule = { html: string; mount: (root: HTMLElement) => () => void };
 const loaders: Record<DevRouteId, () => Promise<ToolModule>> = {

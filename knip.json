@@ -15,7 +15,12 @@
       "project": ["src/**/*.ts", "vite.config.ts"]
     },
     "apps/web": {
-      "entry": ["src/router.ts", "src/pages/*.worker.ts"],
+      "entry": [
+        "src/router.ts",
+        "src/pages/*.worker.ts",
+        "src/biz/custom/*.ts",
+        "src/biz/custom/lib/*.worker.ts"
+      ],
       "project": ["src/**/*.ts", "scripts/**/*.ts", "vite.config.ts"]
     },
     "apps/markdown-links": {

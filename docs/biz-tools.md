@@ -34,7 +34,7 @@
 
 ### 需要自訂介面的工具
 
-要處理檔案、畫布、圖片或下載的工具（例如 HEIC 轉檔、去背、電子簽名、QR Code），在目錄項目加上 `custom: true`，再新增 `apps/web/src/biz/custom/<id>.html`（SSG 用的完整 `<main>`）和 `<id>.ts`（匯出 `html` 與 `mount(root)`，參考 `apps/web/src/pages/cron.ts`）。router 會用 `import.meta.glob` 自動找到它，不用改共用檔案。樣式優先沿用 `biz.css` 的 `biz-*` class。
+要處理檔案、畫布、圖片或下載的工具（例如 HEIC 轉檔、去背、電子簽名、QR Code），在目錄項目加上 `custom: true`，再新增 `apps/web/src/biz/custom/<id>.html`（SSG 用的完整 `<main>`）和 `<id>.ts`（匯出 `html` 與 `mount(root)`，參考 `apps/web/src/pages/cron.ts`）。router 會用 `import.meta.glob` 自動找到它，不用改共用檔案。`custom/` 根目錄的每個 `.ts` 都會被當成頁面，所以自訂頁共用的程式、樣式和 worker 放在 `custom/lib/`；worker 已列在 `knip.json` 的 entry。自訂頁的 SSG HTML 直接讀檔，連結請用 `../../biz/` 這種相對路徑（工具頁深度固定）。需要 wasm 的工具在同源 module worker 裡載入（主文件的 meta CSP 不允許 wasm 編譯），範例：`custom/lib/heic.worker.ts`。樣式優先沿用 `biz.css` 的 `biz-*` class。
 
 ## 欄位
 

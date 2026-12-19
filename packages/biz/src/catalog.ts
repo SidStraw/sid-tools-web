@@ -9,6 +9,12 @@ import { entries as analytics } from './catalog/analytics';
 import { entries as taiwan } from './catalog/taiwan';
 import { entries as rules } from './catalog/rules';
 import { entries as ai } from './catalog/ai';
+import { entries as aiCopywriting } from './catalog/ai-copywriting';
+import { entries as aiMarketing } from './catalog/ai-marketing';
+import { entries as aiService } from './catalog/ai-service';
+import { entries as aiCrm } from './catalog/ai-crm';
+import { entries as aiOther } from './catalog/ai-other';
+
 import type { CatalogEntry } from './catalog/types';
 
 export * from './catalog/types';
@@ -20,4 +26,9 @@ export const bizCatalog: readonly CatalogEntry[] = [
   ...taiwan,
   ...rules,
   ...ai,
+  ...aiCopywriting,
+  ...aiMarketing,
+  ...aiService,
+  ...aiCrm,
+  ...aiOther,
 ];

@@ -49,3 +49,23 @@
 ## 有時效性的資料
 
 費率、法規門檻、國定假日、中獎號碼這類資料，要在 `sources` 寫官方來源網址和查核日期（`checked`，ISO 日期）。查不到官方來源時，讓使用者自己輸入，預設值寫明是範例。
+
+## AI 工具
+
+核心是生成文字的工具，由使用者自帶 API key、瀏覽器直接呼叫模型（OpenAI、OpenAI 相容 API、Anthropic、Gemini），不經過本站。共用模組在 `packages/biz/src/ai/`（`providers.ts` 負責呼叫與串流，`shared.ts` 有 `AiToolSpec`、`BASE_RULES`、`required`、`optionLabel`、`toneOptions`），頁面由 `apps/web/src/biz/ai-page.ts` 產生，設定、預覽、串流、取消、錯誤提示都已內建。
+
+| 批次                          | 規格                                 | 目錄片段                                     |
+| ----------------------------- | ------------------------------------ | -------------------------------------------- |
+| 試點                          | `packages/biz/src/ai/pilot.ts`       | `packages/biz/src/catalog/ai.ts`             |
+| AI-1 文案內容                 | `packages/biz/src/ai/copywriting.ts` | `packages/biz/src/catalog/ai-copywriting.ts` |
+| AI-2 行銷推廣                 | `packages/biz/src/ai/marketing.ts`   | `packages/biz/src/catalog/ai-marketing.ts`   |
+| AI-3 客服售後                 | `packages/biz/src/ai/service.ts`     | `packages/biz/src/catalog/ai-service.ts`     |
+| AI-4 會員經營                 | `packages/biz/src/ai/crm.ts`         | `packages/biz/src/catalog/ai-crm.ts`         |
+| AI-5 商品、數據、餐飲、旅宿等 | `packages/biz/src/ai/other.ts`       | `packages/biz/src/catalog/ai-other.ts`       |
+
+目錄項目的 `module` 一律是 `'ai'`。一個 AI 工具需要：
+
+1. `fields`：只收完成這份文字需要的資料，預設值放可以直接送出的範例。
+2. `prompt(values)`：回傳 `{ system, user }`。`system` 以 `BASE_RULES` 開頭，再寫這個工具的任務、格式與長度；`user` 只放使用者填的資料。缺必填欄位用 `required()` 丟 `InputError`。提示詞自己寫，不照抄其他網站。
+3. `limits`：提醒使用者要自行檢查的事（法規、事實、個資）。
+4. 測試：`catalog.test.ts` 會檢查每個 AI 工具用預設值能產生提示詞；另外為格式規則寫單元測試。e2e 用 `page.route` 攔截供應商 API，參考 `tests/e2e/biz-ai.spec.ts`。

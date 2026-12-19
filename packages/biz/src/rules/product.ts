@@ -393,13 +393,13 @@ export const productSchema: ToolSpec = {
           headers: ['項目', '結果', '理由'],
           rows: checks.map(([item, ok, reason]) => [item, ok ? '符合' : '不符合', reason]),
         },
+      ],
+      code: [
+        { label: 'meta description', text: metaDescription },
         {
-          caption: 'Meta 說明與 Product 結構化資料',
-          headers: ['項目', '內容'],
-          rows: [
-            ['meta description', metaDescription],
-            ['JSON-LD', JSON.stringify(jsonLd, null, 2)],
-          ],
+          label: 'Product 結構化資料（JSON-LD）',
+          text: JSON.stringify(jsonLd, null, 2),
+          filename: 'product-schema.json',
         },
       ],
     };

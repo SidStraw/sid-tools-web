@@ -58,3 +58,18 @@ describe('discount profit', () => {
     expect(() => run(discountProfit, { platform: '98', payment: '2' })).toThrow(InputError);
   });
 });
+
+describe('tableCsv', () => {
+  test('quotes separators, quotes and newlines', async () => {
+    const { tableCsv } = await import('./format');
+    const csv = tableCsv({
+      caption: 'x',
+      headers: ['名稱', '說明'],
+      rows: [
+        ['a,b', 'say "hi"'],
+        ['來源', 'line1\nline2'],
+      ],
+    });
+    expect(csv).toBe('﻿名稱,說明\r\n"a,b","say ""hi"""\r\n來源,"line1\nline2"\r\n');
+  });
+});

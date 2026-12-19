@@ -407,3 +407,49 @@
     animation: none;
   }
 }
+.biz-table-wrap {
+  position: relative;
+}
+.biz-table-download {
+  position: absolute;
+  top: 16px;
+  right: 0;
+}
+.biz-table a {
+  color: var(--biz-brand);
+  text-decoration: underline;
+}
+.biz-code {
+  margin-top: 16px;
+}
+.biz-code-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.biz-code-head h3 {
+  margin: 0 auto 0 0;
+  font-size: 15px;
+}
+.biz-code pre {
+  margin: 8px 0 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--biz-line) 35%, transparent);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.biz-links {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.biz-links a {
+  color: var(--biz-brand);
+  text-decoration: underline;
+}

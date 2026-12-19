@@ -72,7 +72,7 @@ describe('product schema', () => {
     const result = run(productSchema);
     expect(result.metrics[0]?.value).toBe('山嵐 真空保溫瓶 SL-200 500ml 316 不鏽鋼 辦公通勤');
     expect(result.metrics[1]?.value).toBe('8 / 8');
-    const json = JSON.parse(result.tables![2]!.rows[1]![1]!);
+    const json = JSON.parse(result.code![1]!.text);
     expect(json).toMatchObject({
       '@type': 'Product',
       sku: 'SL-200',
@@ -89,7 +89,7 @@ describe('product schema', () => {
       availability: 'OutOfStock',
     });
     expect(result.metrics[1]).toMatchObject({ value: '4 / 8', tone: 'warn' });
-    const json = JSON.parse(result.tables![2]!.rows[1]![1]!);
+    const json = JSON.parse(result.code![1]!.text);
     expect(json.brand).toBeUndefined();
     expect(json.sku).toBeUndefined();
     expect(json.offers.availability).toBe('https://schema.org/OutOfStock');

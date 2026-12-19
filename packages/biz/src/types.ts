@@ -51,6 +51,18 @@ export interface ResultTable {
   caption: string;
   headers: readonly string[];
   rows: readonly (readonly string[])[];
+  /** Sources or references listed under the table (http/https only). */
+  links?: readonly { text: string; href: string }[];
+  /** Offer this table as a CSV download with this file name. */
+  csv?: string;
+}
+
+/** Generated text the user copies or downloads as-is (JSON-LD, SQL, CSV). */
+export interface CodeBlock {
+  label: string;
+  text: string;
+  /** Offer a download with this file name. */
+  filename?: string;
 }
 
 export interface ToolResult {
@@ -59,6 +71,7 @@ export interface ToolResult {
   tables?: readonly ResultTable[];
   /** Plain observations or rule-based advice derived from the numbers. */
   notes?: readonly string[];
+  code?: readonly CodeBlock[];
 }
 
 export interface Source {

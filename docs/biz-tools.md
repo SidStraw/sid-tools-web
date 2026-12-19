@@ -25,6 +25,13 @@
 
 範例：`packages/biz/src/finance.ts` 的 `roas` 和 `discountProfit`。
 
+結果還可以帶：
+
+- `tables[].csv`：檔名，表格旁會出現「下載 CSV」（UTF-8 含 BOM，Excel 可直接開）。
+- `tables[].links`：表格下方的來源或參考連結，只接受 http／https。
+- `code`：要原樣複製或下載的文字（JSON-LD、SQL、CSV 範本），每塊有「複製」，有 `filename` 時另有「下載」。範例：`rules/product.ts` 的 `product-schema`。
+- `Metric` 的 `tone`、`note` 在 `exactOptionalPropertyTypes` 下不能寫成 `undefined`，沒有值時用條件展開省略。
+
 ### 需要自訂介面的工具
 
 要處理檔案、畫布、圖片或下載的工具（例如 HEIC 轉檔、去背、電子簽名、QR Code），在目錄項目加上 `custom: true`，再新增 `apps/web/src/biz/custom/<id>.html`（SSG 用的完整 `<main>`）和 `<id>.ts`（匯出 `html` 與 `mount(root)`，參考 `apps/web/src/pages/cron.ts`）。router 會用 `import.meta.glob` 自動找到它，不用改共用檔案。樣式優先沿用 `biz.css` 的 `biz-*` class。

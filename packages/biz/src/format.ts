@@ -1,4 +1,4 @@
-import { InputError, type FieldSpec, type Values } from './types';
+import { InputError, type FieldSpec, type ResultTable, type Values } from './types';
 
 export * from './types';
 
@@ -63,6 +63,14 @@ export function readToggle(values: Values, key: string): boolean {
 /** Reads a text, textarea, select or date field as trimmed text. */
 export function readText(values: Values, key: string): string {
   return (values[key] ?? '').trim();
+}
+
+/** RFC 4180 CSV for a result table, with a BOM so Excel reads UTF-8. */
+export function tableCsv(table: ResultTable): string {
+  const quote = (value: string) =>
+    /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+  const lines = [table.headers, ...table.rows].map((row) => row.map(quote).join(','));
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
 /** Default values of a field list, for tests and first render. */

@@ -48,6 +48,13 @@ function field(spec: FieldSpec) {
   return `<div class="biz-field${wide}"><label for="${id}">${escape(spec.label)}</label><div class="biz-control">${control}${unit}</div>${hint}</div>`;
 }
 
+/** Only http(s) links render as anchors; anything else is shown as text. */
+function link(l: { text: string; href: string }) {
+  return /^https?:\/\//.test(l.href)
+    ? `<a href="${escape(l.href)}" target="_blank" rel="noopener noreferrer">${escape(l.text)}</a>`
+    : escape(l.text);
+}
+
 /** Result markup; also used for the SSG default result. */
 export function renderResult(result: ToolResult) {
   const [main, ...rest] = result.metrics;
@@ -61,11 +68,17 @@ export function renderResult(result: ToolResult) {
     : '';
   const tables = (result.tables ?? [])
     .map(
-      (t) =>
-        `<div class="table-scroll"><table class="result-table biz-table"><caption>${escape(t.caption)}</caption><thead><tr>${t.headers.map((h) => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+      (t, i) =>
+        `<div class="biz-table-wrap">${t.csv ? `<button type="button" class="text-button biz-table-download" data-biz-csv="${i}">下載 CSV</button>` : ''}<div class="table-scroll"><table class="result-table biz-table"><caption>${escape(t.caption)}</caption><thead><tr>${t.headers.map((h) => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${t.links?.length ? `<ul class="biz-links">${t.links.map((l) => `<li>${link(l)}</li>`).join('')}</ul>` : ''}</div>`,
     )
     .join('');
-  return metrics + notes + tables;
+  const code = (result.code ?? [])
+    .map(
+      (c, i) =>
+        `<section class="biz-code"><div class="biz-code-head"><h3>${escape(c.label)}</h3><button type="button" class="text-button" data-biz-copy-code="${i}">複製</button>${c.filename ? `<button type="button" class="text-button" data-biz-download="${i}">下載</button>` : ''}</div><pre>${escape(c.text)}</pre></section>`,
+    )
+    .join('');
+  return metrics + notes + tables + code;
 }
 
 /** Plain-text version of a result for the clipboard. */
@@ -75,6 +88,7 @@ export function resultText(title: string, result: ToolResult) {
   for (const t of result.tables ?? []) {
     lines.push('', t.caption, t.headers.join('\t'), ...t.rows.map((r) => r.join('\t')));
   }
+  for (const c of result.code ?? []) lines.push('', c.label, c.text);
   return lines.join('\n');
 }
 

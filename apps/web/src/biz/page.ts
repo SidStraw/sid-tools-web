@@ -1,5 +1,5 @@
 import { bizCatalog, type BizGroup, type BizModule } from '@sid-tools/biz/catalog';
-import { defaultValues, type ToolSpec } from '@sid-tools/biz/format';
+import { defaultValues, tableCsv, type ToolSpec } from '@sid-tools/biz/format';
 import {
   evaluate,
   renderAiTool,
@@ -100,6 +100,37 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
     }
     update();
   };
+  const save = (filename: string, text: string, type: string) => {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const onResultClick = async (event: Event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button');
+    const current = latest.result;
+    if (!button || !current) return;
+    const { bizCsv, bizDownload, bizCopyCode } = button.dataset;
+    if (bizCsv !== undefined) {
+      const table = current.tables?.[Number(bizCsv)];
+      if (table?.csv) save(table.csv, tableCsv(table), 'text/csv;charset=utf-8');
+    } else if (bizDownload !== undefined) {
+      const block = current.code?.[Number(bizDownload)];
+      if (block?.filename) save(block.filename, block.text, 'text/plain;charset=utf-8');
+    } else if (bizCopyCode !== undefined) {
+      const block = current.code?.[Number(bizCopyCode)];
+      if (!block) return;
+      try {
+        await navigator.clipboard.writeText(block.text);
+        status.textContent = '已複製';
+      } catch {
+        status.textContent = '無法複製，請手動選取內容。';
+      }
+    }
+  };
+  const onResult = (event: Event) => void onResultClick(event);
   const copy = async () => {
     if (!latest.result) return;
     try {
@@ -117,6 +148,7 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
   form.addEventListener('submit', onSubmit);
   resetButton.addEventListener('click', reset);
   copyButton.addEventListener('click', copy);
+  result.addEventListener('click', onResult);
   // The SSG markup holds default values; inputs restored by the browser need a recompute.
   update();
   return () => {
@@ -126,6 +158,7 @@ function mountTool(root: HTMLElement, title: string, spec: ToolSpec) {
     form.removeEventListener('submit', onSubmit);
     resetButton.removeEventListener('click', reset);
     copyButton.removeEventListener('click', copy);
+    result.removeEventListener('click', onResult);
   };
 }
 

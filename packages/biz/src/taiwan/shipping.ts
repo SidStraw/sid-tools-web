@@ -329,6 +329,7 @@ export const shipSla: ToolSpec = {
                 caption: '需要處理的未出貨訂單',
                 headers: ['單號', '物流商', '出貨期限', '狀態'],
                 rows: action,
+                csv: 'pending-orders.csv',
               },
             ]
           : []),
@@ -338,6 +339,7 @@ export const shipSla: ToolSpec = {
                 caption: '晚出貨的訂單',
                 headers: ['單號', '物流商', '出貨期限', '狀態'],
                 rows: late,
+                csv: 'late-orders.csv',
               },
             ]
           : []),

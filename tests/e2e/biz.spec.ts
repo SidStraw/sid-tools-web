@@ -70,3 +70,29 @@ test('every business tool page renders its default result without JavaScript', a
   }
   await context.close();
 });
+
+test('result tables download as CSV and code blocks copy and download', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./biz/ship-sla/');
+  const csvButton = page.getByRole('button', { name: '下載 CSV' }).first();
+  await expect(csvButton).toBeVisible();
+  const csvDownload = page.waitForEvent('download');
+  await csvButton.click();
+  const csv = await csvDownload;
+  expect(csv.suggestedFilename()).toMatch(/\.csv$/);
+  const csvText = (await (await csv.createReadStream()).toArray()).join('');
+  expect(csvText.startsWith('﻿單號,物流商,出貨期限,狀態\r\n')).toBe(true);
+
+  await page.goto('./biz/product-schema/');
+  const block = page.locator('.biz-code').filter({ hasText: 'JSON-LD' });
+  await block.getByRole('button', { name: '複製' }).click();
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))['@type']).toBe(
+    'Product',
+  );
+  const jsonDownload = page.waitForEvent('download');
+  await block.getByRole('button', { name: '下載' }).click();
+  expect((await jsonDownload).suggestedFilename()).toBe('product-schema.json');
+});

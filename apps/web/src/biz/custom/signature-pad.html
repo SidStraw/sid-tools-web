@@ -1,0 +1,77 @@
+<main class="biz-main" data-biz-tool="signature-pad">
+  <nav class="biz-crumbs" aria-label="路徑">
+    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+    ><a data-tool-link href="../../biz/utility/">通用工具</a>
+  </nav>
+  <header class="biz-head">
+    <h1>手寫簽名圖檔</h1>
+    <p>用滑鼠或手指簽名，下載去背並裁掉空白的 PNG 或 SVG。</p>
+  </header>
+  <div class="biz-layout">
+    <section id="workspace" class="biz-panel" aria-label="簽名">
+      <div class="bc-canvas-pad">
+        <canvas id="sig-canvas" aria-label="簽名區，用滑鼠、觸控筆或手指書寫"></canvas>
+        <div class="bc-baseline" aria-hidden="true"></div>
+      </div>
+      <form class="biz-form" id="sig-form" novalidate>
+        <div class="biz-field">
+          <label for="sig-width">筆寬</label>
+          <div class="biz-control">
+            <select id="sig-width">
+              <option value="2">細</option>
+              <option value="3.5" selected>中</option>
+              <option value="5">粗</option>
+            </select>
+          </div>
+        </div>
+        <div class="biz-field">
+          <label for="sig-color">顏色</label>
+          <div class="biz-control">
+            <select id="sig-color">
+              <option value="#111111" selected>黑色</option>
+              <option value="#1d3f9a">藍色</option>
+            </select>
+          </div>
+        </div>
+      </form>
+      <div class="bc-actions">
+        <button type="button" class="bc-button bc-secondary" id="sig-undo">復原一筆</button>
+        <button type="button" class="bc-button bc-secondary" id="sig-clear">清除全部</button>
+      </div>
+    </section>
+    <section class="biz-panel biz-output" aria-labelledby="sig-result-title">
+      <div class="biz-output-head">
+        <h2 id="sig-result-title">下載</h2>
+        <span id="sig-status" class="biz-status" role="status" aria-live="polite"></span>
+      </div>
+      <dl class="biz-metrics">
+        <div class="biz-metric biz-metric-main">
+          <dt>筆畫</dt>
+          <dd id="sig-strokes">0 筆</dd>
+        </div>
+        <div class="biz-metric">
+          <dt>PNG 尺寸</dt>
+          <dd id="sig-size">—</dd>
+        </div>
+      </dl>
+      <div class="bc-preview" id="sig-preview" aria-label="裁切後預覽"></div>
+      <div class="bc-actions">
+        <button type="button" class="bc-button" id="sig-png" disabled>下載 PNG</button>
+        <button type="button" class="bc-button bc-secondary" id="sig-svg" disabled>下載 SVG</button>
+      </div>
+    </section>
+  </div>
+  <details class="biz-limits">
+    <summary>說明與限制</summary>
+    <ul>
+      <li>
+        PNG 是透明背景、3 倍解析度，四周空白會自動裁掉，可以直接貼進 Word、Google 文件或 PDF
+        編輯器。
+      </li>
+      <li>
+        簽名圖檔不是《電子簽章法》所稱的數位簽章，無法證明是本人簽署或文件未被修改；重要合約請使用憑證型的電子簽章服務。
+      </li>
+      <li>簽名只在你的瀏覽器處理，不會上傳；圖檔請妥善保管，避免被他人冒用。</li>
+    </ul>
+  </details>
+</main>

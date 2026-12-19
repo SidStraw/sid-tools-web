@@ -1,0 +1,68 @@
+<main class="biz-main" data-biz-tool="schema-jsonld">
+  <nav class="biz-crumbs" aria-label="路徑">
+    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+    ><a data-tool-link href="../../biz/marketing/">行銷推廣</a>
+  </nav>
+  <header class="biz-head">
+    <h1>結構化資料產生</h1>
+    <p>填寫商品、常見問題、店家等資料，產生 Schema.org JSON-LD 標籤。</p>
+  </header>
+  <div class="biz-layout">
+    <section id="workspace" class="biz-panel" aria-label="輸入">
+      <form class="biz-form" id="schema-form" novalidate>
+        <div class="biz-field biz-field-wide">
+          <label for="schema-type">資料類型</label>
+          <div class="biz-control">
+            <select id="schema-type">
+              <option value="Product" selected>商品（Product）</option>
+              <option value="FAQPage">常見問題（FAQPage）</option>
+              <option value="Article">文章（Article）</option>
+              <option value="LocalBusiness">實體店家（LocalBusiness）</option>
+              <option value="Organization">公司或品牌（Organization）</option>
+              <option value="BreadcrumbList">麵包屑導覽（BreadcrumbList）</option>
+            </select>
+          </div>
+        </div>
+        <div class="biz-form biz-field-wide" id="schema-fields"></div>
+      </form>
+    </section>
+    <section class="biz-panel biz-output" aria-labelledby="schema-result-title">
+      <div class="biz-output-head">
+        <h2 id="schema-result-title">JSON-LD</h2>
+        <span id="schema-status" class="biz-status" role="status" aria-live="polite"></span>
+      </div>
+      <p id="schema-error" class="biz-error" role="alert" hidden></p>
+      <dl class="biz-metrics">
+        <div class="biz-metric biz-metric-main">
+          <dt>類型</dt>
+          <dd id="schema-type-label">商品</dd>
+        </div>
+        <div class="biz-metric">
+          <dt>已填欄位</dt>
+          <dd id="schema-filled">—</dd>
+        </div>
+      </dl>
+      <textarea
+        id="schema-output"
+        class="bc-code"
+        rows="18"
+        readonly
+        aria-label="JSON-LD 標籤"
+      ></textarea>
+      <div class="bc-actions">
+        <button type="button" class="bc-button" id="schema-copy">複製標籤</button>
+      </div>
+    </section>
+  </div>
+  <details class="biz-limits">
+    <summary>說明與限制</summary>
+    <ul>
+      <li>把標籤貼進頁面的 head 或 body 都可以；同一頁有多種資料時，每種各用一個 script 標籤。</li>
+      <li>
+        結構化資料要和頁面上看得到的內容一致，例如價格、評分、問答，不一致可能被 Google
+        視為違反政策。
+      </li>
+      <li>貼上後請用 Google 複合式搜尋結果測試確認；有結構化資料不保證一定會顯示複合式結果。</li>
+    </ul>
+  </details>
+</main>

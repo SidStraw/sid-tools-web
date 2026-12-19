@@ -1,0 +1,94 @@
+<main class="biz-main" data-biz-tool="prompt-builder">
+  <nav class="biz-crumbs" aria-label="路徑">
+    <a data-tool-link href="../../biz/">商業工具</a><span aria-hidden="true">/</span
+    ><a data-tool-link href="../../biz/utility/">通用工具</a>
+  </nav>
+  <header class="biz-head">
+    <h1>AI 提示詞組合</h1>
+    <p>依角色、任務、背景、格式和限制組出結構完整的 AI 提示詞，並列出缺少的部分。</p>
+  </header>
+  <div class="biz-layout">
+    <section id="workspace" class="biz-panel" aria-label="輸入">
+      <form class="biz-form" id="prompt-form" novalidate>
+        <div class="biz-field biz-field-wide">
+          <label for="prompt-example">套用範例</label>
+          <div class="biz-control">
+            <select id="prompt-example">
+              <option value="post" selected>社群貼文</option>
+              <option value="reply">客服回覆</option>
+              <option value="product">商品說明</option>
+            </select>
+          </div>
+          <small>選了會取代下面所有欄位。</small>
+        </div>
+        <div class="biz-field biz-field-wide">
+          <label for="prompt-role">角色</label>
+          <div class="biz-control">
+            <input type="text" id="prompt-role" value="有 5 年經驗的電商社群小編" />
+          </div>
+          <small>AI 要用什麼身分回答。</small>
+        </div>
+        <div class="biz-field biz-field-wide">
+          <label for="prompt-task">任務</label>
+          <div class="biz-control">
+            <textarea id="prompt-task" rows="2">
+寫 3 則 Instagram 貼文，推廣聖誕節濾掛咖啡禮盒。</textarea>
+          </div>
+        </div>
+        <div class="biz-field biz-field-wide">
+          <label for="prompt-context">背景</label>
+          <div class="biz-control">
+            <textarea id="prompt-context" rows="4">
+禮盒有 3 種產地各 4 包，售價 680 元，12 月 25 日前下單免運。主要客群是 25 到 35 歲的上班族，買來送同事。品牌語氣親切，不浮誇。</textarea>
+          </div>
+          <small>商品、對象、通路、品牌語氣、已知數字。</small>
+        </div>
+        <div class="biz-field biz-field-wide">
+          <label for="prompt-format">輸出格式</label>
+          <div class="biz-control">
+            <textarea id="prompt-format" rows="2">
+每則 100 字以內，附 3 到 5 個 hashtag，用編號分開。</textarea>
+          </div>
+        </div>
+        <div class="biz-field biz-field-wide">
+          <label for="prompt-constraints">限制</label>
+          <div class="biz-control">
+            <textarea id="prompt-constraints" rows="2">
+不使用「最」「第一」等誇大用語，用台灣繁體中文。</textarea>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section class="biz-panel biz-output" aria-labelledby="prompt-result-title">
+      <div class="biz-output-head">
+        <h2 id="prompt-result-title">提示詞</h2>
+        <span id="prompt-status" class="biz-status" role="status" aria-live="polite"></span>
+      </div>
+      <dl class="biz-metrics">
+        <div class="biz-metric biz-metric-main" id="prompt-score-metric" data-tone="good">
+          <dt>完整度</dt>
+          <dd id="prompt-score">100 分</dd>
+        </div>
+      </dl>
+      <ul class="biz-notes" id="prompt-advice"></ul>
+      <textarea
+        id="prompt-output"
+        class="bc-code"
+        rows="14"
+        readonly
+        aria-label="組合後的提示詞"
+      ></textarea>
+      <div class="bc-actions">
+        <button type="button" class="bc-button" id="prompt-copy">複製提示詞</button>
+      </div>
+    </section>
+  </div>
+  <details class="biz-limits">
+    <summary>說明與限制</summary>
+    <ul>
+      <li>完整度依欄位是否填寫、長度是否足夠計分，每個部分 20 分；分數高不代表 AI 一定答得好。</li>
+      <li>提示詞最後會加上一句「資訊不足時先問」，減少 AI 自行編造。</li>
+      <li>不要把客戶個資放進提示詞；需要時先用「個資代號化」處理。</li>
+    </ul>
+  </details>
+</main>

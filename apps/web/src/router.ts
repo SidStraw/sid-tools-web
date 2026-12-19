@@ -12,6 +12,8 @@ import './pages/images.css';
 import './navigation.css';
 import './components.css';
 import './biz/biz.css';
+// Custom business pages are server-rendered too; load their styles with the shell to avoid an unstyled first paint.
+import './biz/custom/lib/custom.css';
 import { setupNavigation } from './navigation';
 import { setupComponents } from './components';
 const closeNavigation = setupNavigation();

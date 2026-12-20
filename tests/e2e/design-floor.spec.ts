@@ -103,12 +103,20 @@ interface Floor {
  */
 async function measure(page: Page) {
   await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity))
-        .map((a) => a.finished.catch(() => {})),
-    ),
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a.playState === 'running' &&
+              Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity),
+          )
+          .map((a) => a.finished.catch(() => {})),
+      ),
+      // Never let a stalled animation block the measurement.
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]),
   );
   return page.evaluate((): Floor => {
     type Rgba = [number, number, number, number];

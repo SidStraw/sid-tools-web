@@ -96,8 +96,20 @@ interface Floor {
   minContrast: number;
 }
 
-/** Measures every visible text node owner in the document, shell included. */
-function measure(page: Page) {
+/**
+ * Measures every visible text node owner in the document, shell included.
+ * Finite CSS transitions (for example a button returning from its busy colors)
+ * are awaited first, so slow machines never sample an in-between color.
+ */
+async function measure(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity))
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
   return page.evaluate((): Floor => {
     type Rgba = [number, number, number, number];
     const failures: string[] = [];
